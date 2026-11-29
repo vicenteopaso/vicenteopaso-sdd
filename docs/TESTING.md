@@ -240,6 +240,18 @@ test("user can submit contact form", async ({ page }) => {
 - Navigation flows
 - Form submissions
 
+**Font glyph coverage** (`test/e2e/font-coverage.spec.ts`): the DM Sans
+heading font is subset to Latin plus a few symbol blocks
+(`app/fonts/dm-sans.ts`). This test renders every prerendered page, read
+from the build's prerender manifest so new pages are included automatically,
+plus the 404 page. It collects all text whose computed font is DM Sans and
+fails on any character the shipped WOFF2 files don't contain. Visual
+regression tests can't catch this, because new copy has no baseline. A
+failure names the page, the element and the character. To fix it, add the
+code points to the subset range in `app/fonts/dm-sans.ts` and regenerate
+the files with the documented `pyftsubset` command. If DM Sans has no glyph
+for the character, render that text in another font.
+
 ### 4. Visual Regression Tests
 
 **Location**: `test/visual/` (tests), `test/visual/utils.ts` (shared utilities)
