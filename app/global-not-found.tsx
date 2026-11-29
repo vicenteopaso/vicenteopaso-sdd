@@ -4,6 +4,7 @@ import type { Metadata, Route } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 
+import { dmSans } from "@/app/fonts/dm-sans";
 import {
   defaultLocale,
   getTranslations,
@@ -32,7 +33,7 @@ export default async function GlobalNotFound() {
   const t = getTranslations(locale);
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={dmSans.variable}>
       <body
         className="flex min-h-screen flex-col antialiased"
         style={{ background: "var(--v3-bg)", color: "var(--v3-fg)" }}

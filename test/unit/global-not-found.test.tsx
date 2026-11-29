@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const requestHeaders = new Headers();
 
+vi.mock("next/font/local", () => ({
+  default: () => ({ variable: "font-dm-sans" }),
+}));
+
 vi.mock("next/headers", () => ({
   headers: async () => requestHeaders,
 }));
@@ -22,7 +26,7 @@ describe("GlobalNotFound", () => {
     requestHeaders.set("x-opaso-locale", "es");
     const html = renderToStaticMarkup(await GlobalNotFound());
 
-    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<html lang="es" class="font-dm-sans">');
     expect(html).toContain("Página no encontrada.");
     expect(html).toContain('href="/es"');
     expect(html).toContain("Ir al inicio");
@@ -34,7 +38,7 @@ describe("GlobalNotFound", () => {
       if (value) requestHeaders.set("x-opaso-locale", value);
       const html = renderToStaticMarkup(await GlobalNotFound());
 
-      expect(html).toContain('<html lang="en">');
+      expect(html).toContain('<html lang="en" class="font-dm-sans">');
       expect(html).toContain("Page not found.");
       expect(html).toContain('href="/en"');
     },

@@ -8,25 +8,8 @@
   --color-neutral-900: #171717; /* Tailwind's default neutral-900 */
 }
 
-/* Custom fonts — Inter is self-hosted via next/font (app/layout.tsx) */
-@font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm-sans/DMSans-VariableFont_opsz,wght.ttf")
-    format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm-sans/DMSans-Italic-VariableFont_opsz,wght.ttf")
-    format("truetype");
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-
+/* Fonts are self-hosted via next/font (app/[lang]/layout.tsx), which also
+   generates metric-matched fallbacks so text doesn't shift when they load. */
 :root {
   color-scheme: light;
 
@@ -419,7 +402,7 @@ body {
   h1 {
     @apply text-4xl md:text-5xl font-semibold tracking-tight;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -430,7 +413,7 @@ body {
   h2 {
     @apply text-3xl md:text-4xl font-semibold tracking-tight;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -441,7 +424,7 @@ body {
   h3 {
     @apply text-xl font-semibold;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -453,7 +436,7 @@ body {
   h4 {
     @apply text-xl font-semibold;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -464,7 +447,7 @@ body {
   h5 {
     @apply text-lg font-semibold;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -475,7 +458,7 @@ body {
   h6 {
     @apply text-base font-semibold tracking-wide text-slate-400;
     font-family:
-      "DM Sans",
+      var(--font-dm-sans, "DM Sans"),
       system-ui,
       -apple-system,
       BlinkMacSystemFont,

@@ -307,6 +307,42 @@ function whenIdle(callback: () => void): () => void {
   return () => scope.clearTimeout(id);
 }
 
+const INTERACTION_EVENTS = [
+  "pointerdown",
+  "keydown",
+  "scroll",
+  "touchstart",
+] as const;
+
+/**
+ * Runs `callback` in the first idle slot after the visitor's first
+ * interaction. The polyfill (@mcp-b/global + zod, ~157 KB gzip) is the
+ * largest script on the site; most visits read and leave, so loading it
+ * only once someone (or an agent driving the page) interacts keeps it off
+ * those visits entirely. Same pattern as Sentry Session Replay
+ * (instrumentation-client.ts).
+ */
+function afterFirstInteraction(callback: () => void): () => void {
+  const scope = globalThis;
+  let cancelIdle: (() => void) | null = null;
+  const removeListeners = () => {
+    for (const type of INTERACTION_EVENTS) {
+      scope.removeEventListener(type, onInteraction);
+    }
+  };
+  function onInteraction() {
+    removeListeners();
+    cancelIdle = whenIdle(callback);
+  }
+  for (const type of INTERACTION_EVENTS) {
+    scope.addEventListener(type, onInteraction, { once: true, passive: true });
+  }
+  return () => {
+    removeListeners();
+    cancelIdle?.();
+  };
+}
+
 export function WebMcpInit() {
   useEffect(() => {
     const globalScope = globalThis as typeof globalThis & {
@@ -347,8 +383,9 @@ export function WebMcpInit() {
       return;
     }
 
-    // No native support: load the polyfill once the page is idle, then register.
-    const cancelIdle = whenIdle(() => {
+    // No native support: load the polyfill after the first interaction, in
+    // an idle slot, then register.
+    const cancelLoad = afterFirstInteraction(() => {
       loadWebMcpPolyfill()
         .then(() => {
           if (!cancelled && !globalWindow[MCP_REGISTRATION_FLAG]) {
@@ -365,7 +402,7 @@ export function WebMcpInit() {
 
     return () => {
       cancelled = true;
-      cancelIdle();
+      cancelLoad();
     };
   }, []);
 

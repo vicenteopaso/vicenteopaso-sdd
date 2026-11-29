@@ -35,6 +35,8 @@
     "audit:security": "pnpm audit --audit-level=high",
     "audit:security:fix": "pnpm audit --fix --audit-level=high",
     "audit:secrets": "node scripts/scan-secrets.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "images:check": "node scripts/optimize-images.mjs --check",
     "translate": "node scripts/translate.mjs"
   },
   "dependencies": {
@@ -51,6 +53,7 @@
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
@@ -65,6 +68,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@types/fontkit": "^2.0.9",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -75,6 +79,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-security": "^4.2.1",
     "eslint-plugin-simple-import-sort": "^14.0.0",
+    "fontkit": "^2.0.4",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
@@ -94,6 +99,9 @@
     ],
     "*.{md,mdx,json,css}": [
       "prettier --write"
+    ],
+    "*.png": [
+      "node scripts/optimize-images.mjs"
     ]
   }
 }

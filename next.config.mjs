@@ -72,6 +72,8 @@ const securityHeaders = [
   },
 ];
 
+const iconCacheControl = "public, max-age=86400, stale-while-revalidate=604800";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -141,6 +143,21 @@ const nextConfig = {
             value: "public, max-age=31536000, immutable",
           },
         ],
+      },
+
+      // Icons and favicons. Their URLs aren't content-hashed (some are
+      // ?v=-versioned), so not immutable — but without a max-age Vercel
+      // serves public/ files as max-age=0, must-revalidate and every page
+      // view re-requests them from the edge. A day fresh plus a week of
+      // background revalidation keeps updates prompt and drops those
+      // repeat edge requests.
+      {
+        source: "/:dir(png|apple|maskable|svg|social)/:path*",
+        headers: [{ key: "Cache-Control", value: iconCacheControl }],
+      },
+      {
+        source: "/:file(favicon.ico|favicon.svg|apple-touch-icon.png)",
+        headers: [{ key: "Cache-Control", value: iconCacheControl }],
       },
     ];
   },

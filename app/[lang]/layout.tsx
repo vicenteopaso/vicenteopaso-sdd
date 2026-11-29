@@ -13,6 +13,7 @@ import { JsonLd } from "@/app/components/JsonLd";
 import { LocaleProvider } from "@/app/components/LocaleProvider";
 import { ThemeProvider } from "@/app/components/ThemeProvider";
 import { WebMcpInit } from "@/app/components/WebMcpInit";
+import { dmSans } from "@/app/fonts/dm-sans";
 import { contrastInitScript } from "@/lib/contrast";
 import { getLocaleFromParams, getTranslations, locales } from "@/lib/i18n";
 import { baseMetadata, getWebsiteJsonLd } from "@/lib/seo";
@@ -117,7 +118,7 @@ export default async function RootLayout({
       // under the sticky nav.
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${dmSans.variable}`}
     >
       <head>
         <script
