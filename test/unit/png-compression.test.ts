@@ -62,19 +62,28 @@ describe("compressPngLossless", () => {
   });
 });
 
-// Random colour noise: thousands of distinct colours, so a 256-colour
-// palette cannot represent it within the tolerance.
-async function makeNoisePng(): Promise<Buffer> {
-  const width = 64;
-  const height = 64;
+// A full-gamut gradient: a 256-colour palette is far smaller than the
+// lossless encoding, but shifts some channels well past the tolerance (~43).
+async function makeBandingPng(): Promise<Buffer> {
+  const width = 96;
+  const height = 96;
   const pixels = Buffer.alloc(width * height * 3);
-  let seed = 42;
-  for (let i = 0; i < pixels.length; i++) {
+  let seed = 3;
+  const grain = () => {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    pixels[i] = seed & 0xff;
+    return (seed % 5) - 2;
+  };
+  const clamp = (v: number) => Math.max(0, Math.min(255, v));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 3;
+      pixels[i] = clamp(Math.round(x * 2.66) + grain());
+      pixels[i + 1] = clamp(Math.round(y * 2.66) + grain());
+      pixels[i + 2] = clamp(((x * 7 + y * 13) % 256) + grain());
+    }
   }
   return sharp(pixels, { raw: { width, height, channels: 3 } })
-    .png({ compressionLevel: 0 })
+    .png({ compressionLevel: 1 })
     .toBuffer();
 }
 
@@ -122,7 +131,16 @@ describe("compressOgPng", () => {
   });
 
   it("falls back to the lossless encoding when quantizing would band", async () => {
-    const input = await makeNoisePng();
+    const input = await makeBandingPng();
+    // Precondition: the palette candidate is smaller, so only the colour
+    // tolerance can reject it.
+    const palette = await sharp(input)
+      .png({ palette: true, quality: 100, effort: 10, compressionLevel: 9 })
+      .toBuffer();
+    expect(palette.length).toBeLessThan(
+      (await compressPngLossless(input)).length,
+    );
+
     const output = await compressOgPng(input);
 
     expect((await rgba(output)).equals(await rgba(input))).toBe(true);

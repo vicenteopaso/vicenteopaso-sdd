@@ -19,11 +19,11 @@ export async function compressPngLossless(input: Buffer): Promise<Buffer> {
   return (await optimizePngLossless(input)) ?? input;
 }
 
+/** Largest per-channel difference between two equally sized RGBA buffers. */
 function maxChannelDelta(a: Buffer, b: Buffer): number {
   let max = 0;
   for (let i = 0; i < a.length; i++) {
-    const delta = Math.abs((a[i] ?? 0) - (b[i] ?? 0));
-    if (delta > max) max = delta;
+    max = Math.max(max, Math.abs(a.readUInt8(i) - b.readUInt8(i)));
   }
   return max;
 }
@@ -42,18 +42,14 @@ export async function compressOgPng(input: Buffer): Promise<Buffer> {
     .toBuffer();
   if (palette.length >= lossless.length) return lossless;
 
-  const [original, quantized] = await Promise.all(
-    [input, palette].map((png) => sharp(png).ensureAlpha().raw().toBuffer()),
-  );
-  if (
-    !original ||
-    !quantized ||
-    original.length !== quantized.length ||
-    maxChannelDelta(original, quantized) > OG_MAX_CHANNEL_DELTA
-  ) {
-    return lossless;
-  }
-  return palette;
+  // Quantizing keeps the dimensions, so both decode to equal-length buffers.
+  const [original, quantized] = await Promise.all([
+    sharp(input).ensureAlpha().raw().toBuffer(),
+    sharp(palette).ensureAlpha().raw().toBuffer(),
+  ]);
+  return maxChannelDelta(original, quantized) > OG_MAX_CHANNEL_DELTA
+    ? lossless
+    : palette;
 }
 
 /**
