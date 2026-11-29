@@ -36,13 +36,22 @@ vi.mock("next/og", () => ({
   ImageResponse: MockImageResponse,
 }));
 
+// Compression is covered by png-compression.test.ts; here the mock
+// ImageResponse carries no PNG bytes, so pass it through untouched.
+vi.mock("../../lib/png-compression", () => ({
+  compressOgImageResponse: vi.fn(async (response: unknown) => response),
+}));
+
 import CvOgImage, {
   contentType as cvContentType,
   generateStaticParams as cvStaticParams,
   revalidate as cvRevalidate,
   size as cvSize,
 } from "../../app/[lang]/cv/opengraph-image";
-import LocalizedOgImage from "../../app/[lang]/opengraph-image";
+import LocalizedOgImage, {
+  generateStaticParams as localizedStaticParams,
+  revalidate as localizedRevalidate,
+} from "../../app/[lang]/opengraph-image";
 import UnlocalizedOgImage, {
   contentType as unlocalizedContentType,
   size as unlocalizedSize,
@@ -220,6 +229,11 @@ describe("CV OG image route", () => {
 });
 
 describe("Localized (/[lang]) OG image translations", () => {
+  it("is prerendered per locale instead of rendered on every request", () => {
+    expect(localizedRevalidate).toBe(false);
+    expect(localizedStaticParams()).toEqual([{ lang: "en" }, { lang: "es" }]);
+  });
+
   beforeEach(() => {
     mockInstances.length = 0;
   });

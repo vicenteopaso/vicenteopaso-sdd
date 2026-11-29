@@ -224,7 +224,7 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 - [ ] Performance score ≥ 90
 - [ ] Accessibility score ≥ 90
 - [ ] SEO score ≥ 95
-- [ ] Best Practices score ≥ 70
+- [ ] Best Practices score ≥ 90
 - [ ] Core Web Vitals green (LCP, FID, CLS)
 
 ---

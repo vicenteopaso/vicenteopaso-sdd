@@ -63,11 +63,16 @@ export default defineConfig({
         "vitest.config.*",
         "sentry.*.config.*",
       ],
+      // Ratchet: the minimums sit at current coverage, rounded down, so any
+      // drop fails CI. When a full `pnpm coverage` run beats them, Vitest
+      // rewrites these numbers upwards (rounded down to whole percent);
+      // commit that change with the PR. They never go below 90.
       thresholds: {
-        lines: 90,
-        statements: 90,
-        branches: 90,
-        functions: 90,
+        lines: 98,
+        statements: 98,
+        branches: 92,
+        functions: 98,
+        autoUpdate: (newThreshold: number) => Math.floor(newThreshold),
       },
     },
   },

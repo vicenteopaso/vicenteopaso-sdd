@@ -12,6 +12,10 @@ vi.mock("next/font/google", () => ({
   JetBrains_Mono: () => ({ variable: "font-jetbrains-mono" }),
 }));
 
+vi.mock("next/font/local", () => ({
+  default: () => ({ variable: "font-dm-sans" }),
+}));
+
 vi.mock("../../app/components/AnalyticsWrapper", () => ({
   AnalyticsWrapper: () => <div data-testid="analytics" />,
 }));
