@@ -599,16 +599,50 @@ test.describe("Component Visual Regression", () => {
 
 #### Enforced Thresholds
 
-The following minimum coverage thresholds are configured in `vitest.config.ts` and enforced in CI:
+The minimum coverage thresholds in `vitest.config.ts` are a **ratchet**:
+they're set at current coverage, rounded down to a whole percent, and they
+never drop below 90%.
 
-| Category   | Minimum |
-| ---------- | ------- |
-| Lines      | 90%     |
-| Statements | 90%     |
-| Branches   | 90%     |
-| Functions  | 90%     |
+| Category   | Floor | Ratchet at time of writing |
+| ---------- | ----- | -------------------------- |
+| Lines      | 90%   | 98%                        |
+| Statements | 90%   | 98%                        |
+| Branches   | 90%   | 92%                        |
+| Functions  | 90%   | 98%                        |
+
+- Any change that lowers coverage below the current minimum fails CI.
+- When a full `pnpm coverage` run beats a minimum, Vitest's
+  `thresholds.autoUpdate` raises it in `vitest.config.ts`. Commit that
+  change with your PR.
+- If a PR deletes well-tested code and the total legitimately dips, lower
+  the affected number in the same PR and explain why in its description.
+  Never lower it below 90.
 
 **CI Integration**: Both the main CI workflow and the dedicated coverage workflow run `pnpm coverage`, which fails if any threshold is not met.
+
+#### Planned: per-file thresholds (not yet enforced)
+
+The totals above average weak spots away. A file at 60% branches is hidden
+by well-tested neighbours. The next step is Vitest's
+`coverage.thresholds.perFile: true`, which applies the 90% minimum to every
+file. It isn't enabled yet because these files are below 90% on at least
+one metric (as of 2026-11-29, almost all on branches):
+
+- `app/components/BrutalistNav.tsx` (branches 61%, functions 60%)
+- `lib/content.ts` (branches 75%)
+- `lib/content-metadata.ts` (branches 80%)
+- `app/components/ErrorBoundary.tsx` (functions 80%)
+- `instrumentation-client.ts`, `app/sitemap.ts`,
+  `app/api/found-luggage-notify/route.ts`, `lib/cv.ts`, `lib/turnstile.ts`
+  (branches 83–84%)
+- `app/components/ContrastToggle.tsx` (branches 86%)
+- `app/api/contact/route.ts` (branches 89%)
+
+To implement it:
+
+1. Add tests until each file listed above reaches 90%.
+2. Set `perFile: true` in `vitest.config.ts`.
+3. Run `pnpm coverage` to confirm.
 
 ### Viewing Coverage Reports
 
