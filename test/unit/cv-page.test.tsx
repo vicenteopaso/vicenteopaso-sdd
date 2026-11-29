@@ -606,6 +606,26 @@ describe("CV Page Masthead Actions", () => {
     ).toHaveAttribute("href", "#contact");
   });
 
+  it.each([
+    ["en", /15\+ years/g],
+    ["es", /Más de 15 años/g],
+  ])(
+    "states the years of experience once in the %s masthead headline",
+    async (lang, yearsClaim) => {
+      // Regression: a subtitle repeated the label's "15+ years delivering
+      // ..." sentence on the next line. Reads the real content/i18n files.
+      const ui = await CVPage({ params: Promise.resolve({ lang }) });
+      const { container } = render(ui);
+
+      const label = container.querySelector(".v3-cv-label")?.textContent ?? "";
+      const subtitle =
+        container.querySelector(".v3-cv-subtitle")?.textContent ?? "";
+
+      expect(`${label} ${subtitle}`.match(yearsClaim)).toHaveLength(1);
+      expect(subtitle).not.toBe("");
+    },
+  );
+
   it("renders the end CTA links with the current labels", async () => {
     mockCvFs({
       locale: "en",
