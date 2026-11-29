@@ -35,6 +35,8 @@
     "audit:security": "pnpm audit --audit-level=high",
     "audit:security:fix": "pnpm audit --fix --audit-level=high",
     "audit:secrets": "node scripts/scan-secrets.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "images:check": "node scripts/optimize-images.mjs --check",
     "translate": "node scripts/translate.mjs"
   },
   "dependencies": {
@@ -51,6 +53,7 @@
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
@@ -94,6 +97,9 @@
     ],
     "*.{md,mdx,json,css}": [
       "prettier --write"
+    ],
+    "*.png": [
+      "node scripts/optimize-images.mjs"
     ]
   }
 }

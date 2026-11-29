@@ -36,6 +36,12 @@ vi.mock("next/og", () => ({
   ImageResponse: MockImageResponse,
 }));
 
+// Compression is covered by png-compression.test.ts; here the mock
+// ImageResponse carries no PNG bytes, so pass it through untouched.
+vi.mock("../../lib/png-compression", () => ({
+  compressPngResponse: vi.fn(async (response: unknown) => response),
+}));
+
 import CvOgImage, {
   contentType as cvContentType,
   generateStaticParams as cvStaticParams,

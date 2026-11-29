@@ -2,6 +2,7 @@ import fs from "fs";
 import { ImageResponse } from "next/og";
 import path from "path";
 
+import { compressPngResponse } from "@/lib/png-compression";
 import { getCvDescription, siteConfig } from "@/lib/seo";
 
 type OgLocale = "en" | "es";
@@ -491,16 +492,23 @@ function cvOgArgs(locale: OgLocale) {
   } as const;
 }
 
+// Both are compressed losslessly before they are served or prerendered:
+// link-preview crawlers download every OG image, so their size is paid on
+// every share (lib/png-compression.ts).
 export function createHomeOgImage(
   locale: OgLocale = "en",
   theme: OgTheme = "dark",
 ) {
-  return renderBrandedOgImage({ ...homeOgArgs(locale), theme });
+  return compressPngResponse(
+    renderBrandedOgImage({ ...homeOgArgs(locale), theme }),
+  );
 }
 
 export function createCvOgImage(
   locale: OgLocale = "en",
   theme: OgTheme = "dark",
 ) {
-  return renderBrandedOgImage({ ...cvOgArgs(locale), theme });
+  return compressPngResponse(
+    renderBrandedOgImage({ ...cvOgArgs(locale), theme }),
+  );
 }
