@@ -16,6 +16,13 @@ type RegisteredTool = {
   execute: (input: unknown) => Promise<unknown> | unknown;
 };
 
+/** Simulates the visitor's first interaction, which gates the polyfill load. */
+function interact(type: "pointerdown" | "keydown" | "scroll" = "pointerdown") {
+  act(() => {
+    window.dispatchEvent(new Event(type));
+  });
+}
+
 describe("WebMcpInit", () => {
   const originalWindow = globalThis.window;
   const originalNavigator = globalThis.navigator;
@@ -88,7 +95,7 @@ describe("WebMcpInit", () => {
     );
   });
 
-  it("loads the polyfill when idle and registers once it installs modelContext", async () => {
+  it("loads the polyfill after the first interaction and registers once it installs modelContext", async () => {
     let modelContext: unknown = null;
     const registerTool = vi.fn();
     Object.defineProperty(globalThis, "navigator", {
@@ -104,7 +111,14 @@ describe("WebMcpInit", () => {
     });
 
     render(<WebMcpInit />);
-    // Nothing loads during the initial render; it waits for an idle slot.
+    // Nothing loads on render, nor while the page just sits idle.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(loadWebMcpPolyfill).not.toHaveBeenCalled();
+
+    interact();
+    // The interaction schedules it for the next idle slot, not inline.
     expect(loadWebMcpPolyfill).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -134,6 +148,7 @@ describe("WebMcpInit", () => {
     });
 
     render(<WebMcpInit />);
+    interact();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
     });
@@ -261,8 +276,25 @@ describe("WebMcpInit", () => {
     });
 
     render(<WebMcpInit />);
+    interact();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(loadWebMcpPolyfill).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads only once however many interactions follow", async () => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: { modelContext: null, userAgentData: { mobile: false } },
+      configurable: true,
+    });
+
+    render(<WebMcpInit />);
+    interact("scroll");
+    interact("pointerdown");
+    interact("keydown");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10);
     });
     expect(loadWebMcpPolyfill).toHaveBeenCalledTimes(1);
   });
@@ -275,6 +307,8 @@ describe("WebMcpInit", () => {
 
     const { unmount } = render(<WebMcpInit />);
     unmount();
+    // Listeners are removed on unmount, so a later interaction loads nothing.
+    interact();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10);
     });
@@ -289,6 +323,7 @@ describe("WebMcpInit", () => {
     });
 
     render(<WebMcpInit />);
+    interact();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
     });
@@ -300,7 +335,7 @@ describe("WebMcpInit", () => {
     ).toBeUndefined();
   });
 
-  it("schedules the polyfill with requestIdleCallback when available", () => {
+  it("schedules the polyfill with requestIdleCallback after a key press", () => {
     Object.defineProperty(globalThis, "navigator", {
       value: { modelContext: null },
       configurable: true,
@@ -311,6 +346,8 @@ describe("WebMcpInit", () => {
 
     try {
       const { unmount } = render(<WebMcpInit />);
+      expect(requestIdleCallback).not.toHaveBeenCalled();
+      interact("keydown");
       expect(requestIdleCallback).toHaveBeenCalledWith(expect.any(Function), {
         timeout: 5000,
       });
@@ -334,6 +371,7 @@ describe("WebMcpInit", () => {
     loadWebMcpPolyfill.mockRejectedValue(failure);
 
     render(<WebMcpInit />);
+    interact();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
     });
