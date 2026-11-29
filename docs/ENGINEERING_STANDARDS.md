@@ -242,7 +242,7 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
   - Color contrast ratios need improvement across the site
   - Best practices score impacted by third-party scripts (analytics, error tracking)
   - Performance optimizations for policy pages needed
-- Core Web Vitals budgets are configured in `lighthouserc.js` per device (desktop / mobile):
+- Core Web Vitals budgets fail the build on any page, per device (desktop / mobile), in `lighthouserc.js`:
   - First Contentful Paint (FCP) ≤ 2000 / 1800 ms
   - Largest Contentful Paint (LCP) ≤ 2500 / 2500 ms
   - Cumulative Layout Shift (CLS) ≤ 0.1 / 0.1
