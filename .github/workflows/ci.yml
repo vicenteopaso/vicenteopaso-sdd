@@ -7,7 +7,9 @@ on:
     tags:
       - v*
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    # No "edited": a PR title/body edit must not cancel or re-skip the
+    # build. The template check runs on edits in pr-template.yml instead.
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,7 +24,7 @@ jobs:
   test-coverage-check:
     name: AI Guardrails - Test Coverage
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.event.action != 'edited' && github.event.pull_request.user.login != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
 
     steps:
       - name: Checkout
@@ -47,78 +49,12 @@ jobs:
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: node scripts/check-pr-tests.mjs
 
-  # AI Guardrails: Validate PR template compliance
-  pr-template-check:
-    name: AI Guardrails - PR Template
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-
-    steps:
-      - name: Check PR title and body for governance compliance
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pr = context.payload.pull_request;
-            const title = pr.title || '';
-            const body = pr.body || '';
-
-            // Enforce conventional type-based title prefix
-            const titlePattern = /^(feat|fix|chore|docs|refactor|test): /;
-            if (!titlePattern.test(title)) {
-              core.setFailed(
-                `PR title "${title}" must start with one of: feat:, fix:, chore:, docs:, refactor:, test:`,
-              );
-            }
-
-            // Check for required sections in PR template
-            const requiredSections = [
-              'Type of Change',
-              'Architecture Decision Record (ADR)',
-              'Technical Governance Compliance',
-              'Quality Checks',
-              'AI Guardrails Compliance',
-              'Additional Verification',
-            ];
-
-            const missingSections = requiredSections.filter((section) =>
-              !body.includes(section),
-            );
-
-            if (missingSections.length > 0) {
-              core.setFailed(
-                `PR template missing required sections: ${missingSections.join(', ')}`,
-              );
-            } else {
-              console.log('✅ PR template structure validated');
-            }
-
-      - name: Check for ADR link if architecture-change label present
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pr = context.payload.pull_request;
-            const labels = pr.labels.map(label => label.name);
-
-            if (labels.includes('architecture-change')) {
-              const body = pr.body || '';
-              // ADR numbering format: 4 digits (0001, 0002, etc.) as documented in docs/adr/README.md
-              const hasAdrLink = body.match(/docs\/adr\/\d{4}-/i) || body.match(/ADR-\d{4}/i);
-              
-              if (!hasAdrLink) {
-                core.setFailed('PR labeled as "architecture-change" must link to an ADR in docs/adr/ (format: ADR-0001 or docs/adr/0001-)');
-              } else {
-                console.log('✅ ADR link found for architecture change');
-              }
-            } else {
-              console.log('ℹ️  No architecture-change label, ADR not required');
-            }
-
   version-sync-pr:
     name: Version Sync (PR auto-fix)
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: github.event_name == 'pull_request' && github.event.action != 'edited' && github.event.pull_request.head.repo.fork == false && github.event.pull_request.user.login != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false && github.event.pull_request.user.login != 'dependabot[bot]'
 
     steps:
       - name: Checkout PR head
@@ -176,7 +112,6 @@ jobs:
   verify:
     name: Build & Verify
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.action != 'edited'
 
     steps:
       - name: Checkout
