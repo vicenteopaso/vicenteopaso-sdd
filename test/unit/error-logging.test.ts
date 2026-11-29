@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getErrorMessage, logError, logWarning } from "../../lib/error-logging";
+import { markSentryReady, type SentryModule } from "../../lib/sentry-lazy";
 
 describe("error-logging", () => {
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
@@ -155,6 +156,49 @@ describe("error-logging", () => {
       expect(getErrorMessage(undefined)).toBe("An unexpected error occurred");
       expect(getErrorMessage(123)).toBe("An unexpected error occurred");
       expect(getErrorMessage({})).toBe("An unexpected error occurred");
+    });
+  });
+
+  describe("Sentry forwarding", () => {
+    it("queues reports until the deferred SDK is ready, then sends them with context", async () => {
+      const scope = {
+        setTag: vi.fn(),
+        setUser: vi.fn(),
+        setContext: vi.fn(),
+        setExtra: vi.fn(),
+      };
+      const sentry = {
+        withScope: vi.fn((callback: (s: typeof scope) => void) =>
+          callback(scope),
+        ),
+        captureException: vi.fn(),
+      };
+
+      const error = new Error("Before Sentry loaded");
+      logError(error, {
+        component: "Queued",
+        action: "load",
+        userId: "u1",
+        metadata: { a: 1 },
+      });
+      await Promise.resolve();
+      expect(sentry.captureException).not.toHaveBeenCalled();
+
+      markSentryReady(sentry as unknown as SentryModule);
+      await vi.waitFor(() => {
+        expect(sentry.captureException).toHaveBeenCalledWith(error);
+      });
+      expect(scope.setTag).toHaveBeenCalledWith("component", "Queued");
+      expect(scope.setTag).toHaveBeenCalledWith("action", "load");
+      expect(scope.setUser).toHaveBeenCalledWith({ id: "u1" });
+      expect(scope.setContext).toHaveBeenCalledWith("metadata", { a: 1 });
+
+      logError("after ready");
+      await vi.waitFor(() => {
+        expect(sentry.captureException).toHaveBeenCalledWith(
+          new Error("after ready"),
+        );
+      });
     });
   });
 });

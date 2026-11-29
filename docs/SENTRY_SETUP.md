@@ -149,7 +149,7 @@ Vercel [Drains](https://vercel.com/docs/drains) (log, trace, Speed Insights and 
 | Errors            | `Sentry.captureException` (`lib/error-logging.ts`), `onRequestError` (`instrumentation.ts`), browser global handlers |
 | Traces            | SDK tracing on client, server and edge (`tracesSampleRate`)                                                          |
 | Logs              | `consoleLoggingIntegration({ levels: ["warn", "error"] })` in `sentry.server.config.ts` / `sentry.edge.config.ts`    |
-| Session Replay    | Browser SDK, lazy-loaded on first interaction                                                                        |
+| Session Replay    | Browser SDK (itself loaded after `load`), Replay lazy-loaded on first interaction                                    |
 | Full runtime logs | Vercel dashboard or `vercel logs` only (short retention on Hobby)                                                    |
 
 Browser `console` output is deliberately **not** sent to Sentry Logs (extension and third-party noise). Browser failures reach Sentry as errors via `logError()`.
@@ -301,7 +301,12 @@ The project uses the following default sampling rates:
   - Records 100% of sessions where an error occurs
   - Provides full context for debugging errors
 
-- **Replay loading**: on first interaction, from the Sentry CDN
+- **Browser SDK loading**: after the page's `load` event, at background priority
+  - `instrumentation-client.ts` does not import `@sentry/nextjs` statically. Once the page has loaded it imports the SDK and runs `Sentry.init()` in two separate `scheduler.postTask({ priority: "background" })` tasks (a macrotask where the Scheduler API is missing), so ~170 KB of SDK code is no longer parsed and run before hydration
+  - Uncaught errors and unhandled rejections thrown before init are buffered and reported once the SDK is up; `logError()` and `app/global-error.tsx` report through `whenSentryReady()` (`lib/sentry-lazy.ts`), which queues until init
+  - Router transitions before init are not traced; a visit that closes before init sends nothing
+
+- **Replay loading**: on first interaction after the SDK has loaded, from the Sentry CDN
   - `instrumentation-client.ts` calls `Sentry.lazyLoadIntegration("replayIntegration")` on the first `pointerdown`/`keydown`/`scroll`/`touchstart`, so rrweb isn't part of the initial bundle
   - Recording therefore starts at that interaction; anything before it (or a visit with no interaction) is not replayed
   - Requires `https://browser.sentry-cdn.com` in the CSP `script-src` (`next.config.mjs`)

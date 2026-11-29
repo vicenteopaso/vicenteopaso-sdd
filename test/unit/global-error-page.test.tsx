@@ -1,16 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@sentry/nextjs", () => ({
-  captureException: vi.fn(),
-}));
+const sentryMock = vi.hoisted(() => ({ captureException: vi.fn() }));
 
-import * as Sentry from "@sentry/nextjs";
+vi.mock("@/lib/sentry-lazy", () => ({
+  whenSentryReady: () => Promise.resolve(sentryMock),
+}));
 
 import GlobalError from "../../app/global-error";
 
 describe("GlobalError page", () => {
-  it("reports the error to Sentry on mount", () => {
+  it("reports the error to Sentry on mount, once the SDK is ready", async () => {
     const error = new Error("Global render failure");
     const reset = vi.fn();
 
@@ -21,7 +21,9 @@ describe("GlobalError page", () => {
 
     consoleSpy.mockRestore();
 
-    expect(Sentry.captureException).toHaveBeenCalledWith(error);
+    await vi.waitFor(() => {
+      expect(sentryMock.captureException).toHaveBeenCalledWith(error);
+    });
   });
 
   it("renders user-friendly title and message", () => {

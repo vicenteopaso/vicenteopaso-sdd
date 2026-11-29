@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sentryClientMock = vi.hoisted(() => ({
   init: vi.fn(),
+  captureException: vi.fn(),
   addIntegration: vi.fn(),
   lazyLoadIntegration: vi.fn(),
   captureRouterTransitionStart: vi.fn(() => ({ type: "router-transition" })),
@@ -19,10 +20,23 @@ interface InitOptions {
   integrations?: unknown;
 }
 
+const VALID_DSN =
+  "https://1234567890abcdef1234567890abcdef@o123456.ingest.sentry.io/9999999";
+
 // Helper to import the client instrumentation fresh per test with new env.
 async function importClientInstrumentation() {
   vi.resetModules();
   return import("../../instrumentation-client");
+}
+
+// The SDK is imported and initialized after load, at background priority, so
+// tests with a valid DSN wait for init before asserting.
+async function importAndAwaitInit() {
+  const mod = await importClientInstrumentation();
+  await vi.waitFor(() => {
+    expect(sentryClientMock.init).toHaveBeenCalled();
+  });
+  return mod;
 }
 
 describe("instrumentation-client Sentry init", () => {
@@ -42,7 +56,8 @@ describe("instrumentation-client Sentry init", () => {
     );
     warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     debugSpy = vi.spyOn(console, "debug").mockImplementation(() => {});
-    sentryClientMock.init.mockClear();
+    sentryClientMock.init.mockReset();
+    sentryClientMock.captureException.mockClear();
     sentryClientMock.addIntegration.mockClear();
     sentryClientMock.lazyLoadIntegration.mockReset();
     sentryClientMock.captureRouterTransitionStart.mockClear();
@@ -57,6 +72,8 @@ describe("instrumentation-client Sentry init", () => {
       window.removeEventListener(type, listener);
     }
     vi.mocked(window.addEventListener).mockRestore();
+    vi.restoreAllMocks();
+    delete (globalThis as { scheduler?: unknown }).scheduler;
     warnSpy.mockRestore();
     debugSpy.mockRestore();
     delete process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -65,14 +82,25 @@ describe("instrumentation-client Sentry init", () => {
     delete process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT;
   });
 
-  it("exports onRouterTransitionStart hook", async () => {
+  it("exports onRouterTransitionStart hook, a no-op until Sentry loads", async () => {
     process.env = { ...process.env, NODE_ENV: "development" };
     const mod = await importClientInstrumentation();
     expect(mod.onRouterTransitionStart).toBeDefined();
-    mod.onRouterTransitionStart("/from", "/to");
-    const sentry =
-      (await import("@sentry/nextjs")) as unknown as SentryClientMock;
-    expect(sentry.captureRouterTransitionStart).toHaveBeenCalled();
+    mod.onRouterTransitionStart("/from", "push");
+    expect(
+      sentryClientMock.captureRouterTransitionStart,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("forwards router transitions to Sentry once it is initialized", async () => {
+    process.env = { ...process.env, NODE_ENV: "production" };
+    process.env.NEXT_PUBLIC_SENTRY_DSN = VALID_DSN;
+    const mod = await importAndAwaitInit();
+    mod.onRouterTransitionStart("/to", "push");
+    expect(sentryClientMock.captureRouterTransitionStart).toHaveBeenCalledWith(
+      "/to",
+      "push",
+    );
   });
 
   it("skips init and warns when NEXT_PUBLIC_SENTRY_DSN is missing (dev)", async () => {
@@ -117,7 +145,7 @@ describe("instrumentation-client Sentry init", () => {
       "https://1234567890abcdef1234567890abcdef@o123456.ingest.sentry.io/9999999";
     process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT = "prod-env";
 
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     const sentry =
       (await import("@sentry/nextjs")) as unknown as SentryClientMock;
     expect(sentry.init).toHaveBeenCalledTimes(1);
@@ -139,13 +167,13 @@ describe("instrumentation-client Sentry init", () => {
       "https://1234567890abcdef1234567890abcdef@o123456.ingest.sentry.io/9999999";
     process.env.SENTRY_ENVIRONMENT = "server-only-value";
 
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     const initArg = sentryClientMock.init.mock.calls[0][0] as InitOptions;
     expect(initArg.environment).toBe("production");
 
     process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT = "preview";
     sentryClientMock.init.mockClear();
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     const previewArg = sentryClientMock.init.mock.calls[0][0] as InitOptions;
     expect(previewArg.environment).toBe("preview");
   });
@@ -158,7 +186,7 @@ describe("instrumentation-client Sentry init", () => {
     const replayIntegration = vi.fn(() => replay);
     sentryClientMock.lazyLoadIntegration.mockResolvedValue(replayIntegration);
 
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     const sentry =
       (await import("@sentry/nextjs")) as unknown as SentryClientMock;
 
@@ -180,7 +208,7 @@ describe("instrumentation-client Sentry init", () => {
     const failure = new Error("blocked");
     sentryClientMock.lazyLoadIntegration.mockRejectedValue(failure);
 
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     window.dispatchEvent(new Event("scroll"));
 
     await vi.waitFor(() => {
@@ -197,7 +225,7 @@ describe("instrumentation-client Sentry init", () => {
     process.env.NEXT_PUBLIC_SENTRY_DSN =
       "https://1234567890abcdef1234567890abcdef@o123456.ingest.de.sentry.io/9999999";
 
-    await importClientInstrumentation();
+    await importAndAwaitInit();
     const sentry =
       (await import("@sentry/nextjs")) as unknown as SentryClientMock;
     expect(sentry.init).toHaveBeenCalledTimes(1);
@@ -220,5 +248,97 @@ describe("instrumentation-client Sentry init", () => {
     const sentry =
       (await import("@sentry/nextjs")) as unknown as SentryClientMock;
     expect(sentry.init).not.toHaveBeenCalled();
+  });
+
+  describe("deferred loading", () => {
+    beforeEach(() => {
+      process.env = { ...process.env, NODE_ENV: "production" };
+      process.env.NEXT_PUBLIC_SENTRY_DSN = VALID_DSN;
+    });
+
+    it("waits for the load event before importing and initializing", async () => {
+      vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+
+      await importClientInstrumentation();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(sentryClientMock.init).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event("load"));
+      await vi.waitFor(() => {
+        expect(sentryClientMock.init).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it("runs at background priority when the Scheduler API exists", async () => {
+      const postTask = vi.fn((callback: () => void) => {
+        callback();
+        return Promise.resolve();
+      });
+      (globalThis as { scheduler?: unknown }).scheduler = { postTask };
+
+      await importAndAwaitInit();
+      expect(postTask).toHaveBeenCalledWith(expect.any(Function), {
+        priority: "background",
+      });
+    });
+
+    it("reports errors thrown before init once Sentry is up", async () => {
+      vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+      await importClientInstrumentation();
+
+      const thrown = new Error("early failure");
+      window.dispatchEvent(
+        new ErrorEvent("error", { error: thrown, message: thrown.message }),
+      );
+      const rejection = Object.assign(new Event("unhandledrejection"), {
+        reason: "early rejection",
+      });
+      window.dispatchEvent(rejection);
+      expect(sentryClientMock.captureException).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event("load"));
+      await vi.waitFor(() => {
+        expect(sentryClientMock.captureException).toHaveBeenCalledWith(thrown);
+      });
+      expect(sentryClientMock.captureException).toHaveBeenCalledWith(
+        "early rejection",
+      );
+
+      // Sentry's own handlers take over after init: no more buffering.
+      sentryClientMock.captureException.mockClear();
+      // Mark the synthetic error handled so jsdom doesn't report it.
+      const markHandled = (event: Event) => event.preventDefault();
+      window.addEventListener("error", markHandled);
+      window.dispatchEvent(
+        new ErrorEvent("error", {
+          error: new Error("late"),
+          message: "late",
+          cancelable: true,
+        }),
+      );
+      expect(sentryClientMock.captureException).not.toHaveBeenCalled();
+    });
+
+    it("releases reports queued through lib/sentry-lazy after init", async () => {
+      await importAndAwaitInit();
+      const { whenSentryReady } = await import("../../lib/sentry-lazy");
+      const sentry = await whenSentryReady();
+      expect(sentry.init).toBe(sentryClientMock.init);
+    });
+
+    it("warns instead of throwing when the SDK fails to initialize", async () => {
+      const failure = new Error("init failed");
+      sentryClientMock.init.mockImplementation(() => {
+        throw failure;
+      });
+
+      await importClientInstrumentation();
+      await vi.waitFor(() => {
+        expect(warnSpy).toHaveBeenCalledWith(
+          "[Sentry] Client SDK failed to load.",
+          failure,
+        );
+      });
+    });
   });
 });
