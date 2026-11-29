@@ -59,13 +59,17 @@ export function BrutalistNav() {
           >
             {/* Both variants render; CSS shows the one matching the theme
                 class next-themes sets on <html> before paint, so the logo
-                is right on first paint, before hydration. */}
+                is right on first paint, before hydration. Eager but not
+                preloaded at high priority: one of the two is always hidden,
+                and neither is the LCP element, so high priority only
+                competed with the real LCP image (Modern Web Guidance,
+                optimize-image-priority). */}
             <Image
               src={DARK_LOGO}
               alt=""
               width={40}
               height={40}
-              priority
+              loading="eager"
               className="v3-nav-logo-img v3-nav-logo-img--dark"
             />
             <Image
@@ -73,7 +77,7 @@ export function BrutalistNav() {
               alt=""
               width={40}
               height={40}
-              priority
+              loading="eager"
               className="v3-nav-logo-img v3-nav-logo-img--light"
             />
           </Link>
