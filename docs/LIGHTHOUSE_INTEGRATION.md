@@ -82,6 +82,8 @@ Sentry.init({
 
 Session Replay is deliberately not bundled: `instrumentation-client.ts` loads it from the Sentry CDN with `Sentry.lazyLoadIntegration("replayIntegration")` on the visitor's first interaction, keeping rrweb off the initial-load path.
 
+The browser SDK itself is not in the startup bundle either: `instrumentation-client.ts` imports and initializes it after the `load` event at background priority (see `docs/SENTRY_SETUP.md`). On simulated mobile this took ~450 ms off LCP. Its ~300 ms of evaluation and `init()` work still lands inside Lighthouse's TBT window, as two shorter tasks instead of part of hydration.
+
 **View reports:** Sentry Dashboard → Performance tab
 
 **Pros:**

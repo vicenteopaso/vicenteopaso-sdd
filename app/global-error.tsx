@@ -1,7 +1,8 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { type ReactNode, useEffect } from "react";
+
+import { whenSentryReady } from "@/lib/sentry-lazy";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -20,9 +21,10 @@ interface GlobalErrorProps {
  */
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
-    // Report the error to Sentry. The same error instance may be reused, but
-    // this hook will only run when Next.js renders the global error boundary.
-    Sentry.captureException(error);
+    // Report the error to Sentry once its deferred SDK is ready
+    // (lib/sentry-lazy.ts). The same error instance may be reused, but this
+    // hook will only run when Next.js renders the global error boundary.
+    void whenSentryReady().then((Sentry) => Sentry.captureException(error));
   }, [error]);
 
   const title: ReactNode = "Something went wrong";

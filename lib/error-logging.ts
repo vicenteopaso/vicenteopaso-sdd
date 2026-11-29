@@ -6,7 +6,7 @@
  * and, when configured, forwarded to Sentry for aggregation and alerting.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { whenSentryReady } from "./sentry-lazy";
 
 export interface ErrorContext {
   component?: string;
@@ -59,26 +59,38 @@ export function logError(error: Error | unknown, context?: ErrorContext): void {
     ...context,
   };
 
-  // Forward to Sentry for aggregation, grouping, and alerts (no-op if DSN/env not set)
-  Sentry.withScope((scope) => {
-    if (context?.component) {
-      scope.setTag("component", context.component);
-    }
-    if (context?.action) {
-      scope.setTag("action", context.action);
-    }
-    if (context?.userId) {
-      scope.setUser({ id: context.userId });
-    }
-    if (context?.metadata) {
-      scope.setContext("metadata", context.metadata as Record<string, unknown>);
-    }
-    scope.setExtra("timestamp", logEntry.timestamp);
+  // Forward to Sentry for aggregation, grouping, and alerts. In the browser
+  // this waits until the deferred SDK is initialized (lib/sentry-lazy.ts);
+  // it never resolves when Sentry is not configured.
+  void whenSentryReady()
+    .then((Sentry) => {
+      Sentry.withScope((scope) => {
+        if (context?.component) {
+          scope.setTag("component", context.component);
+        }
+        if (context?.action) {
+          scope.setTag("action", context.action);
+        }
+        if (context?.userId) {
+          scope.setUser({ id: context.userId });
+        }
+        if (context?.metadata) {
+          scope.setContext(
+            "metadata",
+            context.metadata as Record<string, unknown>,
+          );
+        }
+        scope.setExtra("timestamp", logEntry.timestamp);
 
-    Sentry.captureException(
-      error instanceof Error ? error : new Error(errorMessage),
-    );
-  });
+        Sentry.captureException(
+          error instanceof Error ? error : new Error(errorMessage),
+        );
+      });
+    })
+    .catch((loadError: unknown) => {
+      // eslint-disable-next-line no-console
+      console.warn("[Sentry] Could not report error.", loadError);
+    });
 
   if (!isBrowserTestEnvironment()) {
     // Log to console (captured by Vercel in production)
