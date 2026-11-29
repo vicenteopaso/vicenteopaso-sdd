@@ -42,7 +42,10 @@ import CvOgImage, {
   revalidate as cvRevalidate,
   size as cvSize,
 } from "../../app/[lang]/cv/opengraph-image";
-import LocalizedOgImage from "../../app/[lang]/opengraph-image";
+import LocalizedOgImage, {
+  generateStaticParams as localizedStaticParams,
+  revalidate as localizedRevalidate,
+} from "../../app/[lang]/opengraph-image";
 import UnlocalizedOgImage, {
   contentType as unlocalizedContentType,
   size as unlocalizedSize,
@@ -220,6 +223,11 @@ describe("CV OG image route", () => {
 });
 
 describe("Localized (/[lang]) OG image translations", () => {
+  it("is prerendered per locale instead of rendered on every request", () => {
+    expect(localizedRevalidate).toBe(false);
+    expect(localizedStaticParams()).toEqual([{ lang: "en" }, { lang: "es" }]);
+  });
+
   beforeEach(() => {
     mockInstances.length = 0;
   });
