@@ -248,6 +248,26 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
   - Cumulative Layout Shift (CLS) ≤ 0.1 / 0.1
   - Total Blocking Time (TBT) ≤ 300 / 200 ms
   - Speed Index ≤ 3000 / 3400 ms
+- **Planned: enforce mobile performance score and LCP (currently warnings).**
+  Both were enforced and reverted because they blocked the PR that
+  introduced mobile audits. On the CI runner (2026-11-29, Lighthouse
+  default mobile profile):
+  - LCP was 2.9–4.0 s on all 18 pages against the 2.5 s budget. It's about
+    3.1–3.3 s even on plain text pages, so the cost is in the baseline
+    loading path, not one heavy page.
+  - The performance score was 87–88 on `/`, `/cv` and the article page.
+  - Every other mobile assertion passes and is enforced: accessibility,
+    best practices, SEO, FCP, CLS, TBT and Speed Index.
+
+  To implement it:
+
+  1. Find what holds back the mobile LCP element. Candidates: render-blocking
+     CSS, the font preloads competing with it, and the main JS bundle.
+  2. Fix that until every page's mobile LCP is ≤ 2.5 s and its score ≥ 90
+     in CI.
+  3. Remove `mobileGap` in `lighthouserc.js`, so both assertions are errors
+     on mobile too.
+
 - Reports are uploaded as GitHub Actions artifacts and to temporary public storage for easy review.
 - PRs automatically receive a comment with Lighthouse scores for all audited pages.
 
