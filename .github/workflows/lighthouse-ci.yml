@@ -88,7 +88,7 @@ jobs:
               comment += `| \`${page}\` | ${perf} | ${a11y} | ${best} | ${seo} |\n`;
             });
 
-            comment += '\n**Thresholds:** Perf ≥90, A11y ≥90, Best ≥70, SEO ≥95\n\n';
+            comment += '\n**Thresholds:** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95 (all enforced)\n\n';
             comment += `📊 [View full Lighthouse reports](${context.payload.pull_request.html_url}/checks)`;
 
             // Find and update existing comment or create new one

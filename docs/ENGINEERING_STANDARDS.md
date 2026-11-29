@@ -228,15 +228,14 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
 ### 6.3 Lighthouse
 
 - **Long-term target** Lighthouse scores of ≥ 95 for all categories
-- **Current baseline thresholds** (enforced in CI as warnings):
+- **Minimum thresholds** (all enforced in CI as errors):
   - Performance ≥ 90
   - Accessibility ≥ 90
-  - Best Practices ≥ 70
-  - SEO ≥ 95 (enforced as error)
+  - Best Practices ≥ 90
+  - SEO ≥ 95
 - **Enforced in CI**: The `lighthouse-ci.yml` workflow runs Lighthouse audits on every push and PR.
-  - Warnings are generated for performance, accessibility, and best practices issues
-  - Builds fail only on critical SEO and structural issues
-  - Thresholds will be incrementally raised as improvements are made
+  - The build fails when any category score drops below its minimum
+  - Individual metric budgets (listed below) generate warnings
 - **Known issues to address**:
   - Color contrast ratios need improvement across the site
   - Best practices score impacted by third-party scripts (analytics, error tracking)

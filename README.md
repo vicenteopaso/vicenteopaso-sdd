@@ -628,13 +628,13 @@ GitHub Actions workflows in `.github/workflows/` include:
 - `lighthouse-ci.yml`:
   - Runs Lighthouse CI audits on pushes to `main` and all PRs.
   - Enforces baseline quality thresholds:
-    - Performance ≥ 90 (warn)
-    - Accessibility ≥ 90 (warn)
-    - Best Practices ≥ 70 (warn)
-    - SEO ≥ 95 (error)
+    - Performance ≥ 90
+    - Accessibility ≥ 90
+    - Best Practices ≥ 90
+    - SEO ≥ 95
   - Uploads reports as artifacts and posts a summary comment on PRs.
-  - Warns on threshold violations; fails CI only on critical SEO/structure issues.
-  - Thresholds will be incrementally improved as issues are addressed.
+  - Fails CI when any category score falls below its minimum; individual
+    metric budgets (FCP, LCP, CLS, TBT, Speed Index) warn.
 - `accessibility.yml`:
   - Runs a basic accessibility audit: `pnpm audit:a11y` (fails when potential `<Image />` `alt` issues are detected).
 - `security-audit.yml`:

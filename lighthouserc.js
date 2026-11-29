@@ -28,13 +28,13 @@ module.exports = {
       },
     },
     assert: {
-      // Define thresholds for each category
-      // Note: Set to current baseline scores to prevent regressions
-      // These should be incrementally improved over time
+      // Category minimums fail the job ("error"), not just warn: at least
+      // 90 everywhere, SEO 95. Recent scores are 96-100, so there's headroom
+      // for runner noise (numberOfRuns: 3).
       assertions: {
-        "categories:performance": ["warn", { minScore: 0.9 }],
-        "categories:accessibility": ["warn", { minScore: 0.9 }],
-        "categories:best-practices": ["warn", { minScore: 0.9 }],
+        "categories:performance": ["error", { minScore: 0.9 }],
+        "categories:accessibility": ["error", { minScore: 0.9 }],
+        "categories:best-practices": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.95 }],
         // Additional specific assertions for critical metrics
         "first-contentful-paint": ["warn", { maxNumericValue: 2000 }],
