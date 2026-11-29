@@ -498,6 +498,11 @@ pnpm audit:secrets
 # Run security audit (high+ vulnerabilities)
 pnpm audit:security
 
+# Losslessly recompress PNGs in public/ (pixel-identical; also runs on staged
+# PNGs in the pre-commit hook). images:check reports without writing.
+pnpm images:optimize
+pnpm images:check
+
 # Run Lighthouse CI audit
 # ⚠️  This command is designed for CI and will fail locally
 # For local Lighthouse testing: Run `pnpm dev`, open Chrome DevTools → Lighthouse tab
