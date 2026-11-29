@@ -605,10 +605,9 @@ GitHub Actions workflows in `.github/workflows/` include:
   - Runs on pushes to `main` and all PRs.
   - Can also be triggered manually (workflow dispatch), which is useful for running CI on a non-PR branch.
   - Uses pnpm caching via `actions/setup-node` for faster builds.
-  - Includes concurrency control to cancel redundant runs.
+  - Includes concurrency control to cancel redundant runs. It does not run on PR title/body edits, so an edit can't cancel the build or replace required checks with skipped ones.
   - **AI Guardrails** (PR-only checks):
     - `test-coverage-check`: Verifies code changes in `app/` or `lib/` have corresponding tests
-    - `pr-template-check`: Validates PR template compliance and ADR links for architecture changes
   - Quality gates (all builds):
     - `pnpm lint`
     - `pnpm typecheck`
@@ -619,6 +618,8 @@ GitHub Actions workflows in `.github/workflows/` include:
     - `pnpm test:visual` (visual regression tests)
     - `pnpm build`
   - Uploads Playwright artifacts on failure for debugging
+- `pr-template.yml`:
+  - `pr-template-check`: Validates PR template compliance and ADR links for architecture changes. Runs on PR edits too, in its own workflow so it never cancels `ci.yml`.
 - `update-visual-snapshots.yml`:
   - Manual workflow to update Playwright visual baselines by running `pnpm test:visual:update` and committing/pushing the updated snapshots.
   - Has an optional checkbox that controls whether CI runs on the snapshot update commit. When enabled, requires `PAT_WORKFLOW_TRIGGER` secret (PAT with `repo` and `workflow` scopes) to trigger CI; falls back to `GITHUB_TOKEN` which cannot trigger CI on PRs.
