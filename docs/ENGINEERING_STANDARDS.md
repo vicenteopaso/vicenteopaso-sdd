@@ -234,18 +234,20 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
   - Best Practices ≥ 90
   - SEO ≥ 95
 - **Enforced in CI**: The `lighthouse-ci.yml` workflow runs Lighthouse audits on every push and PR.
-  - The build fails when any category score drops below its minimum
-  - Individual metric budgets (listed below) generate warnings
+  - **Every prerendered page, both locales.** The list comes from the build's prerender manifest, so new pages are audited automatically. Redirect stubs are skipped.
+  - **Desktop and mobile**, in the single "Performance Audit" job (a required check). Mobile uses Lighthouse's default mobile profile: emulated phone, simulated slow 4G, 4x CPU slowdown.
+  - The build fails when any category score drops below its minimum on any page or device.
+  - `noindex` pages (detected from their HTML) skip the SEO category and `is-crawlable`, which can't pass by design.
 - **Known issues to address**:
   - Color contrast ratios need improvement across the site
   - Best practices score impacted by third-party scripts (analytics, error tracking)
   - Performance optimizations for policy pages needed
-- Additional performance budget assertions are configured in `lighthouserc.js` for:
-  - First Contentful Paint (FCP) ≤ 2000ms
-  - Largest Contentful Paint (LCP) ≤ 2500ms
-  - Cumulative Layout Shift (CLS) ≤ 0.1
-  - Total Blocking Time (TBT) ≤ 300ms
-  - Speed Index ≤ 3000ms
+- Core Web Vitals budgets are configured in `lighthouserc.js` per device (desktop / mobile):
+  - First Contentful Paint (FCP) ≤ 2000 / 1800 ms
+  - Largest Contentful Paint (LCP) ≤ 2500 / 2500 ms
+  - Cumulative Layout Shift (CLS) ≤ 0.1 / 0.1
+  - Total Blocking Time (TBT) ≤ 300 / 200 ms
+  - Speed Index ≤ 3000 / 3400 ms
 - Reports are uploaded as GitHub Actions artifacts and to temporary public storage for easy review.
 - PRs automatically receive a comment with Lighthouse scores for all audited pages.
 

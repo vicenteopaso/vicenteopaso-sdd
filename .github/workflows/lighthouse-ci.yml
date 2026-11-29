@@ -40,55 +40,69 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: Run Lighthouse CI
+      # Both device profiles run in this one job so the required check keeps
+      # its name ("Performance Audit"). Mobile runs even if desktop fails,
+      # so one push reports both; the job fails if either does.
+      - name: Run Lighthouse CI (desktop)
+        id: lighthouse_desktop
         uses: treosh/lighthouse-ci-action@v12
         with:
           configPath: "./lighthouserc.js"
           uploadArtifacts: true
+          artifactName: lighthouse-results-desktop
           temporaryPublicStorage: true
         env:
           NODE_ENV: production
+          LIGHTHOUSE_DEVICE: desktop
+
+      - name: Run Lighthouse CI (mobile)
+        id: lighthouse_mobile
+        if: ${{ !cancelled() }}
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: "./lighthouserc.js"
+          uploadArtifacts: true
+          artifactName: lighthouse-results-mobile
+          temporaryPublicStorage: true
+        env:
+          NODE_ENV: production
+          LIGHTHOUSE_DEVICE: mobile
 
       - name: Comment PR with Lighthouse results
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/github-script@v9
+        env:
+          DESKTOP_MANIFEST: ${{ steps.lighthouse_desktop.outputs.manifest }}
+          MOBILE_MANIFEST: ${{ steps.lighthouse_mobile.outputs.manifest }}
         with:
           script: |
-            const fs = require('fs');
+            const score = (summary, key) =>
+              summary && typeof summary[key] === 'number' ? Math.round(summary[key] * 100) : '-';
 
-            const manifestPath = '.lighthouseci/manifest.json';
-            if (!fs.existsSync(manifestPath)) {
-              core.warning('Lighthouse manifest not found, skipping PR comment');
-              return;
-            }
-
-            const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-
-            // Group by unique URLs (remove duplicates)
-            const uniqueUrls = new Map();
-            manifest.forEach(result => {
-              const url = result.url.replace('http://localhost:3000', '');
-              const summary = result.summary || {};
-              if (!uniqueUrls.has(url)) {
-                uniqueUrls.set(url, summary);
+            const table = (label, raw) => {
+              let manifest = [];
+              try {
+                manifest = JSON.parse(raw || '[]');
+              } catch (error) {
+                core.warning(`Could not parse the ${label} Lighthouse manifest: ${error}`);
               }
-            });
+              if (manifest.length === 0) return `### ${label}\n\nNo results.\n\n`;
+              // One row per page, from its representative (median) run.
+              const rows = manifest
+                .filter((result) => result.isRepresentativeRun)
+                .map((result) => ({ page: new URL(result.url).pathname, summary: result.summary }))
+                .sort((a, b) => a.page.localeCompare(b.page));
+              let out = `### ${label}\n\n| Page | Perf | A11y | Best | SEO |\n|------|------|------|------|-----|\n`;
+              for (const { page, summary } of rows) {
+                out += `| \`${page}\` | ${score(summary, 'performance')} | ${score(summary, 'accessibility')} | ${score(summary, 'best-practices')} | ${score(summary, 'seo')} |\n`;
+              }
+              return out + '\n';
+            };
 
-            // Build summary table
             let comment = '## 🔦 Lighthouse CI Summary\n\n';
-            comment += '| Page | Perf | A11y | Best | SEO |\n';
-            comment += '|------|------|------|------|-----|\n';
-
-            uniqueUrls.forEach((summary, url) => {
-              const page = url || '/';
-              const perf = summary.performance ? Math.round(summary.performance * 100) : '-';
-              const a11y = summary.accessibility ? Math.round(summary.accessibility * 100) : '-';
-              const best = summary['best-practices'] ? Math.round(summary['best-practices'] * 100) : '-';
-              const seo = summary.seo ? Math.round(summary.seo * 100) : '-';
-              comment += `| \`${page}\` | ${perf} | ${a11y} | ${best} | ${seo} |\n`;
-            });
-
-            comment += '\n**Thresholds:** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95 (all enforced)\n\n';
+            comment += table('Desktop', process.env.DESKTOP_MANIFEST);
+            comment += table('Mobile', process.env.MOBILE_MANIFEST);
+            comment += '**Thresholds (enforced, every page, both devices):** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95, plus Core Web Vitals budgets in `lighthouserc.js`\n\n';
             comment += `📊 [View full Lighthouse reports](${context.payload.pull_request.html_url}/checks)`;
 
             // Find and update existing comment or create new one
