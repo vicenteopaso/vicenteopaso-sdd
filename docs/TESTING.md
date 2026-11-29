@@ -240,17 +240,26 @@ test("user can submit contact form", async ({ page }) => {
 - Navigation flows
 - Form submissions
 
-**Font glyph coverage** (`test/e2e/font-coverage.spec.ts`): the DM Sans
-heading font is subset to Latin plus a few symbol blocks
-(`app/fonts/dm-sans.ts`). This test renders every prerendered page, read
-from the build's prerender manifest so new pages are included automatically,
-plus the 404 page. It collects all text whose computed font is DM Sans and
-fails on any character the shipped WOFF2 files don't contain. Visual
-regression tests can't catch this, because new copy has no baseline. A
-failure names the page, the element and the character. To fix it, add the
-code points to the subset range in `app/fonts/dm-sans.ts` and regenerate
-the files with the documented `pyftsubset` command. If DM Sans has no glyph
-for the character, render that text in another font.
+**Font glyph coverage** (`test/e2e/font-coverage.spec.ts`): every web font
+is a subset. DM Sans is cut to Latin plus a few symbol blocks
+(`app/fonts/dm-sans.ts`), and the `next/font/google` families ship Google's
+subsets. A character missing from its font silently falls back to a system
+font, and visual regression tests can't catch that on new copy, because new
+copy has no baseline. The test renders every prerendered page, read from the
+build's prerender manifest so new pages are included automatically, plus the
+404 page. It reads the page's `@font-face` rules, fetches each font file, and
+checks every character drawn in a web font against the glyphs the file
+contains within its `unicode-range`. Text nodes and `::before`/`::after`
+content are both checked.
+
+A failure names the character, the font, the page and the element. To fix it:
+
+- **DM Sans:** extend the subset range and regenerate the WOFF2 files with
+  the `pyftsubset` command documented in `app/fonts/dm-sans.ts`.
+- **Google fonts:** add the Google subset that contains the character in
+  `app/[lang]/layout.tsx`.
+- **Deliberate UI symbol that should stay in the system font:** add it to
+  `ACCEPTED_FALLBACKS` in the test, with a reason.
 
 ### 4. Visual Regression Tests
 

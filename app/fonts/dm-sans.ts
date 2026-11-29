@@ -17,7 +17,7 @@ import localFont from "next/font/local";
 //     U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2200-22FF,U+25A0-25FF,\
 //     U+FEFF,U+FFFD"
 // test/e2e/font-coverage.spec.ts fails CI if any page renders a character in
-// DM Sans that these files lack (new copy included).
+// a web font (this one included) that its files lack, new copy included.
 // --glyph-names is required: without it Chrome renders the headings a few
 // pixels differently (caught by a pixel-exact screenshot diff).
 export const dmSans = localFont({
