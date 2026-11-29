@@ -95,9 +95,7 @@ function CvMasthead({
               </>
             )}
           </div>
-          <div className="v3-cv-subtitle">
-            {t("cv.subtitle1")} {t("cv.subtitle2")}
-          </div>
+          <div className="v3-cv-subtitle">{t("cv.subtitle")}</div>
           <div className="v3-cv-ctas">
             <CvBtn
               href={cvDownloadPath}
