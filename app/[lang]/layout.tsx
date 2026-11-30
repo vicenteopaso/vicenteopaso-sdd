@@ -2,7 +2,7 @@ import "../../styles/globals.css";
 
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
-import React from "react";
+import type React from "react";
 
 import { AnalyticsWrapper } from "@/app/components/AnalyticsWrapper";
 import { BrutalistFooter } from "@/app/components/BrutalistFooter";
