@@ -41,7 +41,7 @@ if (!process.env.DEEPL_API_KEY) {
   process.exit(1);
 }
 
-const translator = new deepl.Translator(process.env.DEEPL_API_KEY);
+const translator = new deepl.DeepLClient(process.env.DEEPL_API_KEY);
 
 /**
  * Generate SHA-256 hash of a string for change detection
