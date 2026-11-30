@@ -1,7 +1,8 @@
 "use client";
 
 import { useParams, usePathname } from "next/navigation";
-import React, {
+import type React from "react";
+import {
   createContext,
   useCallback,
   useContext,
