@@ -1,14 +1,25 @@
-import * as Sentry from "@sentry/nextjs";
+import { markSentryReady, type SentryModule } from "./lib/sentry-lazy";
 
 /**
  * Client-side Sentry initialization.
  *
  * This file is automatically loaded by Next.js instrumentation for client-side
  * error tracking and performance monitoring.
+ *
+ * The SDK is not imported statically: it was ~170 KB of the JS every page
+ * parsed and ran before hydration, the biggest single block of main-thread
+ * work on mobile. It is imported and initialized at background priority once
+ * the page has loaded. Errors thrown before then are buffered and reported
+ * after init, and lib/sentry-lazy.ts queues logError() reports likewise.
  */
 
-// Hook to capture router transitions for client-side navigation performance monitoring.
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+let sentry: SentryModule | undefined;
+
+// Hook to capture router transitions for client-side navigation performance
+// monitoring. Transitions before the SDK has loaded are not traced.
+export function onRouterTransitionStart(href: string, navigationType: string) {
+  sentry?.captureRouterTransitionStart(href, navigationType);
+}
 
 // Basic check: Sentry public DSNs look like 'https://<publicKey>@o<orgId>.ingest[.<region>].sentry.io/<projectId>'
 // Secret auth tokens are much longer and do not belong in the client bundle.
@@ -54,6 +65,25 @@ if (isTestEnv) {
         "Do not expose secret auth tokens in the client bundle. Sentry client initialization skipped.",
     );
   } else {
+    const flushEarlyErrors = bufferEarlyErrors();
+    void loadSentryInBackground(dsn, flushEarlyErrors);
+  }
+}
+
+/**
+ * Imports and initializes the SDK after the page has loaded, at background
+ * priority. Module evaluation and init() each cost a long task on a
+ * mid-range phone, so each runs in its own background task.
+ */
+async function loadSentryInBackground(
+  dsn: string,
+  flushEarlyErrors: (Sentry: SentryModule) => void,
+) {
+  try {
+    await pageLoaded();
+    await backgroundTask();
+    const Sentry = await import("@sentry/nextjs");
+    await backgroundTask();
     Sentry.init({
       dsn,
       // Inlined from SENTRY_ENVIRONMENT by next.config.mjs; the unprefixed
@@ -65,8 +95,71 @@ if (isTestEnv) {
       replaysSessionSampleRate: 0.1,
       replaysOnErrorSampleRate: 1.0,
     });
-    deferReplayUntilInteraction();
+    sentry = Sentry;
+    flushEarlyErrors(Sentry);
+    markSentryReady(Sentry);
+    deferReplayUntilInteraction(Sentry);
+  } catch (error: unknown) {
+    // eslint-disable-next-line no-console
+    console.warn("[Sentry] Client SDK failed to load.", error);
   }
+}
+
+function pageLoaded(): Promise<void> {
+  const { document } = globalThis as { document?: Document };
+  if (!document || document.readyState === "complete") {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    globalThis.addEventListener("load", () => resolve(), { once: true });
+  });
+}
+
+/**
+ * Resolves in a new task at background priority (scheduler.postTask), so
+ * the work after it never competes with rendering or input. Browsers
+ * without the Scheduler API (Safari) fall back to a macrotask; no
+ * cross-task priority ordering is needed here.
+ */
+function backgroundTask(): Promise<void> {
+  const { scheduler } = globalThis as {
+    scheduler?: {
+      postTask?: (
+        callback: () => void,
+        options: { priority: "background" },
+      ) => Promise<void>;
+    };
+  };
+  if (typeof scheduler?.postTask === "function") {
+    return scheduler.postTask(() => {}, { priority: "background" });
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Sentry's own global handlers only exist after init, so uncaught errors and
+ * rejections are collected until then. Returns the function that reports
+ * them and stops collecting.
+ */
+function bufferEarlyErrors(): (Sentry: SentryModule) => void {
+  const scope = globalThis;
+  if (typeof scope.addEventListener !== "function") return () => {};
+
+  const early: unknown[] = [];
+  const onError = (event: ErrorEvent) => {
+    early.push(event.error ?? new Error(event.message));
+  };
+  const onRejection = (event: PromiseRejectionEvent) => {
+    early.push(event.reason);
+  };
+  scope.addEventListener("error", onError);
+  scope.addEventListener("unhandledrejection", onRejection);
+
+  return (Sentry) => {
+    scope.removeEventListener("error", onError);
+    scope.removeEventListener("unhandledrejection", onRejection);
+    for (const error of early.splice(0)) Sentry.captureException(error);
+  };
 }
 
 /**
@@ -75,7 +168,7 @@ if (isTestEnv) {
  * so it is pulled from Sentry's CDN on the visitor's first interaction
  * instead. Visits with no interaction have nothing worth replaying.
  */
-function deferReplayUntilInteraction() {
+function deferReplayUntilInteraction(Sentry: SentryModule) {
   const scope = globalThis;
   if (typeof scope.addEventListener !== "function") return;
 
