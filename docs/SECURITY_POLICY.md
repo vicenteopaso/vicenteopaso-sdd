@@ -116,11 +116,13 @@ If a secret is accidentally committed:
 
 #### Accepted dependency advisories
 
-An advisory may be ignored only when no patched release exists **and** the vulnerable code is not reachable from untrusted input. Each exception lives in `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` with an inline rationale, and is listed here:
+An advisory may be ignored only when no patched release exists **and** the vulnerable code is not reachable from untrusted input. Each exception lives in `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` with an inline rationale, and is listed here.
 
-| Advisory                                                                                       | Package                                               | Why accepted                                                                                                                                                                                                                              | Exit criteria                                                 |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) (accepted 2026-10-19) | `braces` ≤3.0.3 — DoS on deeply nested brace patterns | No patched release published. Only pulled in by the `@next/eslint-plugin-next` devDependency (via `fast-glob` → `micromatch`), which expands glob patterns from repo config, never from request input. Not shipped in the runtime bundle. | Remove the ignore as soon as a patched `braces` is published. |
+There are currently no accepted advisories. The last one, GHSA-vfj7-8cjw-p6xm (`braces` ≤3.0.3), was withdrawn by GitHub on 2026-10-23 and its ignore was removed.
+
+#### Version overrides
+
+`overrides` in `pnpm-workspace.yaml` force a patched transitive version only when a dependency pins a vulnerable one and a lockfile refresh (`pnpm update <pkg>`) cannot reach the fix. Each override carries an inline comment naming the advisory. Review them whenever dependencies are bumped: drop any override whose target is no longer in the tree, whose advisory was withdrawn, or whose dependents now resolve a patched version on their own.
 
 ### Additional Best Practices
 
