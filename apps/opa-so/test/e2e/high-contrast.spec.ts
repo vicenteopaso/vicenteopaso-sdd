@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { setContrastHigh, setThemeDark } from "../visual/utils";
 
-// Dark-theme palettes from styles/globals.css.
+// Dark-theme palettes from packages/tokens/src/tokens.css.
 const DARK_DEFAULT = { accent: "#b3141c", muted: "#8a847a" };
 const DARK_HIGH_CONTRAST = { accent: "#eb4747", muted: "#aaa398" };
 
