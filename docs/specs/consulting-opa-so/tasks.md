@@ -1,0 +1,132 @@
+# Tasks: monorepo conversion and consulting.opa.so
+
+**Status**: Proposed (phase 1, awaiting owner approval)
+
+Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A phase is done when every box is ticked, CI is green, and you have approved the PR. Tasks are ticked in the PR that completes them.
+
+## Phase 1: spec and plan
+
+- [x] T1.1 Study governance, i18n, theming, preferences, analytics, headers, CI, Lighthouse, Profile API, `llms.txt`; record in spec §2
+- [x] T1.2 Add the design references to `docs/design-reference/consulting/`
+- [x] T1.3 Write `spec.md`, `plan.md`, `tasks.md`
+- [ ] T1.4 Open the out-of-scope issues, labelled `next` (spec §8); add `next` and `needs-native-review` to `.github/labels.yml`
+- [ ] T1.5 Owner approves the spec, including D-01 to D-13
+
+## Phase 2a: opa.so regression baseline
+
+- [ ] T2a.1 Screenshot suite: every prerendered route and the 404, both locales, four modes, 360 px and 1280 px, strict tolerance (INV-01)
+- [ ] T2a.2 Response snapshot suite: status, headers and bodies of the routes in spec §7.1 (INV-04)
+- [ ] T2a.3 Generate Linux baselines with `update-visual-snapshots.yml`
+- [ ] T2a.4 Run both suites in "Build & Verify"
+
+## Phase 2b: monorepo conversion
+
+- [ ] T2b.1 `git mv` the app to `apps/opa-so`, alone in one commit (MONO-01)
+- [ ] T2b.2 Workspaces, `turbo.json`, root scripts, Remote Cache (MONO-02)
+- [ ] T2b.3 `packages/config`: ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases (MONO-03)
+- [ ] T2b.4 Path fixes: `turbopack.root`, `outputFileTracingRoot`, tsconfig paths, `check-pr-tests.mjs`, `validate-links.mjs`, `translate.mjs`, knip, Dependabot, workflow path filters
+- [ ] T2b.5 Affected-only CI with unchanged job names (MONO-04, MONO-07)
+- [ ] T2b.6 `vercel.yml`: `opa-so` job gated by `turbo-ignore` (MONO-05, D-07)
+- [ ] T2b.7 Dependency-boundary lint rule and its test (MONO-03)
+- [ ] T2b.8 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
+- [ ] T2b.9 ADR-0005
+- [ ] T2b.10 Regression suite passes with zero baseline changes, locally and on the preview (INV-01 to INV-04)
+- [ ] T2b.11 You change the Vercel Root Directory (plan §5), then the preview is checked
+
+## Phase 3: shared packages
+
+- [ ] T3.1 `packages/tokens`: move tokens and the colour literals listed in spec §2.4, values unchanged
+- [ ] T3.2 Lint rule and test: no hex, `rgb()` or `hsl()` outside `packages/tokens` (PAGE-05)
+- [ ] T3.3 `packages/ui`: header shell, footer, toggles, language switch, section marker, contents index, stat strip
+- [ ] T3.4 `packages/i18n`: locales, Accept-Language parsing, redirect decision, hreflang helpers (ROUTE-01, ROUTE-03)
+- [ ] T3.5 `packages/preferences`: cookie read/write, domain derivation (D-04), migration (PREF-02, D-02)
+- [ ] T3.6 Theme module replacing `next-themes`, same behaviour (PREF-03, D-03)
+- [ ] T3.7 `packages/identity` (D-11)
+- [ ] T3.8 Security-header base in `packages/config`; opa.so headers byte-identical (SEC-01)
+- [ ] T3.9 Tests: cookie attributes per host, every migration path, blocked storage, no flash before paint
+- [ ] T3.10 ADR-0006, ADR-0007; update `DESIGN_SYSTEM.md` and the cookie policy's storage list (copy for your approval)
+- [ ] T3.11 Regression suite passes with zero baseline changes
+
+## Phase 4: consulting scaffold
+
+- [ ] T4.1 `apps/consulting` with `app/[lang]/layout.tsx`, header and footer from `packages/ui`
+- [ ] T4.2 `proxy.ts`: 307 redirects with query kept, via `packages/i18n` (ROUTE-01, ROUTE-02)
+- [ ] T4.3 `X-Robots-Tag: noindex, nofollow` on `/(en|es)/rates` (ROUTE-04)
+- [ ] T4.4 Security headers from the shared base (SEC-01)
+- [ ] T4.5 `.env.example` stating no variables (SEC-02)
+- [ ] T4.6 CI: lint, typecheck, unit, build, E2E (redirects, routes, header), axe, Lighthouse
+- [ ] T4.7 `vercel.yml` `consulting` job; you create the Vercel project (plan §5)
+- [ ] T4.8 Cross-site preference test on `opa.test` and `consulting.opa.test` (PREF-01, D-04)
+
+## Phase 5: content model
+
+- [ ] T5.1 `content/schema.ts` (zod) and build-time validation (CONT-01)
+- [ ] T5.2 `site.ts` with booking config; build fails on a missing or non-Cal.com URL (CONT-07)
+- [ ] T5.3 `pricing.ts`: every rate card price, tiers, `publicPrice`, validity, `partnerRate` (CONT-02, CONT-03)
+- [ ] T5.4 `en/home.ts`, `en/rates.ts`, word for word from the references
+- [ ] T5.5 Pricing consistency test (CONT-05)
+- [ ] T5.6 Booking resolution test: each locale and page → the right URL (BOOK-01)
+- [ ] T5.7 ADR-0010
+
+## Phase 6: landing page (EN)
+
+- [ ] T6.1 Sections 1–11 in order, semantic HTML, fluid (PAGE-01, PAGE-03, PAGE-04)
+- [ ] T6.2 Booking link component: real link, embed on first click, theme passed, plain link in High Contrast (BOOK-02, BOOK-03)
+- [ ] T6.3 Check Cal.com embed docs for booking tagging and origins; record in the ledger (BOOK-04, BOOK-05, A-05 to A-07)
+- [ ] T6.4 Fallback email beside each booking button (BOOK-06)
+- [ ] T6.5 E2E: anchors, booking `href`, no embed request before click, iframe after click, High Contrast link
+- [ ] T6.6 Visual tests: four modes, 360 px and 1280 px; axe on all of them (D-05, D-06)
+- [ ] T6.7 ADR-0009
+
+## Phase 7: rate card (EN)
+
+- [ ] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
+- [ ] T7.2 Validity and currency box, terms `<dl>` in the approved order (D-09)
+- [ ] T7.3 Discovery booking button (BOOK-01)
+- [ ] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
+- [ ] T7.5 Link crawl: no public page on either app links to `/rates`
+- [ ] T7.6 Partner-rate toggle test removes every partner element on both pages (CONT-04)
+- [ ] T7.7 ADR-0008
+
+## Phase 8: Spanish, SEO, headers, budgets
+
+- [ ] T8.1 `es/home.ts`, `es/rates.ts` (ES-01 to ES-04); PR labelled `needs-native-review`
+- [ ] T8.2 EN/ES parity test (CONT-06); `translate.mjs` scope test (ES-05)
+- [ ] T8.3 Metadata, canonical and hreflang per route and locale (SEO-01, SEO-03, ROUTE-03)
+- [ ] T8.4 OG images with `next/og` from shared tokens and fonts (SEO-01)
+- [ ] T8.5 JSON-LD `ProfessionalService`, not on the rate card (SEO-02)
+- [ ] T8.6 Final CSP with only the Cal.com origins needed (BOOK-05)
+- [ ] T8.7 `sitemap.xml`, `robots.txt`, `llms.txt` (ROUTE-05)
+- [ ] T8.8 Lighthouse budgets on `/en`, `/es`, `/en/rates` (spec §7.2)
+
+## Phase 9: domain and opa.so changes
+
+- [ ] T9.1 You add `consulting.opa.so` and the Cloudflare CNAME (plan §5), before this PR merges
+- [ ] T9.2 opa.so 308 redirects, query kept (OPA-01); E2E for each
+- [ ] T9.3 Nav, What I do and footer links with UTM parameters (OPA-02, D-12); E2E
+- [ ] T9.4 `llms.txt` and Profile API entries (OPA-03)
+- [ ] T9.5 Proposed EN and ES copy for every new string, in the PR (OPA-04)
+- [ ] T9.6 Cookie and privacy policy changes, marked for legal review (OPA-05)
+- [ ] T9.7 Update `proxy-matcher` literal and its test for the new paths
+
+## Phase 10: public MCP server
+
+- [ ] T10.1 `/mcp` Streamable HTTP route (MCP-01)
+- [ ] T10.2 Tools and resources (MCP-02), reading the landing content only (MCP-03)
+- [ ] T10.3 Per-IP rate limiting, no argument logging, narrow CORS and CSP (MCP-04)
+- [ ] T10.4 Contract tests per tool; leak test in both locales; partner-rate toggle test
+- [ ] T10.5 MCP Inspector CLI test in CI
+- [ ] T10.6 List in both `llms.txt` files (MCP-05)
+- [ ] T10.7 ADR-0011
+
+## Definition of done (whole project)
+
+- [ ] opa.so looks and behaves exactly as before, apart from phase 9, proven by the regression suite
+- [ ] Both apps deploy independently; only affected apps build
+- [ ] `/en`, `/es`, `/en/rates`, `/es/rates` live on `consulting.opa.so`; `/` and `/rates` redirect to the right locale; `opa.so/consulting` variants redirect (308)
+- [ ] Theme, contrast and language carry over between the sites
+- [ ] Neither app defines its own token values
+- [ ] Every consulting price comes from `pricing.ts`; one switch toggles the partner rate
+- [ ] Booking opens the right Cal.com event per locale and page, and works without JavaScript
+- [ ] All CI gates green; rate card noindexed, out of the sitemap, unlinked; MCP leak test passes
+- [ ] Governance docs and ADRs match what was built
