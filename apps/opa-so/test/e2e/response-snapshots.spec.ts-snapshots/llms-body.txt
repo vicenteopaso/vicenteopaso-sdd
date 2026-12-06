@@ -1,0 +1,27 @@
+# Vicente Opaso — Portfolio & CV
+
+<!-- 
+  MAINTENANCE NOTE: This file provides AI agent context.
+  Keep in sync with README.md and site content.
+  Last updated: 2026-11-21
+-->
+
+> Frontend Architect & Technical Leader specializing in AI-native engineering, Composable Platforms, Design Systems, and Developer Experience (DevEx). Builds and runs AI-governed codebases, MCP servers, and multi-agent systems on open-weight and frontier models.
+
+Personal site with CV, technical governance, and contact details.
+
+## Key Links
+
+- [Home](/en)
+- [CV](/en/cv)
+- [Tech Stack](/en/tech-stack)
+- [Accessibility](/en/accessibility)
+- [Technical Governance](/en/technical-governance)
+- [Spanish Locale](/es)
+
+## AI & MCP
+
+- [Full context](/llms-full.txt)
+- [MCP config](/.well-known/mcp.json)
+- [Content API example](/api/content/en/tech-stack) — pattern: `/api/content/{lang}/{slug}` (slugs: about, accessibility, cookie-policy, privacy-policy, tech-stack, technical-governance)
+- [Canonical profile API](/api/profile/en) — pattern: `/api/profile/{lang}`

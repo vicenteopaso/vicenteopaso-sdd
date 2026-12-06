@@ -10,23 +10,23 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [x] T1.2 Add the design references to `docs/design-reference/consulting/`
 - [x] T1.3 Write `spec.md`, `plan.md`, `tasks.md`
 - [x] T1.4 Open the out-of-scope issues, labelled `next` (spec §8): #495–#500; add `next`, `needs-native-review` and `architecture-change` to `.github/labels.yml`
-- [ ] T1.5 Owner approves the spec, including D-01 to D-13
+- [x] T1.5 Owner approves the spec, including D-01 to D-13
 
 ## Phase 2: monorepo conversion
 
-- [ ] T2.1 Extend the existing visual suite to one policy page and the 404 (EN, light and dark, 360 px and 1280 px), on today's tree (INV-01, D-08)
-- [ ] T2.2 Response snapshot test: status, headers and bodies of the routes in spec §7.1, on today's tree (INV-04)
-- [ ] T2.3 `git mv` the app to `apps/opa-so`, alone in one commit (MONO-01)
-- [ ] T2.4 Workspaces, `turbo.json`, root scripts, Remote Cache (MONO-02)
-- [ ] T2.5 `packages/config`: ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases (MONO-03)
-- [ ] T2.6 Path fixes: `turbopack.root`, `outputFileTracingRoot`, tsconfig paths, `check-pr-tests.mjs`, `validate-links.mjs`, `translate.mjs`, knip, Dependabot, workflow path filters
-- [ ] T2.7 Affected-only CI with unchanged job names (MONO-04, MONO-07)
-- [ ] T2.8 `vercel.yml`: `opa-so` job gated by `turbo-ignore` (MONO-05, D-07)
-- [ ] T2.9 Dependency-boundary lint rule and its test (MONO-03)
-- [ ] T2.10 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
-- [ ] T2.11 ADR-0005
-- [ ] T2.12 Response snapshots unchanged on the preview; any visual difference shown in the PR (INV-01 to INV-04)
-- [ ] T2.13 You change the Vercel Root Directory (plan §5), then the preview is checked
+- [x] T2.1 Extend the existing visual suite to one policy page and the 404 (EN, light and dark, 360 px and 1280 px), on today's tree (INV-01, D-08)
+- [x] T2.2 Response snapshot test: status, headers and bodies of the routes in spec §7.1, on today's tree (INV-04)
+- [x] T2.3 `git mv` the app to `apps/opa-so`, alone in one commit (MONO-01)
+- [x] T2.4 Workspaces, `turbo.json`, root scripts, Remote Cache (MONO-02)
+- [x] T2.5 `packages/config`: ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases (MONO-03)
+- [x] T2.6 Path fixes: `turbopack.root`, `outputFileTracingRoot`, tsconfig paths, `check-pr-tests.mjs`, `validate-links.mjs`, `translate.mjs`, knip, Dependabot, workflow path filters
+- [x] T2.7 Affected-only CI with unchanged job names (MONO-04, MONO-07)
+- [x] T2.8 `vercel.yml`: `opa-so` job gated by `turbo-ignore` (MONO-05, D-07); done with `turbo ls --affected`, see ADR-0005
+- [x] T2.9 Dependency-boundary lint rule and its test (MONO-03)
+- [x] T2.10 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
+- [x] T2.11 ADR-0005
+- [x] T2.12 Response snapshots unchanged on the preview; any visual difference shown in the PR (INV-01 to INV-04). Checked against production opa.so: same status, headers and bodies on all 15 checks, apart from what Vercel adds to previews (`x-robots-tag: noindex`, the Sentry environment) and the production firewall's 403 on `/wp-admin` (the app's 404 is unchanged); no visual difference (CI visual suite)
+- [x] T2.13 You change the Vercel Root Directory (plan §5), then the preview is checked
 
 ## Phase 3: shared packages
 

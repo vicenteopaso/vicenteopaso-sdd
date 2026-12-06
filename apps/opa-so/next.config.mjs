@@ -1,8 +1,11 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { dirname } from "path";
+import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+// The monorepo root: pnpm keeps dependencies (next included) in the root
+// node_modules, so Turbopack and output file tracing must see the whole
+// workspace, not just this app (ADR-0005).
+const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -93,10 +96,9 @@ const nextConfig = {
   },
   typedRoutes: true,
   turbopack: {
-    // Explicitly tell Turbopack that the project root (where next/package.json lives)
-    // is this directory. This avoids mis-inferring /app as the root when resolving.
-    root: __dirname,
+    root: workspaceRoot,
   },
+  outputFileTracingRoot: workspaceRoot,
   // Enable browser source maps in production builds to support debugging
   // stack traces with original TypeScript line numbers (see docs/ERROR_HANDLING.md).
   productionBrowserSourceMaps: true,

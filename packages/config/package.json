@@ -1,0 +1,57 @@
+{
+  "name": "@opaso/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared tooling bases for every app: ESLint, TypeScript, Vitest, Playwright and Lighthouse CI.",
+  "type": "module",
+  "exports": {
+    "./eslint": {
+      "types": "./eslint.d.mts",
+      "default": "./eslint.mjs"
+    },
+    "./vitest": {
+      "types": "./vitest.d.mts",
+      "default": "./vitest.mjs"
+    },
+    "./playwright": {
+      "types": "./playwright.d.mts",
+      "default": "./playwright.mjs"
+    },
+    "./lighthouse": "./lighthouse.cjs",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest --run --environment node"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.4.6",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-security": "^4.2.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.14.0",
+    "typescript-eslint": "^8.74.0"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.1",
+    "eslint": "^10.15.0",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "eslint": "^10.15.0",
+    "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs,mts}": [
+      "eslint --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{md,mdx,json,css}": [
+      "prettier --write"
+    ]
+  }
+}

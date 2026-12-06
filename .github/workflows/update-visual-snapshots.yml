@@ -29,13 +29,13 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: npx playwright install --with-deps
+      - run: pnpm --filter opa-so exec playwright install --with-deps
       - run: pnpm test:visual:update
       - name: Commit and push updated snapshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add test/visual/**/*.spec.ts-snapshots/
+          git add -- ':(glob)apps/*/test/visual/**/*.spec.ts-snapshots/**'
 
           if [[ "${{ inputs.trigger_ci }}" == "true" ]]; then
             # No [skip ci] so CI can run, and we'll also explicitly dispatch the CI workflow below.

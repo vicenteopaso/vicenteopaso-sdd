@@ -83,7 +83,7 @@ All UI components in `app/components/` must:
 **Automated:**
 
 - `pnpm lint` includes `eslint-plugin-jsx-a11y`
-- `scripts/audit-a11y.mjs` checks image alt text (fast, no build required — runs in `.github/workflows/accessibility.yml`)
+- `apps/opa-so/scripts/audit-a11y.mjs` checks image alt text (fast, no build required — runs in `.github/workflows/accessibility.yml`)
 - `pnpm test:a11y` (`test/a11y/`) runs against the built app in CI's Build & Verify job:
   - `axe.spec.ts`: full `axe-core` scan tagged to WCAG 2.1 A/AA (contrast, ARIA, labels, heading order, landmarks, link names, etc.) across every route and both locales, in four presentations: light, dark, and both themes in High Contrast mode. Color contrast is checked everywhere except the default dark palette (see High Contrast mode above). On every page, the High Contrast toggle must be present and pass the scan itself.
   - `typography.spec.ts`: reflow at 320px width (WCAG 1.4.10) and the WCAG 1.4.12 text-spacing override check are hard gates; font size, line-height, and font-weight are advisory (non-blocking) warnings, since the site's design intentionally uses small mono labels/meta text in places

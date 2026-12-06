@@ -23,6 +23,7 @@ This document describes the technical architecture of the `vicenteopaso-vibecode
 
 ## Stack
 
+- **Repository**: pnpm workspaces + Turborepo monorepo ([ADR-0005](./adr/0005-monorepo-pnpm-workspaces-turborepo.md))
 - **Runtime**: Node.js (LTS)
 - **Framework**: Next.js 16 (App Router, RSC)
 - **Content**: Markdown + JSON CV, read directly from the filesystem at build time (`fs` + `gray-matter`) and validated against a Zod schema in `lib/content.ts`
@@ -30,6 +31,31 @@ This document describes the technical architecture of the `vicenteopaso-vibecode
 - **Deployment**: Vercel
 - **Testing**: Unit (Vitest) + E2E (Playwright)
 - **Observability**: Vercel Analytics/Speed Insights + Sentry (sampled traces, replay, alerts)
+
+## Monorepo Layout
+
+The repository is a pnpm workspace run by Turborepo ([ADR-0005](./adr/0005-monorepo-pnpm-workspaces-turborepo.md)). Each app is a separate Next.js project and a separate Vercel project.
+
+```
+apps/
+└── opa-so/            # opa.so: everything described in the rest of this document
+packages/
+└── config/            # @opaso/config: ESLint (incl. workspace-boundaries rule), TypeScript,
+                       # Vitest, Playwright and Lighthouse bases; CI docs-only detector
+scripts/               # repository scripts: secret scan, version sync, PR test check
+turbo.json             # task graph, cache inputs/outputs, env per task
+pnpm-workspace.yaml    # workspaces, overrides, allowed build scripts
+```
+
+`apps/consulting` and the shared `@opaso/tokens`, `ui`, `i18n`, `preferences` and `identity` packages arrive in later phases of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md).
+
+**Dependency rules** (enforced by the `opaso/workspace-boundaries` ESLint rule in every workspace):
+
+- Apps import packages by their `@opaso/*` name, never by relative path.
+- A package imports only the packages in its allow list; never an app or an app's `@/` alias.
+- Apps never import each other.
+
+**Unless stated otherwise, the paths in the rest of this document are relative to `apps/opa-so/`.**
 
 ## System Map
 
@@ -437,14 +463,19 @@ See **[ERROR_HANDLING.md](./ERROR_HANDLING.md)** for full error handling pattern
 
 ### Local Development
 
+Run from the repository root. Each command runs the Turborepo task in every workspace that has it.
+
 ```bash
-pnpm dev              # Start dev server (port 3000)
-pnpm lint             # Run ESLint
+pnpm dev              # Start dev servers (opa.so on port 3000)
+pnpm lint             # ESLint in every workspace, then the root
 pnpm format           # Run Prettier
 pnpm typecheck        # TypeScript compilation check
 pnpm test             # Run Vitest unit tests
 pnpm test:e2e         # Run Playwright E2E tests
+pnpm --filter opa-so <script>   # Run one app's script only
 ```
+
+Each app reads its environment from its own folder (`apps/opa-so/.env.local`).
 
 ### Build Process
 
@@ -461,67 +492,30 @@ pnpm test:e2e         # Run Playwright E2E tests
 
 ### CI/CD (GitHub Actions → Vercel)
 
-```mermaid
-flowchart TD
-    Start([Git push to main]) --> GHA[GitHub Actions triggered]
-
-    subgraph CI["CI Checks (GitHub Actions)"]
-        GHA --> Lint[Run linters<br/>ESLint, Prettier]
-        Lint --> TypeCheck[Type checks<br/>TypeScript]
-        TypeCheck --> UnitTests[Unit tests<br/>Vitest]
-        UnitTests --> E2ETests[E2E tests<br/>Playwright]
-        E2ETests --> A11y[Accessibility audit]
-    end
-
-    A11y --> CheckPass{All checks<br/>pass?}
-
-    CheckPass -->|No| Fail([❌ Build fails])
-    CheckPass -->|Yes| Vercel[Vercel deployment triggered]
-
-    subgraph Deploy["Vercel Deployment"]
-        Vercel --> Install[Install dependencies]
-        Install --> Build[Run build command]
-        Build --> Deploy1[Deploy to edge network]
-        Deploy1 --> Preview{Branch?}
-
-        Preview -->|PR| PreviewURL[Assign preview URL]
-        Preview -->|main| Production[Promote to production]
-    end
-
-    PreviewURL --> Live1([✅ Preview live])
-    Production --> Live2([✅ Live at opa.so])
-
-    style Start fill:#e1f5ff
-    style CI fill:#fff4e6
-    style Deploy fill:#e6ffe6
-    style Fail fill:#ffe6e6
-    style Live1 fill:#e6ffe6
-    style Live2 fill:#e6ffe6
-```
-
-**Text representation:**
+All builds and deploys run in GitHub Actions. Vercel's Git integration is off (`git.deploymentEnabled: false` in each app's `vercel.json`); `vercel.yml` builds with `vercel build` and deploys the prebuilt output.
 
 ```
-Git push to main branch
-  ↓
-GitHub Actions triggered
-  ├─ Run linters (ESLint, Prettier)
-  ├─ Run type checks (TypeScript)
-  ├─ Run unit tests (Vitest)
-  ├─ Run E2E tests (Playwright)
-  └─ Run accessibility audit
-  ↓
-If checks pass:
-  ↓
-Vercel deployment triggered
-  ├─ Install dependencies
-  ├─ Run build command
-  ├─ Deploy to edge network
-  ├─ Assign preview URL (for PRs)
-  └─ Promote to production (for main branch)
+Pull request
+  ├─ Changes job: documentation only? ──yes──▶ heavy jobs skip (skipped = passing)
+  │                                    (if the Changes job fails, the jobs run)
+  ├─ Build & Verify       lint, typecheck, knip, secret scan, links, coverage, build,
+  │                       Playwright E2E, visual and a11y (turbo --affected)
+  ├─ AI Guardrails        code changes need test changes (scripts/check-pr-tests.mjs)
+  ├─ Coverage Report      unit coverage, PR comment
+  ├─ Performance Audit    Lighthouse CI, desktop and mobile
+  ├─ A11y Audit           axe audit (turbo --affected)
+  ├─ CodeQL               always runs (the required CodeQL check needs an upload)
+  └─ Vercel preview       only if the app is affected (turbo ls --affected)
+
+Push to main
+  ├─ The same checks, every workspace
+  └─ Vercel production    only if the app is affected since the previous main commit
+                          (deploys anyway if that check fails)
   ↓
 Live at opa.so
 ```
+
+**Turborepo affected runs.** On PRs, Turborepo tasks run with `--affected` against `origin/main`: the changed workspaces and everything that depends on them. On `main`, every task runs. Remote Cache is on Vercel, through `TURBO_TOKEN` and `TURBO_TEAM`.
 
 **Environment variables (Vercel):**
 
@@ -541,6 +535,8 @@ See [`docs/SENTRY_SETUP.md`](./SENTRY_SETUP.md) for detailed Sentry configuratio
 ## Directory Structure
 
 ### Project Organization
+
+Paths below are inside `apps/opa-so/`.
 
 ```mermaid
 graph TD
@@ -719,6 +715,15 @@ test/
 - CLS (Cumulative Layout Shift): < 0.1
 
 ## Decision Trees for Common Tasks
+
+### Where should I add shared code?
+
+```
+Will more than one app use it?
+  ├─ YES: A package under packages/ (import it as @opaso/<name>);
+  │       list any package it needs in its allow list (ADR-0005)
+  └─ NO: Keep it in the app (apps/<app>/lib or apps/<app>/app/components)
+```
 
 ### Where should I add a new page?
 

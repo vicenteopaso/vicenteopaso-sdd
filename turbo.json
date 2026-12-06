@@ -1,0 +1,43 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [".nvmrc", "pnpm-workspace.yaml", ".prettierrc"],
+  "globalPassThroughEnv": [
+    "CI",
+    "HOME",
+    "CHROME_PATH",
+    "PLAYWRIGHT_*",
+    "LIGHTHOUSE_DEVICE",
+    "LHCI_*",
+    "DEEPL_API_KEY",
+    "GITHUB_*"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": [
+        "NODE_ENV",
+        "NEXT_PUBLIC_*",
+        "SENTRY_*",
+        "CV_PDF_FILE_*",
+        "VERCEL_ENV",
+        "VERCEL_URL"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.md", ".env*"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "dev": { "cache": false, "persistent": true },
+    "start": { "cache": false, "persistent": true },
+    "lint": {},
+    "lint:fix": { "cache": false },
+    "typecheck": {},
+    "test": {},
+    "coverage": { "outputs": ["coverage/**"] },
+    "validate:links": {},
+    "test:e2e": { "dependsOn": ["build"], "cache": false },
+    "test:visual": { "dependsOn": ["build"], "cache": false },
+    "test:visual:update": { "dependsOn": ["build"], "cache": false },
+    "test:a11y": { "dependsOn": ["build"], "cache": false },
+    "audit:a11y": { "dependsOn": ["build"], "cache": false }
+  }
+}
