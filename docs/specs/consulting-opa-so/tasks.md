@@ -34,11 +34,11 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [ ] T3.2 Lint rule and test: no hex, `rgb()` or `hsl()` outside `packages/tokens` (PAGE-05)
 - [ ] T3.3 `packages/ui`: shared CSS, header shell, footer, `ThemeProvider` (`next-themes`), toggles, language switch, section marker, contents index, stat strip (STYLE-01, STYLE-02)
 - [ ] T3.4 `packages/i18n`: locales, Accept-Language parsing, redirect decision, hreflang helpers (ROUTE-01, ROUTE-03)
-- [ ] T3.5 `packages/preferences`: shared language cookie, domain derivation (D-04), migration (PREF-01, PREF-02, D-02)
-- [ ] T3.6 Contrast logic and pre-paint script moved from `lib/contrast.ts`; theme and contrast stay per site (PREF-03, D-03)
+- [ ] T3.5 `packages/preferences`: shared theme, contrast and language cookies, domain derivation (D-04), migration (PREF-01, PREF-02, D-02)
+- [ ] T3.6 `next-themes` cookie bridge and the contrast script reading `opaso-contrast`; same behaviour, no flash (PREF-03, D-03)
 - [ ] T3.7 `packages/identity` (D-11)
 - [ ] T3.8 Security-header base in `packages/config`; opa.so headers byte-identical (SEC-01)
-- [ ] T3.9 Tests: language cookie attributes per host, every migration path, blocked storage
+- [ ] T3.9 Tests: cookie attributes per host, every migration path, blocked storage, bridge order, no flash before paint
 - [ ] T3.10 ADR-0006, ADR-0007; update `DESIGN_SYSTEM.md` and the cookie policy's storage list (copy for your approval)
 - [ ] T3.11 Regression checks pass; intended visual changes shown in the PR with updated baselines (D-08)
 
@@ -51,7 +51,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [ ] T4.5 `.env.example` stating no variables (SEC-02)
 - [ ] T4.6 CI: lint, typecheck, unit, build, E2E (redirects, routes, header), axe, Lighthouse
 - [ ] T4.7 `vercel.yml` `consulting` job; you create the Vercel project (plan §5)
-- [ ] T4.8 Cross-site language test on `opa.test` and `consulting.opa.test` (PREF-01, D-04)
+- [ ] T4.8 Cross-site test on `opa.test` and `consulting.opa.test`: light, dark and system, High Contrast and language set on each site render on the other (PREF-01, D-04)
 
 ## Phase 5: content model
 
@@ -119,7 +119,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [ ] opa.so has no unintended changes, apart from phase 9; intended visual changes were shown and approved in their PRs
 - [ ] Both apps deploy independently; only affected apps build
 - [ ] `/en`, `/es`, `/en/rates`, `/es/rates` live on `consulting.opa.so`; `/` and `/rates` redirect to the right locale; `opa.so/consulting` variants redirect (308)
-- [ ] Both apps share one set of tokens, CSS and components; the language choice carries over between the sites
+- [ ] Both apps share one set of tokens, CSS and components; theme (light, dark, system), High Contrast and language choices carry over between the sites
 - [ ] Neither app defines its own token values
 - [ ] Every consulting price comes from `pricing.ts`; one switch toggles the partner rate
 - [ ] Booking opens the right Cal.com event per locale and page, and works without JavaScript

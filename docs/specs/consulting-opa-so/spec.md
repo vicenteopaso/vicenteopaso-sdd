@@ -128,13 +128,16 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 ### 3.3 Shared styling (phase 3)
 
 - **STYLE-01**: One set of design tokens (`packages/tokens`) and one set of shared CSS (base, typography, nav, footer, section markers, buttons, ruled lists) in `packages/ui`. Both apps import them. An app's own CSS covers only its page-specific layout and uses tokens only.
-- **STYLE-02**: Theme and High Contrast work the same way in both apps, from the same code: `next-themes` with today's configuration and toggle rule (`lib/theme.ts`), and today's contrast init script (`lib/contrast.ts`), both moved into shared packages (D-03).
+- **STYLE-02**: Theme and High Contrast work the same way in both apps, from the same code: `next-themes` with today's configuration and toggle rule (`lib/theme.ts`), and today's contrast init script (`lib/contrast.ts`), both moved into shared packages and backed by the shared cookies (PREF-01, D-03).
 
 ### 3.4 Shared preferences (phase 3)
 
-- **PREF-01**: The language preference lives in a first-party cookie with `Domain=.opa.so; Path=/; Secure; SameSite=Lax`, so both sites redirect unprefixed URLs to the same locale.
-- **PREF-02**: Visitors are migrated once: an existing host-only `preferred-locale` cookie or `localStorage["preferred-locale"]` is copied to the shared cookie, then removed.
-- **PREF-03**: Theme and contrast stay per site, in `localStorage` as today. Both follow the OS until the visitor chooses, so a visitor who never chooses sees the same mode on both sites (D-03). Behaviour is unchanged: system theme by default, the binary toggle rule, OS contrast until a choice is made, no flash before paint.
+- **PREF-01**: Theme, High Contrast and language preferences live in first-party cookies with `Domain=.opa.so; Path=/; Secure; SameSite=Lax`, so both sites read the same values.
+  - **Theme is one setting across both sites**: choosing light on opa.so renders consulting.opa.so in light, and the other way round; the same for dark and for system (following the OS). The cookie holds `light`, `dark` or `system`; no cookie means `system`.
+  - High Contrast holds `more` or `default`; no cookie means "follow the OS".
+  - Language holds `en` or `es`.
+- **PREF-02**: Visitors are migrated once: an existing `localStorage.theme`, `localStorage.contrast`, `localStorage["preferred-locale"]` or host-only `preferred-locale` cookie is copied to the shared cookie, then the old copies are removed (except `localStorage.theme`, see D-02). When both an old value and a shared cookie exist, the shared cookie wins.
+- **PREF-03**: Behaviour is otherwise unchanged: system theme by default, the binary toggle rule in `lib/theme.ts`, OS contrast until a choice is made, no flash of the wrong theme or contrast before paint.
 - **PREF-04**: Both apps use the same preference components. Neither app has a consent banner (D-01).
 - **PREF-05**: The consulting app sets no non-essential cookies of its own. The Cal.com embed loads only after a click.
 
@@ -238,20 +241,32 @@ Each has a recommended default. Approving the spec approves the defaults unless 
 
 ### D-01: Consent
 
-opa.so has no consent banner (§2.5). **Recommended**: keep it that way on both sites. `packages/preferences` handles the language cookie and the contrast script only; there is no consent component to share. The Cal.com iframe loads only after the visitor clicks "Book", and the privacy and cookie policies name Cal.com.
+opa.so has no consent banner (§2.5). **Recommended**: keep it that way on both sites. `packages/preferences` handles theme, contrast and language only; there is no consent component to share. The Cal.com iframe loads only after the visitor clicks "Book", and the privacy and cookie policies name Cal.com.
 **For your legal review**: whether Cal.com's own cookies, set inside its iframe after that click, need a consent step. If they do, that is a new component, not a move of an existing one.
 
 ### D-02: Cookie names
 
-Reusing `preferred-locale` with `Domain=.opa.so` would leave two cookies of the same name during migration (the old host-only one and the new domain one), and the browser sends both. **Recommended**: a new name, `opaso-locale`. The migration reads the old value, writes the new cookie, then deletes the old cookie and the `localStorage` key.
+Reusing `preferred-locale` with `Domain=.opa.so` would leave two cookies of the same name during migration (the old host-only one and the new domain one), and the browser sends both. **Recommended**: new names `opaso-theme`, `opaso-contrast` and `opaso-locale`. The migration reads the old values, writes the new cookies, then deletes the old `preferred-locale` cookie, `localStorage.contrast` and `localStorage["preferred-locale"]`. `localStorage.theme` stays, but only as the per-site copy `next-themes` reads, rewritten from the cookie on every load (D-03).
 
-### D-03: Keep `next-themes`; share styling, not theme state
+### D-03: One theme across both sites, with `next-themes` kept
 
-**Decided (owner, 2026-12-06)**: the goal is one set of tokens, CSS and components, not a theme choice that follows the visitor between sites. `next-themes` stays, with today's configuration, inside `packages/ui`; the contrast script moves to `packages/preferences`. Theme and contrast choices stay per site in `localStorage`. Only the language preference is shared (PREF-01), because both sites' redirects read it.
+**Decided (owner, 2026-12-06)**: both sites share one set of tokens, CSS and components (STYLE-01) **and** one theme setting (PREF-01). A manual choice of light, dark or system on either site applies on the other.
+
+`next-themes` only reads and writes `localStorage`, which is per site. **Recommended**: keep `next-themes` and make the shared cookie the source of truth, with a small bridge in `packages/preferences`:
+
+1. An inline `<head>` script (like today's contrast script) runs before `next-themes`' own script. It reads `opaso-theme` and writes the same value to `localStorage.theme`, or removes it for `system`. `next-themes` then paints the right theme with no flash.
+2. The theme toggle in `packages/ui` calls `setTheme` and writes `opaso-theme` in the same step.
+3. On load, a theme chosen on the other site is already in the cookie, so step 1 applies it.
+
+This keeps `next-themes`' tested behaviour (class on `<html>`, system default, OS changes, tab sync) and changes only where the choice is stored. **Fallback**: if the bridge proves fragile in phase 3 (for example a `next-themes` upgrade changes its script order), replace `next-themes` with a small cookie-backed theme module that keeps the same contract. ADR-0006 records the choice.
+
+Contrast uses the same cookie bridge: its init script reads `opaso-contrast` instead of `localStorage.contrast`.
+
+**Scope**: the choice applies on the next page load on the other site. A tab already open on the other site updates when it reloads or navigates.
 
 ### D-04: Cookie domain without environment variables
 
-Applies to the shared language cookie (PREF-01). The brief asks for "the cookie domain configured per environment" and also for "no environment variables". **Recommended**: derive the domain from the hostname at runtime.
+Applies to the three preference cookies (PREF-01). The brief asks for "the cookie domain configured per environment" and also for "no environment variables". **Recommended**: derive the domain from the hostname at runtime.
 
 | Host                                        | Cookie `Domain`  | `Secure`        |
 | ------------------------------------------- | ---------------- | --------------- |
@@ -340,19 +355,20 @@ Inter → the body font token; JetBrains Mono → the mono token; 800 weight and
 
 Each assumption is checked in the phase shown, and the ledger is carried forward in every PR.
 
-| ID   | Assumption                                                                                             | Check in phase |
-| ---- | ------------------------------------------------------------------------------------------------------ | -------------- |
-| A-01 | `turbo-ignore` and Turborepo work with pnpm 12 and Node 24.                                            | 2              |
-| A-02 | Vercel CLI `vercel build` honours the project's Root Directory when run from the repo root.            | 2              |
-| A-03 | `next/font/google` and `next/og` resolve fonts from a workspace package.                               | 3              |
-| A-04 | `globalNotFound` and `typedRoutes` work with `turbopack.root` set to the repo root.                    | 2              |
-| A-05 | Cal.com supports tagging a booking with metadata or UTM parameters through the embed (BOOK-04).        | 6              |
-| A-06 | `@calcom/embed-react` (or `embed.js`) can be loaded on demand without a global script at page load.    | 6              |
-| A-07 | The Cal.com origins needed are `https://app.cal.com` and `https://cal.com` (to be read from the docs). | 6              |
-| A-08 | The MCP TypeScript SDK or Vercel's MCP adapter runs on Fluid Compute with Next.js 16.4.                | 10             |
-| A-09 | The MCP Inspector CLI can run headless in CI against a local `next start`.                             | 10             |
-| A-10 | Lighthouse Performance ≥ 95 is reachable on mobile for the landing page with Sentry lazy-loaded.       | 8              |
-| A-11 | No other app or tool reads the `preferred-locale` cookie.                                              | 3              |
+| ID   | Assumption                                                                                                                                      | Check in phase |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| A-01 | `turbo-ignore` and Turborepo work with pnpm 12 and Node 24.                                                                                     | 2              |
+| A-02 | Vercel CLI `vercel build` honours the project's Root Directory when run from the repo root.                                                     | 2              |
+| A-03 | `next/font/google` and `next/og` resolve fonts from a workspace package.                                                                        | 3              |
+| A-04 | `globalNotFound` and `typedRoutes` work with `turbopack.root` set to the repo root.                                                             | 2              |
+| A-05 | Cal.com supports tagging a booking with metadata or UTM parameters through the embed (BOOK-04).                                                 | 6              |
+| A-06 | `@calcom/embed-react` (or `embed.js`) can be loaded on demand without a global script at page load.                                             | 6              |
+| A-07 | The Cal.com origins needed are `https://app.cal.com` and `https://cal.com` (to be read from the docs).                                          | 6              |
+| A-08 | The MCP TypeScript SDK or Vercel's MCP adapter runs on Fluid Compute with Next.js 16.4.                                                         | 10             |
+| A-09 | The MCP Inspector CLI can run headless in CI against a local `next start`.                                                                      | 10             |
+| A-10 | Lighthouse Performance ≥ 95 is reachable on mobile for the landing page with Sentry lazy-loaded.                                                | 8              |
+| A-11 | No other app or tool reads the `preferred-locale` cookie.                                                                                       | 3              |
+| A-12 | `next-themes` 0.4 reads `localStorage.theme` in its inline script after a `<head>` script has run, so the bridge in D-03 works without a flash. | 3              |
 
 ---
 
