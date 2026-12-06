@@ -38,11 +38,22 @@ jobs:
         id: changes
         uses: ./.github/actions/changes
 
-  lighthouse:
-    name: Performance Audit
+  # One job per device, in parallel. PRs audit the English pages once each
+  # (the Spanish pages share their templates); main audits every page in both
+  # locales, three runs each. Options: packages/config/lighthouse.cjs.
+  audit:
+    name: Lighthouse (${{ matrix.device }})
     runs-on: ubuntu-latest
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
+    env:
+      LIGHTHOUSE_DEVICE: ${{ matrix.device }}
+      LIGHTHOUSE_RUNS: ${{ github.event_name == 'pull_request' && '1' || '3' }}
+      LIGHTHOUSE_LOCALES: ${{ github.event_name == 'pull_request' && 'en' || '' }}
 
     steps:
       - name: Checkout
@@ -65,40 +76,59 @@ jobs:
         env:
           NODE_ENV: production
 
-      # Both device profiles run in this one job so the required check keeps
-      # its name ("Performance Audit"). Mobile runs even if desktop fails,
-      # so one push reports both; the job fails if either does.
-      - name: Run Lighthouse CI (desktop)
-        id: lighthouse_desktop
+      - name: Run Lighthouse CI
+        id: lighthouse
         uses: treosh/lighthouse-ci-action@v12
         with:
           configPath: "./apps/opa-so/lighthouserc.js"
           uploadArtifacts: true
-          artifactName: lighthouse-results-desktop
+          artifactName: lighthouse-results-${{ matrix.device }}
           temporaryPublicStorage: true
         env:
           NODE_ENV: production
-          LIGHTHOUSE_DEVICE: desktop
 
-      - name: Run Lighthouse CI (mobile)
-        id: lighthouse_mobile
-        if: ${{ !cancelled() }}
-        uses: treosh/lighthouse-ci-action@v12
-        with:
-          configPath: "./apps/opa-so/lighthouserc.js"
-          uploadArtifacts: true
-          artifactName: lighthouse-results-mobile
-          temporaryPublicStorage: true
+      # Matrix jobs can't pass outputs per device, so the summary job reads
+      # the results manifest from an artifact.
+      - name: Save the results manifest
+        if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
         env:
-          NODE_ENV: production
-          LIGHTHOUSE_DEVICE: mobile
+          MANIFEST: ${{ steps.lighthouse.outputs.manifest }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          mkdir -p manifests
+          printf '%s' "$MANIFEST" > "manifests/manifest-$DEVICE.json"
+
+      - name: Upload the results manifest
+        if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-manifest-${{ matrix.device }}
+          path: manifests/
+          retention-days: 1
+
+  # The required check. Passes only if both device audits passed, or if both
+  # were skipped (documentation-only PR).
+  performance-audit:
+    name: Performance Audit
+    runs-on: ubuntu-latest
+    needs: [changes, audit]
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+
+    steps:
+      - name: Download the results manifests
+        if: ${{ github.event_name == 'pull_request' }}
+        # A device whose audit failed early has no manifest; the comment
+        # says "No results" for it.
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: lighthouse-manifest-*
+          path: manifests
+          merge-multiple: true
 
       - name: Comment PR with Lighthouse results
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' }}
         uses: actions/github-script@v9
-        env:
-          DESKTOP_MANIFEST: ${{ steps.lighthouse_desktop.outputs.manifest }}
-          MOBILE_MANIFEST: ${{ steps.lighthouse_mobile.outputs.manifest }}
         with:
           script: |
             const score = (summary, key) =>
@@ -125,9 +155,19 @@ jobs:
             };
 
             let comment = '## 🔦 Lighthouse CI Summary\n\n';
-            comment += table('Desktop', process.env.DESKTOP_MANIFEST);
-            comment += table('Mobile', process.env.MOBILE_MANIFEST);
-            comment += '**Thresholds (enforced, every page, both devices):** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95, plus Core Web Vitals budgets in `@opaso/config/lighthouse`\n\n';
+            const fs = require('node:fs');
+            const read = (device) => {
+              try {
+                return fs.readFileSync(`manifests/manifest-${device}.json`, 'utf8');
+              } catch {
+                // No manifest: that device's audit failed before reporting.
+                return '';
+              }
+            };
+            comment += table('Desktop', read('desktop'));
+            comment += table('Mobile', read('mobile'));
+            comment += '**Scope:** PRs audit the English pages once each; `main` audits every page in both locales, median of 3 runs.\n\n';
+            comment += '**Thresholds (enforced, every audited page, both devices):** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95, plus Core Web Vitals budgets in `@opaso/config/lighthouse`\n\n';
             comment += `📊 [View full Lighthouse reports](${context.payload.pull_request.html_url}/checks)`;
 
             // Find and update existing comment or create new one
@@ -154,3 +194,10 @@ jobs:
                 body: comment
               });
             }
+
+      - name: Fail unless both device audits passed
+        env:
+          AUDIT_RESULT: ${{ needs.audit.result }}
+        run: |
+          echo "Device audits: $AUDIT_RESULT"
+          test "$AUDIT_RESULT" = "success"
