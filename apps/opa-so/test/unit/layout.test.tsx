@@ -122,9 +122,13 @@ describe("RootLayout ([lang])", () => {
 
   it("runs the preferences script first, before next-themes' script (D-03)", async () => {
     const html = renderToStaticMarkup(await renderLayout("en"));
-    const scripts = [
-      ...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
-    ].map(([, body]) => body);
+    // Parse the markup rather than match it with a regex, so every <script>
+    // the browser would see is found, whatever its case or attributes.
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const scripts = Array.from(
+      doc.querySelectorAll("script"),
+      (script) => script.textContent ?? "",
+    );
 
     // First script in the document, inside <head>.
     expect(scripts[0]).toBe(preferencesInitScript);
