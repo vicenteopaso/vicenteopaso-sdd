@@ -75,3 +75,16 @@
 - name: copilot-automerge
   description: Auto-merge when all checks pass (copilot PRs)
   color: "5319e7"
+
+# Planning and review labels (docs/specs/consulting-opa-so)
+- name: architecture-change
+  description: Changes architecture; must link an ADR in docs/adr/
+  color: "b60205"
+
+- name: next
+  description: Out of scope for now; planned for a later iteration
+  color: "c5def5"
+
+- name: needs-native-review
+  description: Translated copy that needs review by a native speaker
+  color: "fbca04"
