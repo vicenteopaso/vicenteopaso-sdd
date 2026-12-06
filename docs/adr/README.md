@@ -87,8 +87,10 @@ Create an ADR when making decisions about:
 | --------------------------------------------------------- | --------------------------------------------------- | -------- | ---------- |
 | [0000](./0000-adr-template.md)                            | ADR Template                                        | Template | -          |
 | [0001](./0001-adopt-architecture-decision-records.md)     | Adopt Architecture Decision Records                 | Accepted | 2025-12-13 |
+| [0002](./0002-implement-ai-guardrails.md)                 | Implement AI Guardrails in CI                       | Accepted | 2025-12-13 |
 | [0003](./0003-high-contrast-mode-conforming-alternate.md) | High Contrast Mode as the Conforming Alternate      | Proposed | 2026-09-11 |
 | [0004](./0004-per-locale-root-layout.md)                  | Per-Locale Root Layout with a Global Not-Found Page | Accepted | 2026-10-20 |
+| [0005](./0005-monorepo-pnpm-workspaces-turborepo.md)      | Monorepo with pnpm Workspaces and Turborepo         | Proposed | 2026-12-06 |
 
 ## Process Integration
 

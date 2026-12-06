@@ -65,7 +65,7 @@ These rules provide immediate feedback in your editor and during lint checks.
 1. Copy `.env.example` to `.env.local`:
 
    ```bash
-   cp .env.example .env.local
+   cp apps/opa-so/.env.example apps/opa-so/.env.local
    ```
 
 2. Never commit `.env.local` - it's in `.gitignore`

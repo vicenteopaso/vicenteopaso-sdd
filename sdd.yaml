@@ -14,6 +14,30 @@ principles:
   - test-driven-changes
   - tool-agnostic-governance
 
+# Monorepo (ADR-0005). Paths under standards.architecture.boundaries are
+# relative to the app they describe; today that is apps/opa-so.
+workspace:
+  manager: pnpm-workspaces
+  task-runner: turborepo
+  config: [pnpm-workspace.yaml, turbo.json]
+
+apps:
+  opa-so:
+    path: apps/opa-so
+    domain: opa.so
+    description: Personal site and CV.
+    deploy: "Vercel project with Root Directory apps/opa-so; CI-driven via .github/workflows/vercel.yml"
+
+packages:
+  config:
+    name: "@opaso/config"
+    path: packages/config
+    description: >
+      Shared tooling bases (ESLint incl. the workspace-boundaries rule,
+      TypeScript, Vitest, Playwright, Lighthouse CI) and the CI docs-only
+      change detector (ci/changes.mjs).
+    may-depend-on: []
+
 stack:
   runtime: node-24-lts
   framework: nextjs-app-router
@@ -33,7 +57,7 @@ standards:
     languages: [ts, tsx, js]
     linting:
       command: pnpm lint
-      config: eslint.config.mjs
+      config: "packages/config/eslint.mjs (shared base) + <workspace>/eslint.config.mjs"
     formatting:
       command: pnpm format
       tool: prettier
@@ -46,6 +70,12 @@ standards:
       - presentational-components-in-app-components
       - pure-logic-in-lib
     boundaries:
+      workspaces:
+        apps-to-packages: "Apps import packages by @opaso/* name only; never by relative path."
+        packages-to-packages: "Only the packages listed in a package's may-depend-on."
+        packages-to-apps: "Forbidden, including app path aliases such as @/."
+        app-to-app: "Forbidden."
+        enforcement: "opaso/workspace-boundaries ESLint rule (packages/config/eslint-boundaries.mjs), on in every workspace."
       app:
         components: "UI-only; no direct fs or process.env access. Prefer props and lib helpers."
         api-routes: "Schema validation + side-effects only; business rules live in lib/* where possible."
@@ -79,7 +109,7 @@ accessibility:
       - keyboard-navigation
       - screen-reader-labeling
     automated:
-      - "node scripts/audit-a11y.mjs"
+      - "pnpm audit:a11y (apps/opa-so/scripts/audit-a11y.mjs)"
       - "pnpm test:a11y (axe in light/dark x default/High Contrast; color-contrast gated on High Contrast for the dark theme)"
 
 performance:
@@ -88,7 +118,7 @@ performance:
     lighthouse-performance: 90
 
 security:
-  headers: next.config.mjs
+  headers: apps/opa-so/next.config.mjs
   external-services:
     - cloudflare-turnstile
     - formspree
@@ -130,10 +160,12 @@ devex:
       branches: 90
       functions: 90
       enforcement: fail-on-violation
-      config-file: vitest.config.ts
+      config-file: apps/opa-so/vitest.config.ts
     ai-guardrails:
-      test-coverage-check: "Verifies code changes in app/ or lib/ have corresponding tests"
+      test-coverage-check: "Verifies code changes in apps/*/app/, apps/*/lib/ or packages/*/src/ have corresponding tests"
       pr-template-check: "Validates PR template compliance and ADR links for architecture changes"
+    docs-only-skip: "Documentation-only PRs skip the build and test jobs (packages/config/ci/changes.mjs); CodeQL always runs."
+    affected-only: "On PRs, Turborepo tasks run with --affected; on main, everything runs."
   pr:
     template: .github/PULL_REQUEST_TEMPLATE.md
     require:
@@ -171,7 +203,7 @@ ai-governance:
       Routes must have E2E tests (Playwright) verifying happy path and error cases.
       Components must test props, event handlers, and accessibility (ARIA, semantic HTML).
       CI fails if coverage drops below thresholds, preventing low-quality AI-generated or manual changes.
-      AI Guardrails enforce test coverage: code changes in app/ or lib/ require test updates.
+      AI Guardrails enforce test coverage: code changes in an app's app/ or lib/, or a package's src/, require test updates.
     architecture-decisions: |
       PRs labeled 'architecture-change' must link to an ADR in docs/adr/.
       Use the ADR template (docs/adr/0000-adr-template.md) to document rationale, alternatives, and consequences.
@@ -184,7 +216,7 @@ ai-governance:
     - "Opengraph and metadata routes must be locale-aware; accept lang param and translate."
     - "When modifying sdd.yaml, ARCHITECTURE.md, or ERROR_HANDLING.md, ensure consistency across all three."
     - "Use async/await syntax; avoid .then() chains unless necessary."
-    - "Code changes in app/ or lib/ must include corresponding test changes (enforced by AI Guardrails)."
+    - "Code changes in an app's app/ or lib/, or a package's src/, must include corresponding test changes (enforced by AI Guardrails)."
     - "Architecture changes require an ADR and the 'architecture-change' label (enforced by AI Guardrails)."
   safety:
     - "Never hard-code secrets or tokens; always read from environment variables."
