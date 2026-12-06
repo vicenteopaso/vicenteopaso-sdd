@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 /**
- * Contrast contract for the v3 palettes in styles/globals.css
+ * Contrast contract for the v3 palettes in src/tokens.css
  * (docs/adr/0003-high-contrast-mode-conforming-alternate.md).
  *
  * The default palettes carry the owner's deep reds and are allowed the
@@ -14,7 +14,10 @@ import { describe, expect, it } from "vitest";
 
 type Palette = Record<string, string>;
 
-const css = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
+const css = readFileSync(
+  path.join(import.meta.dirname, "../src/tokens.css"),
+  "utf8",
+);
 const v3 = css.slice(css.indexOf("V3 Brutalist Design System — tokens"));
 
 function block(selector: string): Palette {

@@ -46,7 +46,7 @@ High Contrast overrides in `styles/globals.css`:
 | `--v3-rule`                        | `#e3ded4`     | `#8a847a`           | `#26231e`     | `#6b665d`          |
 | `--v3-accent-inverse`              | `#b91c1c`     | `#eb4747`           | `--v3-accent` | `#891016`          |
 
-High Contrast applies the same rules in both themes: the accent moves away from the background, muted text reaches 7:1, rules reach 3:1, and red on inverted blocks (`background: var(--v3-fg)`) reaches 4.5:1. See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for the ratios; `test/unit/palette-contrast.test.ts` enforces them.
+High Contrast applies the same rules in both themes: the accent moves away from the background, muted text reaches 7:1, rules reach 3:1, and red on inverted blocks (`background: var(--v3-fg)`) reaches 4.5:1. See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for the ratios; `packages/tokens/test/palette-contrast.test.ts` enforces them.
 
 ## Usage
 
@@ -58,7 +58,7 @@ import { ContrastToggle } from "./ContrastToggle";
 
 ## Testing
 
-- **Unit**: `test/unit/contrast-toggle.test.tsx` covers the English and Spanish labels, `aria-pressed`, persistence, following OS changes, listener cleanup and storage failures. `test/unit/contrast.test.ts` covers the preference logic and the inline script. `test/unit/palette-contrast.test.ts` checks every palette's contrast ratios.
+- **Unit**: `test/unit/contrast-toggle.test.tsx` covers the English and Spanish labels, `aria-pressed`, persistence, following OS changes, listener cleanup and storage failures. `test/unit/contrast.test.ts` covers the preference logic and the inline script. `packages/tokens/test/palette-contrast.test.ts` checks every palette's contrast ratios.
 - **E2E**: `test/e2e/high-contrast.spec.ts`
 - **Accessibility**: `test/a11y/axe.spec.ts` asserts that the toggle is on every page and passes axe in every presentation.
 - **Visual**: `test/visual/components/contrast-toggle.visual.spec.ts` captures the header in both themes, with the toggle off and on, plus mobile.

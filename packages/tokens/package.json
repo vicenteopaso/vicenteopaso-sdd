@@ -1,0 +1,25 @@
+{
+  "name": "@opaso/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens for every app: the only source of colour, font, size and spacing values (ADR-0007).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

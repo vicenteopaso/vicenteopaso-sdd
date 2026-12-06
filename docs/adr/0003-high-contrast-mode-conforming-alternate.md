@@ -73,7 +73,7 @@ The v3 brutalist design uses a single accent red. In the dark theme it was pinne
   - the Spanish label
   - the 24px target at 320px
 - `test/unit/contrast.test.ts` keeps the inline script in step with `resolveContrastPreference()`.
-- `test/unit/palette-contrast.test.ts` reads `styles/globals.css` and enforces the contrast rules for all four palettes, including that High Contrast never lowers a ratio the default has for text on page surfaces.
+- `packages/tokens/test/palette-contrast.test.ts` reads `packages/tokens/src/tokens.css` and enforces the contrast rules for all four palettes, including that High Contrast never lowers a ratio the default has for text on page surfaces.
 
 ## Pros and Cons of the Options
 

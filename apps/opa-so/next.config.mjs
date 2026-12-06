@@ -95,6 +95,8 @@ const nextConfig = {
     globalNotFound: true,
   },
   typedRoutes: true,
+  // Shared workspace packages ship TypeScript source (ADR-0005).
+  transpilePackages: ["@opaso/tokens"],
   turbopack: {
     root: workspaceRoot,
   },

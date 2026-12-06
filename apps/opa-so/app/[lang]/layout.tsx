@@ -1,5 +1,6 @@
 import "../../styles/globals.css";
 
+import { themeColor, tileColor } from "@opaso/tokens";
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import type React from "react";
@@ -84,15 +85,15 @@ export async function generateMetadata({
     manifest: `/${locale}/manifest.webmanifest`,
     other: {
       "msapplication-config": "/browserconfig.xml",
-      "msapplication-TileColor": "#0d0c0a",
+      "msapplication-TileColor": tileColor,
     },
   });
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0c0a" },
+    { media: "(prefers-color-scheme: light)", color: themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColor.dark },
   ],
 };
 
@@ -137,7 +138,7 @@ export default async function RootLayout({
             <a href="#main-content" className="skip-link">
               {t("a11y.skipToContent")}
             </a>
-            <style>{`::selection { background-color: var(--v3-accent); color: #fff; }`}</style>
+            <style>{`::selection { background-color: var(--v3-accent); color: var(--selection-text); }`}</style>
             <JsonLd data={getWebsiteJsonLd(locale)} />
             <BrutalistNav />
             <ErrorBoundary>

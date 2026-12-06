@@ -159,7 +159,7 @@ High Contrast follows the same rules in both themes:
 - Red on inverted blocks meets 4.5:1. Each theme's inverse red is the other theme's High Contrast accent.
 - No text on a page surface has lower contrast than in the default palette. Filled buttons are the one exception: dark High Contrast puts black on the lighter red (5.5:1), where the default puts cream on the deep red (6.2:1). Both pass AA.
 
-`test/unit/palette-contrast.test.ts` reads `styles/globals.css` and enforces every rule above.
+`packages/tokens/test/palette-contrast.test.ts` reads `packages/tokens/src/tokens.css` and enforces every rule above.
 
 For text on accent-filled surfaces, use `--v3-on-accent`, never `--v3-bg`, so buttons stay AA in both palettes.
 
