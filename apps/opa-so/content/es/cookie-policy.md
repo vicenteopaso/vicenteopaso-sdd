@@ -11,7 +11,7 @@ Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo. 
 
 ## Cookies utilizadas en este sitio web
 
-opa.so utiliza **dos cookies**: una de seguridad y otra para recordar tu idioma. Ninguna se utiliza para hacer seguimiento.
+opa.so utiliza **cuatro cookies**: una de seguridad y tres para recordar tus preferencias de visualización e idioma. Ninguna se utiliza para hacer seguimiento.
 
 ### 1. Cookie de seguridad estrictamente necesaria (Cloudflare Turnstile)
 
@@ -22,14 +22,22 @@ opa.so utiliza **dos cookies**: una de seguridad y otra para recordar tu idioma.
 - Necesidad: necesaria para la seguridad y el funcionamiento del sitio web.
 - Base jurídica: **Interés legítimo** (artículo 6, apartado 1, letra f, del RGPD).
 
-### 2. Cookie funcional (preferencia de configuración regional)
+### 2. Cookies funcionales (preferencias de visualización e idioma)
 
-- **Nombre**: `preferred-locale`
-- **Finalidad**: Recuerda tu preferencia de idioma (inglés o español) para que, en tu próxima visita, se muestre la configuración regional correcta sin necesidad de redireccionamiento.
-- **Establecida por**: El propio sitio web cuando visitas cualquier página.
+Estas tres cookies las comparten opa.so y sus subdominios, de modo que una elección hecha en un sitio de opa.so también se aplica en los demás.
+
+| Nombre           | Finalidad                                                                                               | Valores                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `opaso-theme`    | Recuerda el tema claro, oscuro o del sistema.                                                           | `light`, `dark`, `system` |
+| `opaso-contrast` | Recuerda si el modo de alto contraste está activado.                                                    | `more`, `default`         |
+| `opaso-locale`   | Recuerda tu idioma, para que en tu próxima visita se muestre el idioma correcto sin redireccionamiento. | `en`, `es`                |
+
+- **Establecidas por**: El propio sitio web: `opaso-locale` cuando visitas cualquier página, y las otras dos cuando usas el selector de tema o de alto contraste.
 - **Caducidad**: 1 año (`max-age=31536000`).
-- **Datos personales tratados**: Ninguno; solo almacena `en` o `es`.
-- **Base jurídica**: **Interés legítimo** (artículo 6, apartado 1, letra f, del RGPD): necesario para garantizar una redirección coherente según el idioma.
+- **Datos personales tratados**: Ninguno; solo almacenan los valores anteriores.
+- **Base jurídica**: **Interés legítimo** (artículo 6, apartado 1, letra f, del RGPD): necesario para mostrar el sitio en el idioma y con la configuración de visualización que elegiste.
+
+Las versiones anteriores del sitio usaban la cookie `preferred-locale` para el idioma. En tu próxima visita, su valor pasa a `opaso-locale` y la cookie antigua se elimina.
 
 ### Sin cookies de análisis, marketing ni seguimiento
 
@@ -39,16 +47,16 @@ No utilizamos Google Analytics, rastreadores de marketing ni cookies publicitari
 
 El sitio también guarda algunas preferencias en el almacenamiento de tu navegador. Estos valores permanecen en tu dispositivo y no se envían a nuestros servidores:
 
-- `theme` (almacenamiento local): recuerda el tema claro, oscuro o del sistema. Se conserva hasta que borres los datos del sitio.
-- `contrast` (almacenamiento local): recuerda si el modo de alto contraste está activado. Se conserva hasta que borres los datos del sitio.
-- `preferred-locale` (almacenamiento local): copia de tu preferencia de idioma. Se conserva hasta que borres los datos del sitio.
+- `theme` (almacenamiento local): copia de la cookie `opaso-theme` que lee el selector de tema. Se conserva hasta que borres los datos del sitio.
 - `sentryReplaySession` (almacenamiento de sesión): agrupa los datos de reproducción de sesiones de una misma visita, solo cuando se graba una reproducción (consulta la [Política de privacidad](/es/privacy-policy)). Se conserva hasta que cierres la pestaña.
+
+Las versiones anteriores del sitio también guardaban `contrast` y `preferred-locale` en el almacenamiento local. En tu próxima visita, sus valores pasan a las cookies anteriores y las entradas antiguas se eliminan.
 
 ## Gestión de cookies
 
 La cookie de Turnstile es esencial para la protección contra bots y no se puede desactivar sin afectar al funcionamiento del formulario de contacto.
 
-Puedes eliminar en cualquier momento la cookie de idioma y las entradas de almacenamiento anteriores desde la configuración de datos de sitios de tu navegador. El sitio volverá entonces al idioma de tu navegador y a la configuración de visualización predeterminada.
+Puedes eliminar en cualquier momento las cookies de preferencias y las entradas de almacenamiento anteriores desde la configuración de datos de sitios de tu navegador. El sitio volverá entonces al idioma de tu navegador y a la configuración de visualización predeterminada.
 
 ## Más información
 
@@ -56,4 +64,4 @@ Cookies de Cloudflare: https://www.cloudflare.com/cookies/
 Política de privacidad de Cloudflare: https://www.cloudflare.com/privacypolicy/  
 Seguridad de Formspree: https://formspree.io/security/
 
-_Última actualización: 6 de noviembre de 2026_
+_Última actualización: 7 de diciembre de 2026_
