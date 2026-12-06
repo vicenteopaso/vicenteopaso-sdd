@@ -1,4 +1,4 @@
-scripts/validate-links.mjs
+apps/opa-so/scripts/validate-links.mjs
 pnpm-lock.yaml
 *.png
 *.ico

@@ -1,7 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
-  // lighthouserc.js is read by treosh/lighthouse-ci-action
-  // (lighthouse-ci.yml), which knip can't trace from package.json.
-  // lib/png-optimize.d.mts only types the shared .mjs encoder for tsc.
-  "ignore": ["lighthouserc.js", "lib/png-optimize.d.mts"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs"],
+    },
+    "apps/opa-so": {
+      // lighthouserc.js is read by treosh/lighthouse-ci-action
+      // (lighthouse-ci.yml), which knip can't trace from package.json.
+      // lib/png-optimize.d.mts only types the shared .mjs encoder for tsc.
+      "ignore": ["lighthouserc.js", "lib/png-optimize.d.mts"],
+    },
+  },
 }

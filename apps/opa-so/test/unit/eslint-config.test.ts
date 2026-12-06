@@ -1,119 +1,137 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { readFileSync } from "fs";
+import { ESLint, type Linter } from "eslint";
 import { resolve } from "path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-const configPath = resolve(__dirname, "../../eslint.config.mjs");
-const configText = readFileSync(configPath, "utf8");
+// Checks the config ESLint actually applies to each kind of file in this
+// app: the shared base (packages/config/eslint.mjs) plus opa.so's own
+// exceptions (eslint.config.mjs). Guardrail rationale:
+// docs/FORBIDDEN_PATTERNS.md and docs/AI_GUARDRAILS.md.
 
-describe("eslint.config.mjs (text-based checks)", () => {
-  it("should include ignore patterns", () => {
-    expect(configText).toMatch("**/.next/**");
-    expect(configText).toMatch("**/node_modules/**");
-    expect(configText).toMatch("**/.turbo/**");
-    expect(configText).toMatch("coverage/**");
-    expect(configText).toMatch(".next-env.d.ts");
+const appDir = resolve(__dirname, "../..");
+const eslint = new ESLint({ cwd: appDir });
+
+type RuleEntry = Linter.RuleEntry | undefined;
+
+async function rulesFor(file: string): Promise<Record<string, RuleEntry>> {
+  const config = (await eslint.calculateConfigForFile(file)) as Linter.Config;
+  return (config.rules ?? {}) as Record<string, RuleEntry>;
+}
+
+/** Severity of a rule entry, normalised to "off" | "warn" | "error". */
+function severity(entry: RuleEntry): string {
+  const level = Array.isArray(entry) ? entry[0] : entry;
+  return (
+    ({ 0: "off", 1: "warn", 2: "error" } as Record<string, string>)[
+      String(level)
+    ] ?? String(level ?? "off")
+  );
+}
+
+describe("eslint.config.mjs (resolved per file)", () => {
+  let component: Record<string, RuleEntry>;
+
+  beforeAll(async () => {
+    component = await rulesFor("app/components/Example.tsx");
   });
 
-  it("should include language options with global scopes", () => {
-    expect(configText).toMatch("languageOptions");
-    expect(configText).toMatch("globals");
+  it("ignores build output, dependencies and caches", async () => {
+    for (const file of [
+      ".next/server/x.js",
+      "node_modules/x/index.js",
+      ".turbo/x.js",
+      "coverage/x.js",
+    ]) {
+      expect(await eslint.isPathIgnored(file)).toBe(true);
+    }
+    expect(await eslint.isPathIgnored("lib/seo.ts")).toBe(false);
   });
 
-  it("should disable unused disable directives reporting", () => {
-    expect(configText).toMatch("reportUnusedDisableDirectives: false");
+  it("enforces the TypeScript guardrails", () => {
+    expect(severity(component["@typescript-eslint/no-explicit-any"])).toBe(
+      "error",
+    );
+    expect(
+      severity(component["@typescript-eslint/consistent-type-imports"]),
+    ).toBe("error");
+    expect(severity(component["@typescript-eslint/no-misused-promises"])).toBe(
+      "error",
+    );
+    expect(severity(component["no-restricted-syntax"])).toBe("error");
   });
 
-  it("should include TypeScript ESLint rules", () => {
-    expect(configText).toMatch("@typescript-eslint/consistent-type-imports");
-    expect(configText).toMatch(
-      "@typescript-eslint/explicit-function-return-type",
+  it("bans console and direct document/window access in components", () => {
+    expect(severity(component["no-console"])).toBe("error");
+    const globals = component["no-restricted-globals"] as unknown[];
+    expect(severity(globals as RuleEntry)).toBe("error");
+    expect(globals).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "document" }),
+        expect.objectContaining({ name: "window" }),
+      ]),
     );
   });
 
-  it("should include security plugin rules", () => {
-    expect(configText).toMatch("security/detect-unsafe-regex");
-    expect(configText).toMatch("security/detect-child-process");
+  it("enforces import sorting and the security plugin", () => {
+    expect(severity(component["simple-import-sort/imports"])).toBe("error");
+    expect(severity(component["simple-import-sort/exports"])).toBe("error");
+    expect(severity(component["security/detect-unsafe-regex"])).toBe("error");
+    expect(severity(component["security/detect-child-process"])).toBe("warn");
   });
 
-  it("should relax security rules for script and config files", () => {
-    expect(configText).toMatch("scripts/**/*.{js,mjs,ts}");
-    expect(configText).toMatch("*.config.{js,mjs,ts}");
-    expect(configText).toMatch("security/detect-non-literal-require");
-    expect(configText).toMatch("security/detect-child-process");
-    expect(configText).toMatch("security/detect-unsafe-regex");
-    expect(configText).toMatch("no-console");
-    expect(configText).toMatch("no-restricted-globals");
+  it("enforces the workspace dependency rules (ADR-0005)", () => {
+    expect(severity(component["opaso/workspace-boundaries"])).toBe("error");
   });
 
-  it("should disable triple-slash reference rule for next-env.d.ts", () => {
-    expect(configText).toMatch("next-env.d.ts");
-    expect(configText).toMatch("@typescript-eslint/triple-slash-reference");
+  it("relaxes console and Node.js API rules for scripts and config files", async () => {
+    for (const file of ["scripts/translate.mjs", "next.config.mjs"]) {
+      const rules = await rulesFor(file);
+      expect(severity(rules["no-console"])).toBe("off");
+      expect(severity(rules["security/detect-child-process"])).toBe("off");
+      expect(severity(rules["security/detect-unsafe-regex"])).toBe("off");
+      expect(severity(rules["no-restricted-globals"])).toBe("off");
+    }
   });
 
-  it("should include import sorting rules", () => {
-    expect(configText).toMatch("simple-import-sort/imports");
-    expect(configText).toMatch("simple-import-sort/exports");
+  it("relaxes guardrails for tests", async () => {
+    const rules = await rulesFor("test/unit/example.test.ts");
+    expect(severity(rules["no-console"])).toBe("off");
+    expect(severity(rules["no-restricted-globals"])).toBe("off");
+    expect(severity(rules["@typescript-eslint/no-explicit-any"])).toBe("off");
+    expect(severity(rules["no-restricted-syntax"])).toBe("off");
   });
 
-  it("should include prettier config for compatibility", () => {
-    expect(configText).toMatch("prettierConfig");
+  it("lets API routes log errors, and only errors", async () => {
+    const rules = await rulesFor("app/api/example/route.ts");
+    expect(rules["no-console"]).toEqual([2, { allow: ["error"] }]);
   });
 
-  it("should enforce AI guardrails: no-explicit-any", () => {
-    expect(configText).toMatch("@typescript-eslint/no-explicit-any");
+  it("lets the logging and instrumentation files use console", async () => {
+    for (const file of [
+      "lib/error-logging.ts",
+      "instrumentation.ts",
+      "instrumentation-client.ts",
+      "sentry.server.config.ts",
+    ]) {
+      expect(severity((await rulesFor(file))["no-console"])).toBe("off");
+    }
   });
 
-  it("should enforce AI guardrails: no-console", () => {
-    expect(configText).toMatch("no-console");
+  it("lets the listed components use window and document", async () => {
+    const rules = await rulesFor("app/components/GlobalErrorHandler.tsx");
+    expect(severity(rules["no-restricted-globals"])).toBe("off");
   });
 
-  it("should enforce AI guardrails: no-restricted-globals for document/window", () => {
-    expect(configText).toMatch("no-restricted-globals");
-    expect(configText).toMatch("document");
-    expect(configText).toMatch("window");
+  it("allows triple-slash references in next-env.d.ts", async () => {
+    const rules = await rulesFor("next-env.d.ts");
+    expect(severity(rules["@typescript-eslint/triple-slash-reference"])).toBe(
+      "off",
+    );
   });
 
-  it("should have test file overrides that disable guardrails", () => {
-    expect(configText).toMatch("test/**/*.{ts,tsx}");
-    expect(configText).toMatch("no-console");
-    expect(configText).toMatch("no-restricted-globals");
-    expect(configText).toMatch("@typescript-eslint/no-explicit-any");
-  });
-
-  it("should have API route overrides for console.error", () => {
-    expect(configText).toMatch("app/api/**/*.ts");
-    expect(configText).toMatch("no-console");
-    expect(configText).toMatch("error");
-  });
-
-  it("should have lib/error-logging.ts override for console", () => {
-    expect(configText).toMatch("lib/error-logging.ts");
-    expect(configText).toMatch("no-console");
-    expect(configText).toMatch("off");
-  });
-
-  it("should enforce AI guardrails: no-misused-promises", () => {
-    expect(configText).toMatch("@typescript-eslint/no-misused-promises");
-  });
-
-  it("should enforce AI guardrails: no-restricted-syntax", () => {
-    expect(configText).toMatch("no-restricted-syntax");
-    expect(configText).toMatch("TSTypeReference");
-    expect(configText).toMatch("TSAnyKeyword");
-  });
-
-  it("should have Sentry instrumentation files override for console", () => {
-    expect(configText).toMatch("instrumentation.ts");
-    expect(configText).toMatch("instrumentation-client.ts");
-    expect(configText).toMatch("sentry.*.config.ts");
-    expect(configText).toMatch("no-console");
-    expect(configText).toMatch("off");
-  });
-
-  it("should have specific component overrides for window access", () => {
-    expect(configText).toMatch("app/components/GlobalErrorHandler.tsx");
-    expect(configText).toMatch("no-restricted-globals");
-    expect(configText).toMatch("off");
+  it("ends with eslint-config-prettier, so formatting rules stay off", () => {
+    // eslint-config-prettier turns these off; a later config re-enabling
+    // them would fight Prettier.
+    expect(severity(component["no-extra-semi"])).toBe("off");
+    expect(severity(component["@typescript-eslint/indent"])).toBe("off");
   });
 });
