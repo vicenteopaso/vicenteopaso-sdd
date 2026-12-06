@@ -6,7 +6,9 @@
 version: 2
 updates:
   - package-ecosystem: "npm" # pnpm uses package.json + pnpm-lock.yaml; Dependabot treats this as npm
-    directory: "/" # Location of package manifests
+    # The root covers the whole pnpm workspace (apps/* and packages/*):
+    # Dependabot reads pnpm-workspace.yaml and the single lockfile.
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

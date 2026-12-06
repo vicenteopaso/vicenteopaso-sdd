@@ -1,9 +1,11 @@
 name: CodeQL
 
 on:
+  # main only: PR commits are analysed by the pull_request run. Every PR
+  # runs it, docs-only ones too: the required "CodeQL" check is posted only
+  # when an analysis is uploaded, so skipping it would block the merge.
   push:
-    branches:
-      - "**"
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:

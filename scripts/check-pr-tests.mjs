@@ -3,8 +3,9 @@
 /**
  * Check PR Tests - AI Guardrails
  *
- * This script verifies that changes to code files in `app/` or `lib/`
- * have corresponding test changes in `test/unit/`, `test/e2e/`, or `test/visual/`.
+ * This script verifies that changes to code files in an app's `app/` or
+ * `lib/`, or a shared package's `src/`, have corresponding test changes in an
+ * app's `test/unit/`, `test/e2e/` or `test/visual/`, or a package's `test/`.
  *
  * Exit codes:
  * - 0: All checks passed or no code changes detected
@@ -23,10 +24,28 @@
 import { execSync } from "child_process";
 
 // Configuration
-const CODE_PATHS = ["app/", "lib/"];
-const TEST_PATHS = ["test/unit/", "test/e2e/", "test/visual/"];
+// Monorepo layout (ADR-0005): apps/<name>/... and packages/<name>/...
+const CODE_PATHS = ["apps/*/app/", "apps/*/lib/", "packages/*/src/"];
+const TEST_PATHS = [
+  "apps/*/test/unit/",
+  "apps/*/test/e2e/",
+  "apps/*/test/visual/",
+  "packages/*/test/",
+];
 const EXCLUDED_EXTENSIONS = [".json", ".md", ".css", ".scss"];
 const BASE_REF = process.env.GITHUB_BASE_REF || "main";
+
+/** True when `file` sits under `prefix`; `*` matches one workspace name. */
+function underPath(file, prefix) {
+  const [kind, name, ...rest] = prefix.split("/");
+  if (name !== "*") return file.startsWith(prefix);
+  const parts = file.split("/");
+  return (
+    parts[0] === kind &&
+    parts.length > 2 &&
+    parts.slice(2).join("/").startsWith(rest.join("/"))
+  );
+}
 
 /**
  * Get list of changed files in the PR
@@ -64,7 +83,7 @@ function getChangedFiles() {
 function filterCodeFiles(files) {
   return files.filter((file) => {
     // Check if file is in a code path
-    const inCodePath = CODE_PATHS.some((path) => file.startsWith(path));
+    const inCodePath = CODE_PATHS.some((path) => underPath(file, path));
     if (!inCodePath) return false;
 
     // Exclude certain file types
@@ -83,7 +102,7 @@ function filterCodeFiles(files) {
  */
 function filterTestFiles(files) {
   return files.filter((file) => {
-    return TEST_PATHS.some((path) => file.startsWith(path));
+    return TEST_PATHS.some((path) => underPath(file, path));
   });
 }
 

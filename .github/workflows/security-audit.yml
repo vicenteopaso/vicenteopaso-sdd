@@ -6,13 +6,19 @@ on:
   pull_request:
     paths:
       - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "package.json"
+      - "apps/*/package.json"
+      - "packages/*/package.json"
   push:
     branches:
       - main
     paths:
       - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "package.json"
+      - "apps/*/package.json"
+      - "packages/*/package.json"
   workflow_dispatch:
 
 concurrency:

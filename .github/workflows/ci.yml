@@ -19,12 +19,39 @@ permissions:
   contents: read
   pull-requests: read
 
+# Turborepo Remote Cache (Vercel). Without these, turbo uses its local cache.
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
 jobs:
+  # Documentation-only PRs skip the build and test jobs below. A skipped job
+  # counts as passing for the required checks; if this job fails, they run.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/actions
+            packages/config/ci
+
+      - name: Detect code changes
+        id: changes
+        uses: ./.github/actions/changes
+
   # AI Guardrails: Check test coverage for code changes
   test-coverage-check:
     name: AI Guardrails - Test Coverage
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    needs: changes
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.code != 'false' &&
+      github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' }}
 
     steps:
       - name: Checkout
@@ -112,6 +139,13 @@ jobs:
   verify:
     name: Build & Verify
     runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    env:
+      # On PRs, run each task only in the workspaces the PR affects (and
+      # their dependents); on main, run everything.
+      AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+      TURBO_SCM_BASE: origin/${{ github.base_ref || 'main' }}
 
     steps:
       - name: Checkout
@@ -132,10 +166,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: pnpm lint
+        run: |
+          pnpm turbo run lint $AFFECTED
+          pnpm exec eslint .
 
       - name: Typecheck
-        run: pnpm typecheck
+        run: pnpm turbo run typecheck $AFFECTED
 
       - name: Dead code (knip)
         run: pnpm deadcode
@@ -144,13 +180,13 @@ jobs:
         run: pnpm audit:secrets
 
       - name: Validate internal links
-        run: pnpm validate:links
+        run: pnpm turbo run validate:links $AFFECTED
 
       - name: Unit tests with coverage
-        run: pnpm coverage
+        run: pnpm turbo run coverage $AFFECTED
 
       - name: Build
-        run: pnpm build
+        run: pnpm turbo run build $AFFECTED
 
       - name: Ensure Playwright cache directory exists
         run: mkdir -p ~/.cache/ms-playwright
@@ -165,19 +201,19 @@ jobs:
       - name: Install Playwright
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps
+            pnpm --filter opa-so exec playwright install-deps
           else
-            npx playwright install --with-deps
+            pnpm --filter opa-so exec playwright install --with-deps
           fi
 
       - name: Playwright E2E tests (with web server)
-        run: pnpm test:e2e
+        run: pnpm turbo run test:e2e --concurrency=1 $AFFECTED
 
       - name: Playwright visual regression tests (with web server)
-        run: pnpm test:visual
+        run: pnpm turbo run test:visual --concurrency=1 $AFFECTED
 
       - name: Playwright accessibility audits — axe + typography (with web server)
-        run: pnpm test:a11y
+        run: pnpm turbo run test:a11y --concurrency=1 $AFFECTED
 
       - name: Upload Playwright artifacts on failure
         if: failure()
@@ -185,6 +221,6 @@ jobs:
         with:
           name: playwright-report
           path: |
-            playwright-report/
-            test-results/
+            apps/*/playwright-report/
+            apps/*/test-results/
           retention-days: 7
