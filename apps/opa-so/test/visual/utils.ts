@@ -6,33 +6,38 @@ const REFERENCES_SECTION_SELECTOR = "#cv-references";
 const NEXT_DEVTOOLS_HOST_SELECTORS =
   "nextjs-portal, script[data-nextjs-dev-overlay]";
 
-// Theme helpers for next-themes: ensure deterministic light/dark
+// Theme helpers: seed the shared opaso-theme cookie (packages/preferences)
+// before load, the way a returning visitor arrives. The inline preferences
+// script copies it into next-themes' localStorage key before next-themes runs.
+async function seedPreference(
+  page: Page,
+  name: string,
+  value: string,
+): Promise<void> {
+  await page.addInitScript(
+    ([cookieName, cookieValue]) => {
+      document.cookie = `${cookieName}=${cookieValue}; Path=/; SameSite=Lax`;
+      // Set flag to indicate Playwright test environment
+      // This will be checked by AnalyticsWrapper to prevent Speed Insights from loading
+      (window as Window & { __PLAYWRIGHT__?: boolean }).__PLAYWRIGHT__ = true;
+    },
+    [name, value] as const,
+  );
+}
+
 export async function setThemeLight(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    localStorage.setItem("theme", "light");
-    // Set flag to indicate Playwright test environment
-    // This will be checked by AnalyticsWrapper to prevent Speed Insights from loading
-    (window as Window & { __PLAYWRIGHT__?: boolean }).__PLAYWRIGHT__ = true;
-  });
+  await seedPreference(page, "opaso-theme", "light");
   await page.emulateMedia({ colorScheme: "light" });
 }
 
 export async function setThemeDark(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    localStorage.setItem("theme", "dark");
-    // Set flag to indicate Playwright test environment
-    // This will be checked by AnalyticsWrapper to prevent Speed Insights from loading
-    (window as Window & { __PLAYWRIGHT__?: boolean }).__PLAYWRIGHT__ = true;
-  });
+  await seedPreference(page, "opaso-theme", "dark");
   await page.emulateMedia({ colorScheme: "dark" });
 }
 
-// High Contrast mode (lib/contrast.ts): seed the stored preference before load,
-// the way a returning visitor who switched it on arrives.
+// High Contrast mode: seed the shared opaso-contrast cookie before load.
 export async function setContrastHigh(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    localStorage.setItem("contrast", "more");
-  });
+  await seedPreference(page, "opaso-contrast", "more");
 }
 
 export async function setFixedProfilePhotoIndex(

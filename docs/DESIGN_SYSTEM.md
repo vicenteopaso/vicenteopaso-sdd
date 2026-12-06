@@ -45,7 +45,9 @@ Each component doc includes props, states, accessibility notes, usage examples, 
 
 ## Design Tokens
 
-Design tokens are defined in `styles/globals.css` as CSS custom properties under the `:root` selector. Light and dark theme variants are scoped to `:root.dark`.
+Design tokens are defined once, in `packages/tokens/src/tokens.css` (`@opaso/tokens`), as CSS custom properties under the `:root` selector. Light and dark theme variants are scoped to `:root.dark`. Both apps import this file; neither defines its own tokens ([ADR-0007](./adr/0007-one-token-source-no-colour-literals.md)).
+
+Colour values that CSS can't reach (the `theme-color` metadata, the tile colour, the web manifest and the Open Graph images) come from the constants `@opaso/tokens` exports. Hex, `rgb()` and `hsl()` literals anywhere else fail lint (`opaso/no-colour-literals`) or the CSS scan test in `packages/config/test/colour-literals.test.mjs`.
 
 ### Color System
 
@@ -137,7 +139,7 @@ Design tokens are defined in `styles/globals.css` as CSS custom properties under
 
 #### V3 Brutalist Accent Tokens and High Contrast Mode
 
-The live v3 UI uses the `--v3-*` tokens (the second `:root` / `.dark` block in `styles/globals.css`). The accent red has a default palette and a High Contrast palette. High Contrast applies while `<html data-contrast="more">` is set. The nav's [ContrastToggle](./components/ContrastToggle.md) toggles it, and the OS `prefers-contrast: more` setting turns it on by default. See [ADR-0003](./adr/0003-high-contrast-mode-conforming-alternate.md).
+The live v3 UI uses the `--v3-*` tokens in `packages/tokens/src/tokens.css`, the one token source for both apps ([ADR-0007](./adr/0007-one-token-source-no-colour-literals.md)). The accent red has a default palette and a High Contrast palette. High Contrast applies while `<html data-contrast="more">` is set. The nav's [ContrastToggle](./components/ContrastToggle.md) toggles it, and the OS `prefers-contrast: more` setting turns it on by default. See [ADR-0003](./adr/0003-high-contrast-mode-conforming-alternate.md).
 
 | Token                                          | Light default     | Light High Contrast | Dark default          | Dark High Contrast |
 | ---------------------------------------------- | ----------------- | ------------------- | --------------------- | ------------------ |
@@ -159,7 +161,7 @@ High Contrast follows the same rules in both themes:
 - Red on inverted blocks meets 4.5:1. Each theme's inverse red is the other theme's High Contrast accent.
 - No text on a page surface has lower contrast than in the default palette. Filled buttons are the one exception: dark High Contrast puts black on the lighter red (5.5:1), where the default puts cream on the deep red (6.2:1). Both pass AA.
 
-`test/unit/palette-contrast.test.ts` reads `styles/globals.css` and enforces every rule above.
+`packages/tokens/test/palette-contrast.test.ts` reads `packages/tokens/src/tokens.css` and enforces every rule above.
 
 For text on accent-filled surfaces, use `--v3-on-accent`, never `--v3-bg`, so buttons stay AA in both palettes.
 
@@ -678,10 +680,14 @@ When creating new components:
 
 ## File Reference
 
-- **Design tokens**: `styles/globals.css` (`:root` and `:root.dark`)
-- **Typography**: `styles/globals.css` (`@layer base`)
-- **Utility classes**: `styles/globals.css` (`@layer components`)
-- **Theme provider**: `app/components/ThemeProvider.tsx`
+- **Design tokens**: `packages/tokens/src/tokens.css` (`:root`, `:root.dark`, High Contrast); colour constants for metadata and OG images in `packages/tokens/src/index.ts`
+- **Shared CSS**: `packages/ui/src/styles/` (`base.css`, `nav.css`, `footer.css`)
+- **Shared components**: `packages/ui/src/` (`SiteHeader`, `SiteFooter`, `ThemeToggle`, `ContrastToggle`, `LanguageSwitch`, `SecHead`, `ContentsIndex`, `StatStrip`)
+- **Preferences**: `packages/preferences/src/` (shared cookies and the init script, [ADR-0006](./adr/0006-shared-preference-cookies-next-themes-bridge.md))
+- **Typography**: `apps/opa-so/styles/globals.css` (`@layer base`)
+- **Utility classes**: `apps/opa-so/styles/globals.css` (`@layer components`)
+- **Page layout**: `apps/opa-so/styles/v3/` (home, CV, contact form; tokens only)
+- **Theme provider**: `packages/ui/src/ThemeProvider.tsx` (`@opaso/ui`)
 - **Radix components**: `app/components/` (ContactDialog, Modal, NavigationMenu)
 
 ---

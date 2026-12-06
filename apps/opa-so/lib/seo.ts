@@ -1,13 +1,15 @@
+import { localizedAlternates, localizedPath } from "@opaso/i18n";
+import { identity, profileUrls } from "@opaso/identity";
 import type { Metadata } from "next";
 
 import type { Cv } from "@/lib/cv";
 import type { Locale } from "@/lib/i18n/locales";
-import { defaultLocale, locales } from "@/lib/i18n/locales";
+import { locales } from "@/lib/i18n/locales";
 
 export const siteConfig = {
-  name: "Vicente Opaso",
-  domain: "opa.so",
-  url: "https://opa.so",
+  name: identity.name,
+  domain: new URL(identity.sites.personal).host,
+  url: identity.sites.personal,
   description:
     "Frontend Architect & Technical Leader specializing in AI-native engineering, Composable Platforms, Design Systems and Developer Experience (DevEx). View the CV and contact details for Vicente Opaso.",
 };
@@ -82,27 +84,8 @@ export function baseMetadata(overrides: Partial<Metadata> = {}): Metadata {
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", es: "es_ES" };
 
-/** Locale-prefixed, root-relative path, e.g. ("es", "/cv") → "/es/cv". */
-export function localizedPath(locale: Locale, path = ""): `/${string}` {
-  return `/${locale}${path}`;
-}
-
-/**
- * Canonical + hreflang alternates for a page that exists in every locale.
- * `path` is the locale-less path ("" for home, "/cv", "/tech-stack", …).
- * Relative URLs resolve against `metadataBase`.
- */
-export function localizedAlternates(
-  locale: Locale,
-  path = "",
-): NonNullable<Metadata["alternates"]> {
-  const languages: Record<string, string> = {};
-  for (const l of locales) {
-    languages[l] = localizedPath(l, path);
-  }
-  languages["x-default"] = localizedPath(defaultLocale, path);
-  return { canonical: localizedPath(locale, path), languages };
-}
+// Shared with every app (ROUTE-03); re-exported for opa.so's callers.
+export { localizedAlternates, localizedPath };
 
 interface PageMetadataOptions {
   locale: Locale;
@@ -160,11 +143,7 @@ export function pageMetadata({
 const PERSON_ID = `${siteConfig.url}/#person`;
 const WEBSITE_ID = `${siteConfig.url}/#website`;
 
-const SAME_AS = [
-  "https://linkedin.com/in/vicenteopaso",
-  "https://github.com/vicenteopaso",
-  "https://twitter.com/vicenteopaso",
-] as const;
+const SAME_AS = [...profileUrls, "https://twitter.com/vicenteopaso"] as const;
 
 /**
  * Serializes JSON-LD for an inline <script>. Escaping "<" keeps a value

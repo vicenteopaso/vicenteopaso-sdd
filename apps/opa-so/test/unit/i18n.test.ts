@@ -274,3 +274,11 @@ describe("i18n infrastructure", () => {
     });
   });
 });
+
+describe("shared language cookie values", () => {
+  it("match the locales @opaso/i18n supports", async () => {
+    const { PREFERENCE_LOCALES } = await import("@opaso/preferences");
+    const { locales } = await import("@opaso/i18n");
+    expect([...PREFERENCE_LOCALES]).toEqual([...locales]);
+  });
+});

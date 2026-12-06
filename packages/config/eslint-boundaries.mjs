@@ -2,6 +2,7 @@
 //
 //   apps/*     → packages/*   allowed, by package name only
 //   packages/* → packages/*   only those listed in the rule's `allow` option
+//   *.config.* → @opaso/config  always (shared tooling, never runtime code)
 //   packages/* → apps/*       forbidden
 //   app        ↔ other app    forbidden
 //
@@ -12,6 +13,8 @@ import path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const WORKSPACE_KINDS = new Set(["apps", "packages"]);
+const TOOLING_PACKAGE = "config";
+const TOOLING_FILE = /\.config\.[cm]?[jt]s$/;
 
 /**
  * The workspace a file belongs to, or null for files outside apps/ and
@@ -82,7 +85,10 @@ export const workspaceBoundaries = {
 
       if (source.startsWith("@opaso/")) {
         const target = source.split("/")[1];
-        if (target !== own.name && !allow.has(target)) {
+        const tooling =
+          target === TOOLING_PACKAGE &&
+          TOOLING_FILE.test(path.basename(context.filename));
+        if (target !== own.name && !allow.has(target) && !tooling) {
           context.report({
             node,
             messageId: "packageDependency",

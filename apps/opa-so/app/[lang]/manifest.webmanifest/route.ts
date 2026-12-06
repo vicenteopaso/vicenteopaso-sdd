@@ -1,3 +1,4 @@
+import { manifestColors } from "@opaso/tokens";
 import type { NextRequest } from "next/server";
 
 import type { Locale } from "../../../lib/i18n/locales";
@@ -48,8 +49,8 @@ export async function GET(
         : "Vicente Opaso · Frontend Architect",
     start_url: `/${lang}`,
     display: "standalone",
-    background_color: "#f6f1e7",
-    theme_color: "#0d0c0a",
+    background_color: manifestColors.background,
+    theme_color: manifestColors.theme,
     icons,
   };
 

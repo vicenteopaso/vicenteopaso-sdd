@@ -1,3 +1,5 @@
+import { identity, mailto } from "@opaso/identity";
+import { ContentsIndex, SecHead, StatStrip } from "@opaso/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
 
@@ -39,16 +41,6 @@ export async function generateMetadata({
 }
 
 type T = ReturnType<typeof getTranslations>;
-
-function SecHead({ n, label }: { n: string; label: string }) {
-  return (
-    <div className="v3-sec-head">
-      <span className="v3-sec-head-num">§{n}</span>
-      <span className="v3-sec-head-label">{label}</span>
-      <span className="v3-sec-head-rule" />
-    </div>
-  );
-}
 
 // ─── CV Masthead ───────────────────────────────────────────────────────────────
 function CvMasthead({
@@ -176,37 +168,14 @@ function CvToc({
 }) {
   return (
     <section className="v3-cv-toc-section">
-      <div className="v3-toc-title">{t("cv.contents")}</div>
-      <div className="v3-toc">
-        {tocEntries.map((entry) => (
-          <a key={entry.n} href={`#${entry.id}`} className="v3-cv-toc-row">
-            <span className="v3-toc-num">§{entry.n}</span>
-            <span>
-              <span className="v3-cv-toc-label">{entry.t}</span>
-              <span className="v3-cv-toc-sub">— {entry.s}</span>
-            </span>
-            <span className="v3-toc-arrow">↓</span>
-          </a>
-        ))}
-      </div>
+      <ContentsIndex title={t("cv.contents")} entries={tocEntries} />
     </section>
   );
 }
 
 // ─── Impact strip ─────────────────────────────────────────────────────────────
 function ImpactStrip({ impact }: { impact: Array<{ k: string; v: string }> }) {
-  return (
-    <section className="v3-impact">
-      <div className="v3-impact-grid">
-        {impact.map((x, i) => (
-          <div key={i} className="v3-impact-cell">
-            <div className="v3-impact-stat">{x.k}</div>
-            <div className="v3-impact-caption">{x.v}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return <StatStrip items={impact} />;
 }
 
 // ─── §01 Summary ───────────────────────────────────────────────────────────────
@@ -600,14 +569,14 @@ function EndCta({ locale, t }: { locale: string; t: T }) {
             {t("cv.endcta.getInTouch")}
           </a>
           <a
-            href="mailto:vicente@opa.so"
+            href={mailto}
             aria-label={t("cv.endcta.email.ariaLabel")}
             className="v3-btn v3-btn-primary"
           >
             {t("cv.endcta.email")}
           </a>
           <a
-            href="https://linkedin.com/in/vicenteopaso"
+            href={identity.linkedin}
             target="_blank"
             rel="noreferrer"
             className="v3-btn v3-btn-inverse-outline"

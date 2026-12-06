@@ -1,17 +1,21 @@
 "use client";
 
+import {
+  defaultLocale,
+  isValidLocale,
+  type Locale,
+  localeFromPath,
+} from "@opaso/i18n";
+import { LOCALE_COOKIE, writePreference } from "@opaso/preferences";
 import { useParams, usePathname } from "next/navigation";
-import type React from "react";
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useState,
 } from "react";
-
-import type { Locale } from "@/lib/i18n";
-import { defaultLocale, locales } from "@/lib/i18n";
 
 interface LocaleContextType {
   locale: Locale;
@@ -20,16 +24,14 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
+/**
+ * Stores the language in the shared `opaso-locale` cookie, which the
+ * proxies of both sites read for unprefixed URLs (PREF-01, ROUTE-01).
+ */
 function persistLocale(locale: Locale) {
-  localStorage.setItem("preferred-locale", locale);
-  document.cookie = `preferred-locale=${locale};path=/;max-age=${60 * 60 * 24 * 365};SameSite=Lax`;
-}
-
-function getLocaleFromPathname(pathname: string | null): Locale | null {
-  const segment = pathname?.split("/").filter(Boolean)[0];
-  return segment && locales.includes(segment as Locale)
-    ? (segment as Locale)
-    : null;
+  // Refused cookies only mean the next unprefixed visit negotiates the
+  // language from Accept-Language again; nothing to report.
+  writePreference(window, LOCALE_COOKIE, locale);
 }
 
 export function LocaleProvider({
@@ -37,25 +39,24 @@ export function LocaleProvider({
   children,
 }: {
   initialLocale?: Locale;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const params = useParams<{ lang?: string }>();
   const pathname = usePathname();
-  const routeLocaleFromParams =
-    params?.lang && locales.includes(params.lang as Locale)
-      ? (params.lang as Locale)
-      : null;
+  const routeLocaleFromParams = isValidLocale(params?.lang)
+    ? params.lang
+    : null;
   const [locale, setLocaleState] = useState<Locale>(
     routeLocaleFromParams ?? initialLocale,
   );
 
-  // On mount, persist the server-determined locale to storage and cookie
+  // On mount, persist the server-determined locale.
   useEffect(() => {
     persistLocale(routeLocaleFromParams ?? initialLocale);
   }, [initialLocale, routeLocaleFromParams]);
 
   useEffect(() => {
-    const routeLocale = getLocaleFromPathname(pathname);
+    const routeLocale = localeFromPath(pathname);
     if (!routeLocale) return;
     setLocaleState((currentLocale) => {
       if (currentLocale === routeLocale) return currentLocale;
@@ -65,7 +66,7 @@ export function LocaleProvider({
   }, [pathname]);
 
   const setLocale = useCallback((newLocale: Locale) => {
-    if (!locales.includes(newLocale)) return;
+    if (!isValidLocale(newLocale)) return;
     setLocaleState(newLocale);
     persistLocale(newLocale);
   }, []);
@@ -77,7 +78,7 @@ export function LocaleProvider({
   );
 }
 
-export function useLocale() {
+export function useLocale(): LocaleContextType {
   const context = useContext(LocaleContext);
   if (!context) {
     return { locale: defaultLocale, setLocale: () => {} };

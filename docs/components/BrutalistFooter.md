@@ -2,7 +2,7 @@
 
 Primary site footer for the v3 brutalist redesign. Renders the site wordmark, policy links, and copyright line.
 
-**File**: `app/components/BrutalistFooter.tsx`
+**File**: `app/components/BrutalistFooter.tsx` · renders `SiteFooter` from `@opaso/ui` with opa.so's copyright and links
 
 ## Behaviour
 

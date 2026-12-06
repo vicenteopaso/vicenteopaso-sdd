@@ -12,6 +12,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 import { workspaceBoundaries } from "./eslint-boundaries.mjs";
+import { noColourLiterals } from "./eslint-colour-literals.mjs";
 
 export const ignores = [
   "**/.next/**",
@@ -162,15 +163,22 @@ export function baseConfig({ tsconfigRootDir, boundaries = {} }) {
       },
     },
     {
-      // Workspace dependency rules (plan §1.1, ADR-0005)
+      // Workspace dependency rules (plan §1.1, ADR-0005) and the ban on
+      // colour literals outside packages/tokens (spec PAGE-05, ADR-0007)
       plugins: {
-        opaso: { rules: { "workspace-boundaries": workspaceBoundaries } },
+        opaso: {
+          rules: {
+            "workspace-boundaries": workspaceBoundaries,
+            "no-colour-literals": noColourLiterals,
+          },
+        },
       },
       rules: {
         "opaso/workspace-boundaries": [
           "error",
           { allow: boundaries.allow ?? [] },
         ],
+        "opaso/no-colour-literals": "error",
       },
     },
     {
@@ -194,6 +202,9 @@ export function baseConfig({ tsconfigRootDir, boundaries = {} }) {
         "no-restricted-globals": "off",
         "@typescript-eslint/no-explicit-any": "off",
         "no-restricted-syntax": "off",
+        // Tests assert the palette's actual values (contrast ratios, OG and
+        // manifest colours).
+        "opaso/no-colour-literals": "off",
       },
     },
     {

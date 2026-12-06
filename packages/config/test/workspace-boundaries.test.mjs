@@ -106,6 +106,19 @@ describe("opaso/workspace-boundaries", () => {
     ).toEqual(["packageDependency"]);
   });
 
+  it("lets a package's config files, and only those, use @opaso/config", () => {
+    const toolingImport = `import { baseConfig } from "@opaso/config/eslint";`;
+    expect(
+      lint(file("packages", "tokens", "eslint.config.mjs"), toolingImport),
+    ).toEqual([]);
+    expect(
+      lint(file("packages", "tokens", "vitest.config.mjs"), toolingImport),
+    ).toEqual([]);
+    expect(messages(lint(pkgFile, toolingImport))).toEqual([
+      "packageDependency",
+    ]);
+  });
+
   it("checks re-exports and dynamic imports too", () => {
     expect(
       messages(

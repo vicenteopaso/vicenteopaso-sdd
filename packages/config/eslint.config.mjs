@@ -15,6 +15,12 @@ export default [
     },
   },
   {
+    // The colour-literal rule has to name what it forbids, and its tests
+    // feed it colour literals.
+    files: ["eslint-colour-literals.mjs", "test/**/*.mjs"],
+    rules: { "opaso/no-colour-literals": "off" },
+  },
+  {
     // Lighthouse CI loads lighthouse.cjs with require().
     files: ["**/*.cjs"],
     languageOptions: { sourceType: "commonjs" },

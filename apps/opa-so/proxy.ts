@@ -1,7 +1,7 @@
+import { detectLocale, LOCALE_REQUEST_HEADER, routeLocale } from "@opaso/i18n";
+import { LEGACY, LOCALE_COOKIE } from "@opaso/preferences";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-
-import { LOCALE_REQUEST_HEADER, locales } from "./lib/i18n/locales";
 
 // Block common attack vectors and bot probes
 const SUSPICIOUS_PATTERNS = [
@@ -50,50 +50,14 @@ const SUSPICIOUS_PATTERNS = [
 const SUSPICIOUS_EXTENSION_RE =
   /\.(php|aspx?|jsp|cgi|env|bak|backup|old|orig|swp|sql|ya?ml|ini|conf|sh|log|db|sqlite)$/i;
 
-type Locale = (typeof locales)[number];
-const defaultLocale: Locale = "en";
-
 /**
- * Determine the best locale for the request:
- * 1. User's stored cookie preference (set when manually switching language)
- * 2. Browser's Accept-Language header
- * 3. Default locale (en)
- */
-function detectLocale(req: NextRequest): Locale {
-  // 1. Stored preference cookie
-  const cookieLocale = req.cookies?.get("preferred-locale")?.value;
-  if (cookieLocale && (locales as readonly string[]).includes(cookieLocale)) {
-    return cookieLocale as Locale;
-  }
-
-  // 2. Accept-Language header
-  const langHeader = req.headers.get("accept-language") ?? "";
-  const preferredLangs = langHeader
-    .split(",")
-    .map((item) => {
-      const parts = item.trim().split(";");
-      const lang = (parts[0] ?? "").trim().toLowerCase().slice(0, 2);
-      const qPart = parts.find((p) => /^\s*q\s*=/i.test(p));
-      const q = qPart ? parseFloat(qPart.replace(/^\s*q\s*=\s*/i, "")) : 1;
-      return { lang, q: Number.isFinite(q) ? q : 0 };
-    })
-    .sort((a, b) => b.q - a.q)
-    .map(({ lang }) => lang);
-
-  for (const lang of preferredLangs) {
-    const match = (locales as readonly string[]).find((l) => l === lang);
-    if (match) return match as Locale;
-  }
-
-  // 3. Default
-  return defaultLocale;
-}
-
-/**
- * Proxy to handle locale-based routing and redirects.
+ * Proxy to handle locale-based routing and redirects (@opaso/i18n).
  *
- * - Redirects non-locale-prefixed paths to the appropriate locale.
- * - Priority: stored cookie preference → Accept-Language header → default (en)
+ * - Redirects non-locale-prefixed paths to the appropriate locale (307,
+ *   query kept).
+ * - Priority: the shared `opaso-locale` cookie, then the old host-only
+ *   `preferred-locale` cookie until the visitor's next page view migrates
+ *   it (ADR-0006), then Accept-Language, then English.
  * - Preserves user's manual locale choice for paths that already include a locale prefix.
  */
 export function proxy(req: NextRequest) {
@@ -110,23 +74,26 @@ export function proxy(req: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
-  // Locale already in the path: continue, forwarding the locale as a request
-  // header for routes that get no params (app/global-not-found.tsx).
-  const pathLocale = locales.find(
-    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
+  const routing = routeLocale(pathname, () =>
+    detectLocale({
+      stored: [
+        req.cookies?.get(LOCALE_COOKIE)?.value,
+        req.cookies?.get(LEGACY.localeCookie)?.value,
+      ],
+      acceptLanguage: req.headers.get("accept-language"),
+    }),
   );
 
-  if (pathLocale) {
+  // Locale already in the path: continue, forwarding the locale as a request
+  // header for routes that get no params (app/global-not-found.tsx).
+  if (routing.kind === "localized") {
     const requestHeaders = new Headers(req.headers);
-    requestHeaders.set(LOCALE_REQUEST_HEADER, pathLocale);
+    requestHeaders.set(LOCALE_REQUEST_HEADER, routing.locale);
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // Detect locale and redirect
-  const targetLocale = detectLocale(req);
   const url = req.nextUrl.clone();
-  url.pathname =
-    pathname === "/" ? `/${targetLocale}` : `/${targetLocale}${pathname}`;
+  url.pathname = routing.pathname;
   return NextResponse.redirect(url, { status: 307 });
 }
 

@@ -4,7 +4,7 @@
 
 A wrapper around `next-themes` that provides light/dark theme functionality throughout the app. Enables system preference detection and theme persistence.
 
-**Location:** `app/components/ThemeProvider.tsx`
+**Location:** `packages/ui/src/ThemeProvider.tsx` (`@opaso/ui`)
 
 **Usage:** Rendered in root layout to wrap entire app
 
@@ -34,17 +34,17 @@ A wrapper around `next-themes` that provides light/dark theme functionality thro
 
 ## Theme Detection Priority
 
-1. **Stored preference**: Previously selected theme in localStorage
+1. **Stored preference**: The shared `opaso-theme` cookie, copied into `localStorage.theme` before `next-themes` runs ([ADR-0006](../adr/0006-shared-preference-cookies-next-themes-bridge.md))
 2. **System preference**: OS-level dark/light mode setting (the default)
 
-The nav toggle (`BrutalistNav`) is binary. When it switches to the theme the OS already uses, it stores `"system"` rather than a pinned copy, so the site follows the OS again (`lib/theme.ts`). The logo and toggle glyph are picked in CSS from the `dark` class next-themes sets before paint, so they are correct before hydration.
+The nav toggle (`ThemeToggle` in `@opaso/ui`) is binary. When it switches to the theme the OS already uses, it stores `"system"` rather than a pinned copy, so the site follows the OS again (`nextThemeChoice` in `packages/preferences/src/theme.ts`). The logo and toggle glyph are picked in CSS from the `dark` class next-themes sets before paint, so they are correct before hydration.
 
 ## Usage
 
 ### In Root Layout
 
 ```tsx
-import { ThemeProvider } from "./components/ThemeProvider";
+import { ThemeProvider } from "@opaso/ui";
 
 export default function RootLayout({ children }) {
   return (
@@ -126,11 +126,12 @@ The `suppressHydrationWarning` attribute on `<html>` prevents:
 
 ## Storage
 
-Theme preference stored in localStorage:
+The theme choice is stored in the shared `opaso-theme` cookie (`Domain=.opa.so`, one year), so it applies on opa.so and consulting.opa.so:
 
-- **Key**: `theme` (managed by next-themes)
+- **Cookie**: `opaso-theme`, written by `ThemeToggle` through `writePreference`
 - **Values**: `"light"`, `"dark"`, or `"system"`
-- **Persistence**: Survives page reloads and browser restarts
+- **Bridge**: `preferencesInitScript` copies the cookie into `localStorage.theme` (the key next-themes reads) before next-themes' own script, so the first paint is right
+- **Persistence**: Survives page reloads, browser restarts and moving between the two sites
 
 ## Performance
 

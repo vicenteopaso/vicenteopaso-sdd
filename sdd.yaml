@@ -33,9 +33,46 @@ packages:
     name: "@opaso/config"
     path: packages/config
     description: >
-      Shared tooling bases (ESLint incl. the workspace-boundaries rule,
-      TypeScript, Vitest, Playwright, Lighthouse CI) and the CI docs-only
-      change detector (ci/changes.mjs).
+      Shared tooling bases (ESLint incl. the workspace-boundaries and
+      no-colour-literals rules, TypeScript, Vitest, Playwright, Lighthouse
+      CI), the security-header base (security-headers.mjs) and the CI
+      docs-only change detector (ci/changes.mjs).
+    may-depend-on: []
+  tokens:
+    name: "@opaso/tokens"
+    path: packages/tokens
+    description: >
+      The only source of colour, font, size and spacing values (tokens.css)
+      and the colour constants for metadata, the manifest and OG images
+      (ADR-0007).
+    may-depend-on: []
+  ui:
+    name: "@opaso/ui"
+    path: packages/ui
+    description: >
+      Shared CSS and components: header shell, footer, ThemeProvider,
+      theme and High Contrast toggles, language switch, section marker,
+      contents index, stat strip.
+    may-depend-on: [tokens, i18n, preferences]
+  i18n:
+    name: "@opaso/i18n"
+    path: packages/i18n
+    description: >
+      Locales, Accept-Language negotiation, the locale redirect decision
+      and hreflang helpers.
+    may-depend-on: []
+  preferences:
+    name: "@opaso/preferences"
+    path: packages/preferences
+    description: >
+      Shared theme, contrast and language cookies, domain derivation,
+      migration and the before-paint init script (ADR-0006).
+    may-depend-on: []
+  identity:
+    name: "@opaso/identity"
+    path: packages/identity
+    description: >
+      Name, email, profile and site URLs shared by every app.
     may-depend-on: []
 
 stack:

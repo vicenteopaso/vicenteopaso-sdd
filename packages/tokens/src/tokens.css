@@ -1,0 +1,238 @@
+/* ═══════════════════════════════════════════════════════════
+   Design tokens for every app (STYLE-01, ADR-0007).
+
+   The only place for colour, font, size and spacing values: a lint rule
+   and a test fail on any hex, rgb() or hsl() literal elsewhere. Each app
+   imports this file once, before its own CSS.
+
+   Four rendered combinations: light, dark (`.dark` on <html>, set by
+   next-themes) and High Contrast for each (`data-contrast="more"` on
+   <html>, set before paint by @opaso/preferences). TS constants for the
+   places CSS can't reach (themeColor, the web manifest, Open Graph images)
+   are in src/index.ts; test/tokens.test.ts keeps both in step.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Legacy tokens (policy pages, error pages, markdown) ─────────────────── */
+:root {
+  color-scheme: light;
+
+  /* Base sizing & typography */
+  --font-size-root: 16px;
+  font-size: var(--font-size-root);
+  --font-size-body: 0.875rem; /* matches Tailwind text-sm */
+  --font-size-small: 0.8rem; /* labels, skip link */
+  --font-size-code: 0.78rem;
+  --line-height-body: 1.625; /* matches Tailwind leading-relaxed */
+
+  /* Shadows */
+  --shadow-page-card: 0 18px 60px rgba(15, 23, 42, 0.9);
+  --shadow-skip-link: 0 18px 40px rgba(15, 23, 42, 0.7);
+
+  /* Motion / transitions */
+  --transition-fast: 150ms;
+  --transition-impact-in: 500ms;
+  --transition-impact-out: 140ms;
+
+  /* Border radius tokens */
+  --radius-xs: 0.125rem; /* 2px */
+  --radius-sm: 0.25rem; /* 4px */
+  --radius-md: 0.375rem; /* 6px */
+  --radius-lg: 0.5rem; /* 8px */
+  --radius-xl: 0.75rem; /* 12px */
+  --radius-2xl: 1rem; /* 16px */
+  --radius-3xl: 1.5rem; /* 24px */
+  --radius-4xl: 2rem; /* 32px */
+  --radius-full: 9999px; /* circular elements */
+
+  /* Backgrounds (light theme) */
+  --bg-app: #f8fafc; /* slate-50 */
+  --bg-surface: #ffffff;
+  --bg-elevated: #e5e7eb; /* gray-200 */
+  --bg-muted: #e5e7eb;
+  --surface-subtle: #fef2f2; /* subtle accent-tinted surface */
+
+  /* Card glass backgrounds (light theme) */
+  --card-bg-from: rgba(255, 255, 255, 0.92);
+  --card-bg-to: rgba(248, 250, 252, 0.78);
+  --card-border: rgba(148, 163, 184, 0.55);
+  --card-highlight: rgba(255, 255, 255, 0.7);
+
+  /* Background gradients (light theme) */
+  --bg-gradient-top: radial-gradient(
+    circle at top,
+    rgba(37, 99, 235, 0.14),
+    transparent 55%
+  );
+  --bg-gradient-bottom: radial-gradient(
+    circle at bottom,
+    rgba(59, 130, 246, 0.12),
+    transparent 55%
+  );
+
+  /* Text colors (light theme) */
+  --text-primary: #05070a; /* slate-950 */
+  --text-muted: #374151; /* slate-700 - stronger contrast for labels/help text */
+
+  /* Accent colors (light theme)
+     Chosen to meet WCAG contrast requirements against the light background. */
+  --accent: #b91c1c; /* deep red */
+  --accent-hover: #7f1d1d; /* darker red for hover */
+  --accent-soft: #fecaca; /* muted accent (brighter) for subtle states */
+
+  --secondary: #2563eb;
+  --secondary-muted: #dbeafe;
+
+  /* Link colors (light theme) */
+  /* Use a deep red that passes WCAG contrast on white while still feeling punchy. */
+  --link: #b91c1c; /* deep red for links */
+  --link-hover: #7f1d1d; /* darker red on hover */
+
+  /* Form placeholders & code */
+  --placeholder-color: #6b7280; /* slate-500 - higher contrast than default placeholder */
+  --code-bg: #ebe4d8;
+  --code-text: #171411;
+
+  /* Borders (light theme) */
+  --border-subtle: #e2e8f0; /* slate-200 */
+  --border-strong: rgba(107, 114, 128, 0.9);
+
+  /* Legacy primary button (error pages) */
+  --btn-primary-text: #f9fafb;
+  --btn-primary-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+
+  /* Text on ::selection (the selection background is --v3-accent) */
+  --selection-text: #fff;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* Backgrounds (dark theme) */
+  --bg-app: #05070a; /* slate-950 */
+  --bg-surface: #05070a;
+  --bg-elevated: #05070a;
+  --bg-muted: #05070a;
+  --surface-subtle: #0f172a; /* subtle lifted surface for accent hovers */
+
+  /* Card glass backgrounds (dark theme) */
+  --card-bg-from: rgba(15, 23, 42, 0.88);
+  --card-bg-to: rgba(15, 23, 42, 0.7);
+  --card-border: rgba(148, 163, 184, 0.4);
+  --card-highlight: rgba(255, 255, 255, 0.06);
+
+  /* Text colors (dark theme) */
+  --text-primary: #f9fafb; /* slate-50 */
+  --text-muted: #9ca3af; /* gray-400 */
+
+  --secondary: #60a5fa;
+  --secondary-muted: #1d4ed8;
+
+  /* Accent colors (dark theme) */
+  --accent: #ff4040; /* vivid red for dark background */
+  --accent-hover: #ff1f1f; /* deeper red for hover */
+  --accent-soft: #7f1d1d; /* subtle red for borders/backgrounds */
+
+  /* Link colors (dark theme) */
+  --link: var(--accent);
+  --link-hover: var(--accent-hover);
+
+  /* Borders (dark theme) */
+  --border-subtle: rgba(148, 163, 184, 0.3);
+  --border-strong: rgba(148, 163, 184, 0.6);
+  --code-bg: #201d18;
+  --code-text: #f6f1e7;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   V3 Brutalist Design System — tokens, base classes
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* Font stacks — vars populated by next/font in layout.tsx */
+  --f-sans: var(--font-inter, "Inter"), system-ui, -apple-system, sans-serif;
+  --f-serif: var(--font-instrument-serif, "Times New Roman"), serif;
+  --f-mono:
+    var(--font-jetbrains-mono, ui-monospace, "SFMono-Regular", Menlo), monospace;
+
+  /* v3 shared layout constant — section/nav/footer max content width */
+  --v3-max-w: 1180px;
+  /* Space between the nav rule and the first content on every page, so the
+     home hero and CV masthead start at the same height. */
+  --v3-page-top: 48px;
+
+  /* v3 color tokens — light */
+  --v3-bg: #faf8f5;
+  --v3-bg-soft: #f3efe8;
+  --v3-fg: #0e0d0b;
+  --v3-muted: #6b6760;
+  --v3-rule: #e3ded4;
+  --v3-elevated: #efeadf;
+  /* Default accent: a deeper, bloodier red (7.9:1 on --v3-bg). */
+  --v3-accent: #9b1219;
+  --v3-accent-text: var(--v3-accent);
+  /* Red text on inverted surfaces (background: var(--v3-fg), near-black in
+     this theme). The deep default red is 2.3:1 there, below the 3:1 floor
+     for the large headings that use it; #b91c1c is 3.0:1. */
+  --v3-accent-inverse: #b91c1c;
+  /* Text on accent-filled surfaces (primary buttons, CTAs). */
+  --v3-on-accent: var(--v3-bg);
+  --v3-sec: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --v3-page-top: 16px;
+  }
+}
+
+.dark {
+  /* v3 color tokens — dark */
+  --v3-bg: #000000;
+  --v3-bg-soft: #15130f;
+  --v3-fg: #f6f1e7;
+  --v3-muted: #8a847a;
+  --v3-rule: #26231e;
+  --v3-elevated: #1a1814;
+  /* Default dark accent, deliberately deep. Red text on --v3-bg is 3.0:1:
+     enough for large text and UI accents, below 4.5:1 for small text. WCAG
+     2.1 AA for small red text comes from the High Contrast palette below,
+     reachable from the nav toggle on every page (technique G174; see
+     docs/adr/0003-high-contrast-mode-conforming-alternate.md). Filled
+     buttons use cream text, 6.2:1 on this red, so they stay AA. */
+  --v3-accent: #b3141c;
+  /* Inverted surfaces are cream here, where the accent itself reads well:
+     6.2:1 by default, 4.0:1 in High Contrast (large headings only). */
+  --v3-accent-inverse: var(--v3-accent);
+  --v3-on-accent: var(--v3-fg);
+  --v3-sec: #1d4ed8;
+}
+
+/* ── v3 High Contrast palette ─────────────────────────────────────────────
+   Active while <html data-contrast="more">: set before first paint by the
+   preferences init script (@opaso/preferences), toggled by ContrastToggle
+   (@opaso/ui).
+
+   Both themes follow the same rules, and no text on a page surface is lower
+   contrast than in the default palette:
+   - the accent moves away from the background (darker in light, lighter in
+     dark) and meets 4.5:1 on every surface it sits on;
+   - muted text reaches 7:1 (AAA) on --v3-bg;
+   - rules reach 3:1, so cards and form fields are outlined (SC 1.4.11);
+   - red on inverted blocks meets 4.5:1, so it is safe at any size. Each
+     theme's inverse red is the other theme's High Contrast accent.
+   test/palette-contrast.test.ts enforces every pair. */
+:root[data-contrast="more"] {
+  --v3-accent: #891016; /* 9.2:1 on --v3-bg, 8.1:1 on --v3-elevated */
+  --v3-muted: #4f4b45; /* 8.2:1 on --v3-bg, 7.2:1 on --v3-elevated */
+  --v3-rule: #8a847a; /* 3.5:1 on --v3-bg */
+  --v3-accent-inverse: #eb4747; /* 5.1:1 on --v3-fg */
+}
+
+:root.dark[data-contrast="more"] {
+  --v3-accent: #eb4747; /* 5.5:1 on --v3-bg, 4.7:1 on --v3-elevated */
+  /* Black button text on it is 5.5:1, where cream would only reach 3.4:1. */
+  --v3-on-accent: var(--v3-bg);
+  --v3-muted: #aaa398; /* 8.4:1 on --v3-bg, 7.1:1 on --v3-elevated */
+  --v3-rule: #6b665d; /* 3.7:1 on --v3-bg */
+  --v3-accent-inverse: #891016; /* 8.7:1 on --v3-fg */
+}
