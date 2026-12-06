@@ -25,8 +25,8 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [x] T2.9 Dependency-boundary lint rule and its test (MONO-03)
 - [x] T2.10 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
 - [x] T2.11 ADR-0005
-- [ ] T2.12 Response snapshots unchanged on the preview; any visual difference shown in the PR (INV-01 to INV-04)
-- [ ] T2.13 You change the Vercel Root Directory (plan §5), then the preview is checked
+- [x] T2.12 Response snapshots unchanged on the preview; any visual difference shown in the PR (INV-01 to INV-04). Checked against production opa.so: same status, headers and bodies on all 15 checks, apart from what Vercel adds to previews (`x-robots-tag: noindex`, the Sentry environment) and the production firewall's 403 on `/wp-admin` (the app's 404 is unchanged); no visual difference (CI visual suite)
+- [x] T2.13 You change the Vercel Root Directory (plan §5), then the preview is checked
 
 ## Phase 3: shared packages
 
