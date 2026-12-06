@@ -635,7 +635,6 @@ one metric (as of 2026-11-29, almost all on branches):
 - `instrumentation-client.ts`, `app/sitemap.ts`,
   `app/api/found-luggage-notify/route.ts`, `lib/cv.ts`, `lib/turnstile.ts`
   (branches 83–84%)
-- `app/components/ContrastToggle.tsx` (branches 86%)
 - `app/api/contact/route.ts` (branches 89%)
 
 To implement it:

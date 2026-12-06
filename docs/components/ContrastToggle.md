@@ -2,19 +2,22 @@
 
 Site-wide High Contrast switch in the top navigation. It swaps the deeper default accent reds for the WCAG 2.1 AA palette on every page. This is the control that WCAG technique G174 requires; see [ADR-0003](../adr/0003-high-contrast-mode-conforming-alternate.md).
 
-**File**: `app/components/ContrastToggle.tsx` · **Logic**: `lib/contrast.ts`
+**File**: `packages/ui/src/ContrastToggle.tsx` (`@opaso/ui`) · **Logic**: `packages/preferences/src/contrast.ts`
 
 ## Overview
 
 - [BrutalistNav](./BrutalistNav.md) renders it in the right-hand controls, before the locale and theme toggles.
-- It sets `data-contrast="more"` on `<html>`. `styles/globals.css` keys the High Contrast tokens off that attribute.
-- It saves an explicit choice to `localStorage` under `contrast` (`"more"` or `"default"`).
+- It sets `data-contrast="more"` on `<html>`. `packages/tokens/src/tokens.css` keys the High Contrast tokens off that attribute.
+- It saves an explicit choice in the shared `opaso-contrast` cookie (`"more"` or `"default"`), so it applies on opa.so and consulting.opa.so ([ADR-0006](../adr/0006-shared-preference-cookies-next-themes-bridge.md)).
 - With no saved choice, it follows the OS `prefers-contrast: more` setting, including live changes.
-- An inline `<head>` script in `app/layout.tsx` (`contrastInitScript`) applies the preference before first paint, so High Contrast visitors never see the default palette flash.
+- The first `<head>` script in `app/[lang]/layout.tsx` (`preferencesInitScript` from `@opaso/preferences`) applies the preference before first paint, so High Contrast visitors never see the default palette flash.
 
 ## Props
 
-None. The label comes from `t("nav.highContrast")` for the current locale.
+| Prop            | Type         | Description                                                                 |
+| --------------- | ------------ | --------------------------------------------------------------------------- |
+| `label`         | `string`     | Visible label and accessible name; opa.so passes `t("nav.highContrast")`    |
+| `onSaveFailure` | `() => void` | Optional. Called when the cookie did not save; the choice still applies now |
 
 ## States
 
@@ -36,7 +39,7 @@ None. The label comes from `t("nav.highContrast")` for the current locale.
 
 ## Design Tokens
 
-High Contrast overrides in `styles/globals.css`:
+High Contrast overrides in `packages/tokens/src/tokens.css`:
 
 | Token                              | Light default | Light High Contrast | Dark default  | Dark High Contrast |
 | ---------------------------------- | ------------- | ------------------- | ------------- | ------------------ |
@@ -51,14 +54,14 @@ High Contrast applies the same rules in both themes: the accent moves away from 
 ## Usage
 
 ```tsx
-import { ContrastToggle } from "./ContrastToggle";
+import { ContrastToggle } from "@opaso/ui";
 
-<ContrastToggle />;
+<ContrastToggle label={t("nav.highContrast")} onSaveFailure={warn} />;
 ```
 
 ## Testing
 
-- **Unit**: `test/unit/contrast-toggle.test.tsx` covers the English and Spanish labels, `aria-pressed`, persistence, following OS changes, listener cleanup and storage failures. `test/unit/contrast.test.ts` covers the preference logic and the inline script. `packages/tokens/test/palette-contrast.test.ts` checks every palette's contrast ratios.
+- **Unit**: `packages/ui/test/contrast-toggle.test.tsx` covers the label, `aria-pressed`, the cookie write, following OS changes, listener cleanup and refused cookies. `packages/preferences/test/script.test.ts` covers the preference logic and the inline script. `packages/tokens/test/palette-contrast.test.ts` checks every palette's contrast ratios.
 - **E2E**: `test/e2e/high-contrast.spec.ts`
 - **Accessibility**: `test/a11y/axe.spec.ts` asserts that the toggle is on every page and passes axe in every presentation.
 - **Visual**: `test/visual/components/contrast-toggle.visual.spec.ts` captures the header in both themes, with the toggle off and on, plus mobile.
