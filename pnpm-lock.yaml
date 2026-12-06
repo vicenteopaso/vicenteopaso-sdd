@@ -200,8 +200,8 @@ importers:
   apps/opa-so:
     dependencies:
       '@mcp-b/global':
-        specifier: 6.2.0
-        version: 6.2.0
+        specifier: 7.0.0
+        version: 7.0.0
       '@sentry/nextjs':
         specifier: ^11.19.0
         version: 11.19.0(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
@@ -678,20 +678,20 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@mcp-b/global@6.2.0':
-    resolution: {integrity: sha512-7WRtkFjDw0ZX/P+ByZ8OzJJwxnLf6LwPaX4+qE/GkYiXW2SJriky8YGMYp9f7Xc+zSd3Uan47Smbl/XG46nZZA==}
+  '@mcp-b/global@7.0.0':
+    resolution: {integrity: sha512-BOdY0beTHVdIpnUB2n1A2TQT6TJcW9mwqYHwhYerOXU7Oqvs3HDJVFoK/O5QQGZVU/UqKePLmFJQV/mKqGOltg==}
     engines: {node: '>=20'}
 
-  '@mcp-b/transports@6.2.0':
-    resolution: {integrity: sha512-VxwVffoCUYRF6J2ifm879vHODEie+vPf1BzcYFDBg3Oet17cCMAHwoIdDTAGhdD7VRgEfRE2EwXDVafXDuI5Tw==}
+  '@mcp-b/transports@7.0.0':
+    resolution: {integrity: sha512-8oB+sefNlro/CWv6mTOiRh1iLBRgxtvnhDxAlrprtNMSB9G7FMs83AbcXzQa6vwDPbooFH3oopuD/OMuvHC4vg==}
     engines: {node: '>=20'}
 
-  '@mcp-b/webmcp-polyfill@6.2.0':
-    resolution: {integrity: sha512-2RiEKz7ey89lbw+CCia1292RCi56lZIJiCIGvOQKGaOemU2Ljzs8ejYsqGFj+lLXXWo2lH4RN9beA/eBPG4BFA==}
+  '@mcp-b/webmcp-polyfill@7.0.0':
+    resolution: {integrity: sha512-Qin86+8L22KVrJSOce614PWqSWWfCvdoKjAr98bL91i2pizuhUfbLMrc3r4kljHtPoTwxrBOm1S2bmBgO2X+Uw==}
     engines: {node: '>=20'}
 
-  '@mcp-b/webmcp-ts-sdk@6.2.0':
-    resolution: {integrity: sha512-MJH+0jrxN9zKD85uzZW+EXlBwRS4/pm9YVHTFERH9NkBZlPDo/gIh+bgLsB02ACbVmAI7ehsMaLoHHa9R8hNBQ==}
+  '@mcp-b/webmcp-ts-sdk@7.0.0':
+    resolution: {integrity: sha512-NnXYbUFYFeWO8WcxKaSwbhTKgl9c7x6fGNUtpeVKjnjyM/p/0ZFmMs0PJf6VOj1LozZ8g6M+cgZQG2hIyC8g9g==}
     engines: {node: '>=20'}
 
   '@modelcontextprotocol/core@2.4.0':
@@ -1878,8 +1878,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@w3c/webmcp-polyfill@0.1.0':
-    resolution: {integrity: sha512-FNzmob4B72T9cHDVODskyFjNi0JaZgcD1U0eFmuc2J4o3Lr5k1xabZ5rjw1AuvzgvdxRfvNr9FHUP9yG1s/StA==}
+  '@w3c/webmcp-polyfill@0.2.0':
+    resolution: {integrity: sha512-L1ZbvOuqD4zNpmwJn5YbFwAi+7hI2duqlfdDqftZcFkEPcN/nfnFCYuxPcmvCVdw9OSjQ+EZGiwkn9OgDOo3+A==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -3627,8 +3627,8 @@ packages:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
 
-  webmcp-types@0.1.10:
-    resolution: {integrity: sha512-U4GQ1RpJ0tqCUt2ALMV9Pnhi+hsy8L31f/Q1v4mLVhW64r5sYhh+2+SjP/Lq4/9jP33vZgNkuRZARJl65A/ZIg==}
+  webmcp-types@0.2.0:
+    resolution: {integrity: sha512-YPuBdkpZbmOKHwH00buRfqNfYWK9o85iL53dn9KLSBAzMPMFVQ3xwtBqKv855lPwlMwAoHFUm7ypreiTPgyrng==}
 
   whatwg-mimetype@5.0.0:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
@@ -3949,29 +3949,29 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@mcp-b/global@6.2.0':
+  '@mcp-b/global@7.0.0':
     dependencies:
-      '@mcp-b/transports': 6.2.0
-      '@mcp-b/webmcp-polyfill': 6.2.0
-      '@mcp-b/webmcp-ts-sdk': 6.2.0
+      '@mcp-b/transports': 7.0.0
+      '@mcp-b/webmcp-polyfill': 7.0.0
+      '@mcp-b/webmcp-ts-sdk': 7.0.0
       '@modelcontextprotocol/server': 2.4.0
 
-  '@mcp-b/transports@6.2.0':
+  '@mcp-b/transports@7.0.0':
     dependencies:
       '@modelcontextprotocol/core': 2.4.0
       '@modelcontextprotocol/server': 2.4.0
 
-  '@mcp-b/webmcp-polyfill@6.2.0':
+  '@mcp-b/webmcp-polyfill@7.0.0':
     dependencies:
-      '@w3c/webmcp-polyfill': 0.1.0
-      webmcp-types: 0.1.10
+      '@w3c/webmcp-polyfill': 0.2.0
+      webmcp-types: 0.2.0
 
-  '@mcp-b/webmcp-ts-sdk@6.2.0':
+  '@mcp-b/webmcp-ts-sdk@7.0.0':
     dependencies:
-      '@mcp-b/webmcp-polyfill': 6.2.0
+      '@mcp-b/webmcp-polyfill': 7.0.0
       '@modelcontextprotocol/server': 2.4.0
       '@standard-schema/spec': 1.1.0
-      webmcp-types: 0.1.10
+      webmcp-types: 0.2.0
 
   '@modelcontextprotocol/core@2.4.0':
     dependencies:
@@ -4822,9 +4822,9 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@w3c/webmcp-polyfill@0.1.0':
+  '@w3c/webmcp-polyfill@0.2.0':
     dependencies:
-      webmcp-types: 0.1.10
+      webmcp-types: 0.2.0
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
@@ -6967,7 +6967,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webmcp-types@0.1.10: {}
+  webmcp-types@0.2.0: {}
 
   whatwg-mimetype@5.0.0: {}
 
