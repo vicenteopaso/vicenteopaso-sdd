@@ -28,10 +28,10 @@ Read [spec.md](./spec.md) first: it records what the repository looks like today
 │       └── package.json            # "name": "consulting"
 ├── packages/
 │   ├── tokens/        # CSS custom properties (all four modes), TS exports for non-CSS uses (themeColor, manifest, OG palette)
-│   ├── ui/            # header shell, footer, theme and contrast toggles, language switch, section markers,
+│   ├── ui/            # shared CSS + components: header shell, footer, ThemeProvider, theme and contrast toggles, language switch, section markers,
 │   │                  # contents index, stat strip, ruled lists, buttons, contact links, booking link
 │   ├── i18n/          # locales, Accept-Language parsing, unprefixed→localized redirect, hreflang helpers
-│   ├── preferences/   # cookie read/write, domain derivation, migration, pre-paint init scripts, theme module
+│   ├── preferences/   # shared language cookie (domain derivation, migration), contrast logic and pre-paint script
 │   ├── identity/      # name, email, LinkedIn, GitHub, site URLs (D-11)
 │   └── config/        # eslint, tsconfig, prettier, vitest, playwright, lighthouse bases; security-header base
 ├── docs/
@@ -66,7 +66,7 @@ An ESLint `no-restricted-imports` rule per workspace enforces it, with a unit te
 
 ## 2. Phases
 
-One PR per phase, except phase 2 (two PRs, D-08). Every PR: summary, screenshots at 360 px and 1280 px in light and dark, the Assumptions ledger, CI green. I never merge.
+One PR per phase. Every PR: summary, screenshots at 360 px and 1280 px in light and dark, the Assumptions ledger, CI green. I never merge.
 
 Estimates are for me doing the work, excluding your review time.
 
@@ -74,35 +74,28 @@ Estimates are for me doing the work, excluding your review time.
 
 Docs only: `spec.md`, `plan.md`, `tasks.md`, and the two design references. **Stop for approval.**
 
-### Phase 2a: opa.so regression baseline (~3 hours)
+### Phase 2: monorepo conversion (~1 day)
 
-1. Add the regression suite (spec §7.1) under `test/regression/`: screenshots of every route in four modes and two widths, plus response snapshots.
-2. Generate the Linux baselines with `update-visual-snapshots.yml` on the PR branch.
-3. Run the suite in `ci.yml` "Build & Verify".
-
-No production change. Merging it proves the suite is green on today's `main`.
-
-### Phase 2b: monorepo conversion (~1 day)
-
-1. `git mv` the app into `apps/opa-so` (one commit, nothing else in it, so `git log --follow` and blame stay clean).
-2. Add `pnpm-workspace.yaml` `packages:`, `turbo.json`, root scripts, `packages/config` (ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases).
-3. Fix paths: `turbopack.root` and `outputFileTracingRoot` to the repo root, tsconfig `@/*` per app, `check-pr-tests.mjs` code paths (`apps/*/app/`, `apps/*/lib/`, `packages/*/src/`), `validate-links.mjs`, `translate.mjs` (opa-so only), `knip` workspaces, Dependabot directories, `sdd-check` and `security-audit` path filters.
-4. CI: same job names; inside each, `turbo run <task> --filter=...[origin/main]` on PRs and unfiltered on `main`. Turborepo Remote Cache via `TURBO_TOKEN` and `TURBO_TEAM`.
-5. `vercel.yml`: an `opa-so` job (same behaviour as today) gated by `turbo-ignore opa-so`.
-6. Update `sdd.yaml` (`apps:`, `packages:`, boundaries), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (adds the missing 0002). Write **ADR-0005**.
-7. Pass 2a's suite with **zero** baseline changes.
+1. Extend the existing visual suite to one policy page and the 404 (spec §7.1), and add the response snapshot test (headers, redirects, endpoints), both on today's tree, in the first commit.
+2. `git mv` the app into `apps/opa-so` (one commit, nothing else in it, so `git log --follow` and blame stay clean).
+3. Add `pnpm-workspace.yaml` `packages:`, `turbo.json`, root scripts, `packages/config` (ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases).
+4. Fix paths: `turbopack.root` and `outputFileTracingRoot` to the repo root, tsconfig `@/*` per app, `check-pr-tests.mjs` code paths (`apps/*/app/`, `apps/*/lib/`, `packages/*/src/`), `validate-links.mjs`, `translate.mjs` (opa-so only), `knip` workspaces, Dependabot directories, `sdd-check` and `security-audit` path filters.
+5. CI: same job names; inside each, `turbo run <task> --filter=...[origin/main]` on PRs and unfiltered on `main`. Turborepo Remote Cache via `TURBO_TOKEN` and `TURBO_TEAM`.
+6. `vercel.yml`: an `opa-so` job (same behaviour as today) gated by `turbo-ignore opa-so`.
+7. Update `sdd.yaml` (`apps:`, `packages:`, boundaries), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (adds the missing 0002). Write **ADR-0005**.
+8. The response snapshot test passes unchanged on the preview; any visual difference is shown in the PR (D-08).
 
 Vercel and GitHub settings: [§5](#5-vercel-github-and-dns-changes-for-you-to-apply). **Stop for approval.**
 
 ### Phase 3: shared packages (~2 days)
 
-1. `packages/tokens`: move the `--v3-*` tokens (all four modes) and the legacy tokens still in use from `styles/globals.css`; export TS constants for `themeColor`, the manifest and the OG palette (values unchanged). Add the lint rule and test that fail on any hex, `rgb()` or `hsl()` literal outside `packages/tokens` (spec PAGE-05).
-2. `packages/ui`: move `BrutalistNav` (as a header shell with slots), `BrutalistFooter` (links as props), `ContrastToggle`, the theme toggle, the language switch, `SecHead`, the contents index and the impact strip. App-specific content stays in the app and is passed as props.
+1. `packages/tokens`: move the `--v3-*` tokens (all four modes) and the legacy tokens still in use from `styles/globals.css`, so there is one token set for both apps (STYLE-01); export TS constants for `themeColor`, the manifest and the OG palette (values unchanged). Add the lint rule and test that fail on any hex, `rgb()` or `hsl()` literal outside `packages/tokens` (spec PAGE-05).
+2. `packages/ui`: move the shared CSS (base, typography, nav, footer and the shared parts of `styles/v3/*`) and the components that use it: `BrutalistNav` (as a header shell with slots), `BrutalistFooter` (links as props), `ThemeProvider` (`next-themes`, today's configuration), `ContrastToggle`, the theme toggle, the language switch, `SecHead`, the contents index and the impact strip. App-specific content stays in the app and is passed as props; app-specific CSS stays in the app and uses tokens only (STYLE-01, STYLE-02).
 3. `packages/i18n`: `locales`, Accept-Language parsing and the redirect decision from `proxy.ts` as pure functions, plus `localizedAlternates`. `proxy.ts` keeps its bot blocking and matcher, and calls the package.
-4. `packages/preferences`: cookies, domain derivation (D-04), migration (D-02), the theme module that replaces `next-themes` (D-03), and the contrast and language logic. Write **ADR-0006**.
+4. `packages/preferences`: the shared language cookie with domain derivation (D-04) and migration (D-02), and the contrast logic and init script from `lib/contrast.ts`. Theme stays with `next-themes` (D-03). Write **ADR-0006**.
 5. `packages/identity` (D-11).
 6. Write **ADR-0007** (tokens and the colour-literal ban).
-7. Pass the regression suite with zero baseline changes. New tests: cookie attributes per host, migration (each old source, both old and new present, storage blocked), no flash before paint.
+7. Regression checks pass; any intended visual change is shown in the PR with updated baselines (D-08). New tests: language cookie attributes per host, migration (each old source, both old and new present, storage blocked).
 
 ### Phase 4: consulting scaffold (~1 day)
 
@@ -142,20 +135,20 @@ Redirects (308), nav, What I do and footer links with UTM parameters, `llms.txt`
 
 ---
 
-## 3. CI design after phase 2b
+## 3. CI design after phase 2
 
-| Required check (name kept)                  | Workflow            | On PR                                                                                                                                        | On `main`  |
-| ------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `AI Guardrails - Test Coverage`             | `ci.yml`            | `check-pr-tests.mjs` with workspace paths                                                                                                    | —          |
-| `Build & Verify`                            | `ci.yml`            | `turbo run lint typecheck deadcode test build --filter=...[origin/main]`, then Playwright E2E, regression, visual and a11y for affected apps | Everything |
-| `Coverage Report`                           | `coverage.yml`      | Coverage per affected workspace, 90% floor each                                                                                              | Everything |
-| `Performance Audit`                         | `lighthouse-ci.yml` | Lighthouse for affected apps, each with its own `lighthouserc.js`                                                                            | Both apps  |
-| `A11y Audit`                                | `accessibility.yml` | `audit:a11y` for affected apps                                                                                                               | Both apps  |
-| `Analyze (JavaScript/TypeScript)`, `CodeQL` | `codeql.yml`        | Whole repo (unchanged)                                                                                                                       | Whole repo |
+| Required check (name kept)                  | Workflow            | On PR                                                                                                                                                | On `main`  |
+| ------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `AI Guardrails - Test Coverage`             | `ci.yml`            | `check-pr-tests.mjs` with workspace paths                                                                                                            | —          |
+| `Build & Verify`                            | `ci.yml`            | `turbo run lint typecheck deadcode test build --filter=...[origin/main]`, then Playwright E2E, response snapshots, visual and a11y for affected apps | Everything |
+| `Coverage Report`                           | `coverage.yml`      | Coverage per affected workspace, 90% floor each                                                                                                      | Everything |
+| `Performance Audit`                         | `lighthouse-ci.yml` | Lighthouse for affected apps, each with its own `lighthouserc.js`                                                                                    | Both apps  |
+| `A11y Audit`                                | `accessibility.yml` | `audit:a11y` for affected apps                                                                                                                       | Both apps  |
+| `Analyze (JavaScript/TypeScript)`, `CodeQL` | `codeql.yml`        | Whole repo (unchanged)                                                                                                                               | Whole repo |
 
 - A change to `packages/*` counts as affecting every app that depends on it (Turborepo's `...` filter).
 - A change to the root config (`turbo.json`, `pnpm-lock.yaml`, `packages/config`) runs everything: these are declared as `globalDependencies` in `turbo.json`.
-- The cross-site preference test (spec D-04) runs whenever `packages/preferences`, `packages/ui` or either app changes. It starts both production builds behind `opa.test` and `consulting.opa.test`.
+- The cross-site language test (spec D-04) runs whenever `packages/preferences`, `packages/i18n` or either app changes. It starts both production builds behind `opa.test` and `consulting.opa.test`.
 
 ---
 
@@ -163,15 +156,15 @@ Redirects (308), nav, What I do and footer links with UTM parameters, `llms.txt`
 
 Numbering continues from 0004. Each is written in full, as **Proposed**, in the PR named (D-13).
 
-| ADR  | Title                                         | Decision                                                                                                                                                                        | PR  |
-| ---- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| 0005 | Monorepo with pnpm workspaces and Turborepo   | Two apps, six packages, dependency rules (§1.1); affected-only CI and CI-driven, `turbo-ignore`-gated deploys (D-07); required check names unchanged.                           | 2b  |
-| 0006 | Shared preferences in parent-domain cookies   | `opaso-*` cookies on `.opa.so`, host-derived domain (D-04), one-time migration (D-02), `next-themes` replaced (D-03), no consent banner (D-01).                                 | 3   |
-| 0007 | One token source and a ban on colour literals | `packages/tokens` is the only place for colour, font, size and spacing values; lint and test enforce it; OG and manifest colours exported from it.                              | 3   |
-| 0008 | Rate card is unlisted, not secret             | `noindex, nofollow` meta and header, out of sitemap and nav, not linked, not blocked in `robots.txt`. Anyone with the URL can read it; nothing on it is confidential.           | 7   |
-| 0009 | Cal.com booking as a click-loaded popup       | A real link that becomes a popup on click; the embed loads on first click only; no inline embed (cost on every load, third-party cookies) and no bare link-out (loses context). | 6   |
-| 0010 | Consulting content as typed modules           | TS modules with zod schemas, one `pricing.ts`, instead of opa.so's JSON and Markdown, because prices need types, computed checks and a single switch.                           | 5   |
-| 0011 | Public MCP server data rule                   | The server reads only what the public landing page shows; never the rate card; prices limited to public "from" prices; partner prices never.                                    | 10  |
+| ADR  | Title                                         | Decision                                                                                                                                                                                                                                                            | PR  |
+| ---- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 0005 | Monorepo with pnpm workspaces and Turborepo   | Two apps, six packages, dependency rules (§1.1); affected-only CI and CI-driven, `turbo-ignore`-gated deploys (D-07); required check names unchanged.                                                                                                               | 2   |
+| 0006 | Shared styling and preferences                | One token set and one shared CSS and component set (STYLE-01); `next-themes` kept, theme and contrast per site (D-03); language in an `opaso-locale` cookie on `.opa.so` with a host-derived domain (D-04) and one-time migration (D-02); no consent banner (D-01). | 3   |
+| 0007 | One token source and a ban on colour literals | `packages/tokens` is the only place for colour, font, size and spacing values; lint and test enforce it; OG and manifest colours exported from it.                                                                                                                  | 3   |
+| 0008 | Rate card is unlisted, not secret             | `noindex, nofollow` meta and header, out of sitemap and nav, not linked, not blocked in `robots.txt`. Anyone with the URL can read it; nothing on it is confidential.                                                                                               | 7   |
+| 0009 | Cal.com booking as a click-loaded popup       | A real link that becomes a popup on click; the embed loads on first click only; no inline embed (cost on every load, third-party cookies) and no bare link-out (loses context).                                                                                     | 6   |
+| 0010 | Consulting content as typed modules           | TS modules with zod schemas, one `pricing.ts`, instead of opa.so's JSON and Markdown, because prices need types, computed checks and a single switch.                                                                                                               | 5   |
+| 0011 | Public MCP server data rule                   | The server reads only what the public landing page shows; never the rate card; prices limited to public "from" prices; partner prices never.                                                                                                                        | 10  |
 
 ---
 
@@ -179,15 +172,15 @@ Numbering continues from 0004. Each is written in full, as **Proposed**, in the 
 
 I don't change Vercel production settings, GitHub settings or DNS. Each step says when to apply it.
 
-### Before PR 2b merges
+### Before PR 2 merges
 
-| Where                                                     | Setting                                         | Value                                                               | When                                                                                                                                                  |
-| --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel → team → Account settings → Tokens                 | Create a token for Remote Cache                 | Scope: the team                                                     | Any time before 2b's CI runs.                                                                                                                         |
-| GitHub → Settings → Secrets → Actions                     | `TURBO_TOKEN` (secret), `TURBO_TEAM` (variable) | The token above; the team slug                                      | Same.                                                                                                                                                 |
-| Vercel → opa.so project → Settings → Build and Deployment | Root Directory                                  | `apps/opa-so` ("Include files outside the root directory" stays on) | **After** you approve PR 2b and **before** you merge it. Then re-run the PR's "Preview" job, open the preview, and merge only if it serves correctly. |
+| Where                                                     | Setting                                         | Value                                                               | When                                                                                                                                                 |
+| --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel → team → Account settings → Tokens                 | Create a token for Remote Cache                 | Scope: the team                                                     | Any time before PR 2's CI runs.                                                                                                                      |
+| GitHub → Settings → Secrets → Actions                     | `TURBO_TOKEN` (secret), `TURBO_TEAM` (variable) | The token above; the team slug                                      | Same.                                                                                                                                                |
+| Vercel → opa.so project → Settings → Build and Deployment | Root Directory                                  | `apps/opa-so` ("Include files outside the root directory" stays on) | **After** you approve PR 2 and **before** you merge it. Then re-run the PR's "Preview" job, open the preview, and merge only if it serves correctly. |
 
-Why this order: PR 2b's preview cannot build until the Root Directory changes, and `main` does not deploy again until the merge. The window between the setting change and the merge only affects previews of other open PRs, which should be none.
+Why this order: PR 2's preview cannot build until the Root Directory changes, and `main` does not deploy again until the merge. The window between the setting change and the merge only affects previews of other open PRs, which should be none.
 **Rollback**: set Root Directory back to empty, and use Vercel's Instant Rollback to the previous production deployment; then revert the merge.
 
 ### Phase 4: new Vercel project
@@ -217,27 +210,26 @@ Why this order: PR 2b's preview cannot build until the Root Directory changes, a
 
 ## 6. Risks to opa.so in production
 
-| ID   | Risk                                                                                                  | Likelihood | Impact | Mitigation                                                                                                                                |
-| ---- | ----------------------------------------------------------------------------------------------------- | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| R-01 | Root Directory change and merge out of step: production builds the wrong directory or fails.          | Medium     | High   | Order in §5; the failed build leaves the current production deployment live; Instant Rollback.                                            |
-| R-02 | Files read at runtime (CV PDF download, content API) are not traced into the function after the move. | Medium     | High   | `outputFileTracingRoot` at the repo root; response snapshot suite (spec §7.1) run against the 2b **preview** before merge.                |
-| R-03 | Replacing `next-themes` changes first paint (flash, wrong logo) or the toggle rule.                   | Medium     | Medium | Same `class` contract and toggle rule; regression screenshots in four modes; E2E that asserts the class before hydration with JS delayed. |
-| R-04 | Migration loses a visitor's preference, or loops when storage or cookies are blocked.                 | Low        | Low    | Write first, delete old only after the write reads back; every step wrapped and logged; unit tests for each case.                         |
-| R-05 | Parent-domain cookies are sent to every `*.opa.so` host (including `fs.opa.so`).                      | Certain    | Low    | Values are `en`/`es`, `light`/`dark`, `more`/`default`: no personal data. Named in the cookie policy.                                     |
-| R-06 | A renamed or matrixed CI job stops satisfying the ruleset, blocking every merge.                      | Low        | High   | Job names unchanged (§3); filtering happens inside the job.                                                                               |
-| R-07 | Affected-only CI misses a dependency and lets a regression through.                                   | Low        | Medium | Root config is a `globalDependency`; full run on every push to `main`; `turbo-ignore` falls back to building when unsure.                 |
-| R-08 | Moving tokens or colour literals shifts a colour.                                                     | Low        | Medium | Values copied, not rewritten; `palette-contrast.test.ts` keeps running; screenshots in four modes.                                        |
-| R-09 | CI time grows (144 screenshots, two apps).                                                            | Certain    | Low    | Remote Cache, affected filtering, Playwright sharding inside the same job if a run exceeds 20 minutes.                                    |
-| R-10 | Font download from Google at build time flakes and fails a baseline.                                  | Low        | Low    | Already the case today; retries in the snapshot workflow.                                                                                 |
-| R-11 | DeepL workflow overwrites hand-written consulting ES copy.                                            | Low        | Medium | `translate.mjs` scoped to `apps/opa-so`; a unit test asserts the scope.                                                                   |
-| R-12 | `/consulting` URLs that 404 today start redirecting: no harm, but search engines see a 308.           | Certain    | None   | Intended.                                                                                                                                 |
+| ID   | Risk                                                                                                  | Likelihood | Impact | Mitigation                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------- | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| R-01 | Root Directory change and merge out of step: production builds the wrong directory or fails.          | Medium     | High   | Order in §5; the failed build leaves the current production deployment live; Instant Rollback.                              |
+| R-02 | Files read at runtime (CV PDF download, content API) are not traced into the function after the move. | Medium     | High   | `outputFileTracingRoot` at the repo root; response snapshot test (spec §7.1) run against the PR 2 **preview** before merge. |
+| R-03 | Moving to shared CSS changes how opa.so looks.                                                        | Medium     | Low    | Accepted when intended (D-08); before and after screenshots in the PR; existing visual suite flags anything unintended.     |
+| R-04 | Language migration loses a visitor's choice, or loops when storage or cookies are blocked.            | Low        | Low    | Write first, delete old only after the write reads back; every step wrapped and logged; unit tests for each case.           |
+| R-05 | Parent-domain cookies are sent to every `*.opa.so` host (including `fs.opa.so`).                      | Certain    | Low    | Values are `en`/`es`, `light`/`dark`, `more`/`default`: no personal data. Named in the cookie policy.                       |
+| R-06 | A renamed or matrixed CI job stops satisfying the ruleset, blocking every merge.                      | Low        | High   | Job names unchanged (§3); filtering happens inside the job.                                                                 |
+| R-07 | Affected-only CI misses a dependency and lets a regression through.                                   | Low        | Medium | Root config is a `globalDependency`; full run on every push to `main`; `turbo-ignore` falls back to building when unsure.   |
+| R-08 | Moving tokens or colour literals shifts a colour.                                                     | Low        | Medium | Values copied, not rewritten; `palette-contrast.test.ts` keeps running; screenshots in light and dark.                      |
+| R-09 | CI time grows (two apps).                                                                             | Certain    | Low    | Remote Cache, affected filtering, Playwright sharding inside the same job if a run exceeds 20 minutes.                      |
+| R-10 | Font download from Google at build time flakes and fails a baseline.                                  | Low        | Low    | Already the case today; retries in the snapshot workflow.                                                                   |
+| R-11 | DeepL workflow overwrites hand-written consulting ES copy.                                            | Low        | Medium | `translate.mjs` scoped to `apps/opa-so`; a unit test asserts the scope.                                                     |
+| R-12 | `/consulting` URLs that 404 today start redirecting: no harm, but search engines see a 308.           | Certain    | None   | Intended.                                                                                                                   |
 
 ---
 
 ## 7. Rollback per phase
 
-- **2a**: revert; no production effect.
-- **2b**: §5 rollback.
-- **3**: revert the PR. Visitors already migrated keep `opaso-*` cookies; the reverted code reads `localStorage` again and falls back to OS defaults, so they lose their choice once. Acceptable; noted in ADR-0006.
+- **2**: §5 rollback.
+- **3**: revert the PR. Visitors already migrated keep the `opaso-locale` cookie; the reverted code reads `preferred-locale` again and falls back to `Accept-Language`, so they lose their language choice once. Acceptable; noted in ADR-0006.
 - **4–8, 10**: consulting only; revert, or remove the domain.
 - **9**: revert the PR; redirects and links disappear on the next deploy.

@@ -20,7 +20,7 @@
 4. Link opa.so to the consulting site, and redirect `opa.so/consulting` to it.
 5. Add a read-only public MCP server to the consulting app.
 
-The invariant for phases 2 and 3: **opa.so's visible behaviour does not change**. The phase 2 regression suite proves it (see [§7.1](#71-opaso-regression-suite)).
+The aim for phases 2 and 3: **no unintended change to opa.so**. Small visual differences from moving to shared styles are acceptable when they are intended and shown in the PR's screenshots (D-08). Headers, redirects, routes and machine-readable endpoints do not change (INV-04).
 
 ---
 
@@ -120,20 +120,25 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 
 ### 3.2 opa.so invariance (phases 2–3)
 
-- **INV-01**: Every opa.so route renders identically before and after, in all four theme and contrast combinations, at 360 px and 1280 px (§7.1).
-- **INV-02**: The existing unit, E2E, a11y and visual suites pass unchanged, apart from import paths.
+- **INV-01**: No unintended visual change. Intended changes (for example from shared CSS) are listed in the PR with before and after screenshots at 360 px and 1280 px, light and dark (§7.1, D-08).
+- **INV-02**: The existing unit, E2E and a11y suites pass, apart from import paths. Visual baselines may be updated where a change is intended and shown in the PR.
 - **INV-03**: Lighthouse budgets in `lighthouserc.js` hold.
 - **INV-04**: Response headers, redirects, `sitemap.xml`, `robots.txt`, `llms.txt`, the Profile API and the Content API return the same bytes (a header and body snapshot test, §7.1).
 
-### 3.3 Shared preferences (phase 3)
+### 3.3 Shared styling (phase 3)
 
-- **PREF-01**: Theme, contrast and language preferences live in first-party cookies with `Domain=.opa.so; Path=/; Secure; SameSite=Lax`, so both sites read the same values.
-- **PREF-02**: Visitors are migrated once: an existing `localStorage.theme`, `localStorage.contrast`, `localStorage["preferred-locale"]` or host-only `preferred-locale` cookie is copied to the shared cookie, then removed.
-- **PREF-03**: Behaviour stays the same: system theme by default, the binary toggle rule in `lib/theme.ts`, OS contrast until a choice is made, no flash before paint.
+- **STYLE-01**: One set of design tokens (`packages/tokens`) and one set of shared CSS (base, typography, nav, footer, section markers, buttons, ruled lists) in `packages/ui`. Both apps import them. An app's own CSS covers only its page-specific layout and uses tokens only.
+- **STYLE-02**: Theme and High Contrast work the same way in both apps, from the same code: `next-themes` with today's configuration and toggle rule (`lib/theme.ts`), and today's contrast init script (`lib/contrast.ts`), both moved into shared packages (D-03).
+
+### 3.4 Shared preferences (phase 3)
+
+- **PREF-01**: The language preference lives in a first-party cookie with `Domain=.opa.so; Path=/; Secure; SameSite=Lax`, so both sites redirect unprefixed URLs to the same locale.
+- **PREF-02**: Visitors are migrated once: an existing host-only `preferred-locale` cookie or `localStorage["preferred-locale"]` is copied to the shared cookie, then removed.
+- **PREF-03**: Theme and contrast stay per site, in `localStorage` as today. Both follow the OS until the visitor chooses, so a visitor who never chooses sees the same mode on both sites (D-03). Behaviour is unchanged: system theme by default, the binary toggle rule, OS contrast until a choice is made, no flash before paint.
 - **PREF-04**: Both apps use the same preference components. Neither app has a consent banner (D-01).
 - **PREF-05**: The consulting app sets no non-essential cookies of its own. The Cal.com embed loads only after a click.
 
-### 3.4 Consulting app: routes (phases 4, 7, 8)
+### 3.5 Consulting app: routes (phases 4, 7, 8)
 
 | Path                                       | Behaviour                         | Indexed | In sitemap |
 | ------------------------------------------ | --------------------------------- | ------- | ---------- |
@@ -150,7 +155,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **ROUTE-04**: The rate card pages send `<meta name="robots" content="noindex, nofollow">` **and** `X-Robots-Tag: noindex, nofollow`. They are left out of `sitemap.xml`, the nav and every public page on both sites. `robots.txt` does **not** block them. ADR records that they are unlisted, not secret.
 - **ROUTE-05**: Consulting's `sitemap.xml` lists `/en` and `/es` only.
 
-### 3.5 Consulting app: content model (phase 5)
+### 3.6 Consulting app: content model (phase 5)
 
 - **CONT-01**: All copy, prices and booking configuration live in `apps/consulting/content/` as typed TypeScript modules, validated with zod at build time. Components never hard-code copy, prices or URLs.
 
@@ -172,15 +177,15 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **CONT-06**: EN and ES files have the same keys (a parity test, enforced from phase 8).
 - **CONT-07**: The build fails if any booking URL is missing or not an `https://cal.com/` URL. No silent fallback.
 
-### 3.6 Consulting app: pages (phases 6–7)
+### 3.7 Consulting app: pages (phases 6–7)
 
 - **PAGE-01**: The landing page has the 11 sections of the brief, in order, with copy word for word from the reference.
-- **PAGE-02**: The rate card has the 5 sections of the brief, in order, with copy word for word from the reference. Groups A, B, C and Ad hoc; columns Engagement, Effort, Spain, EU/UK, US; the partner row under the AX Audit with struck-through prices in `<s>`.
+- **PAGE-02**: The rate card has the 5 sections of the brief, in order, with copy word for word from the reference. Terms run Payment, Partner rate, Tier, On-site, Access, IP (D-09). Groups A, B, C and Ad hoc; columns Engagement, Effort, Spain, EU/UK, US; the partner row under the AX Audit with struck-through prices in `<s>`.
 - **PAGE-03**: Semantic HTML: one `<h1>`, `<h2>` per section, `<dl>` for the FAQ, terms and validity box, `<details>` for partner terms, `<ol>` for the process. The price table is a real `<table>` with `<th scope>` headers, because the reference's `div` grid is not accessible as a table.
 - **PAGE-04**: Fluid layout. Every multi-column row stacks at 360 px. Only the rate card table may scroll sideways, inside its own focusable, labelled container.
 - **PAGE-05**: No hard-coded colour, font, size or spacing. Each reference value maps to a token (§5).
 
-### 3.7 Booking (phases 6–7)
+### 3.8 Booking (phases 6–7)
 
 - **BOOK-01**: Every "Book a Health Check" button uses `booking.healthCheck[locale]`; the rate card's "Book a discovery call" uses `booking.discovery[locale]`.
 - **BOOK-02**: Each button is a real `<a href>` to the Cal.com URL with `target="_blank" rel="noopener noreferrer"`. Without JavaScript, if the embed fails, or in High Contrast mode, it stays a plain link.
@@ -190,7 +195,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **BOOK-06**: `booking.fallbackEmail` shows beside each booking button.
 - **BOOK-07**: No contact form in v1.
 
-### 3.8 Spanish (phase 8)
+### 3.9 Spanish (phase 8)
 
 - **ES-01**: `es/*.ts` translate the final English into neutral, professional Spanish, with `usted`/`ustedes`, never `vosotros`. Company and product names stay in English.
 - **ES-02**: Key terms appear once with the English in brackets, e.g. "salvaguardas (guardrails)", "desarrollo guiado por especificaciones (SDD)".
@@ -198,18 +203,18 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **ES-04**: The Spanish title and meta description keep the tool names.
 - **ES-05**: All ES copy lands in one PR, labelled `needs-native-review`. It is excluded from the DeepL pipeline (`scripts/translate.mjs` only reads `apps/opa-so`).
 
-### 3.9 SEO and metadata (phase 8)
+### 3.10 SEO and metadata (phase 8)
 
 - **SEO-01**: Title, description and OG image per route and locale. OG images use `next/og` with the shared tokens and fonts.
 - **SEO-02**: JSON-LD `ProfessionalService` with `founder` `Person` (Vicente Opaso, `url` https://opa.so), `areaServed` (Spain, EU, UK, US), `availableLanguage` (en, es) and `sameAs` (opa.so, LinkedIn, GitHub). Not on the rate card.
 - **SEO-03**: Canonical URLs on `https://consulting.opa.so/{locale}/...`.
 
-### 3.10 Security (phases 3, 8)
+### 3.11 Security (phases 3, 8)
 
 - **SEC-01**: Security headers come from a shared base in `packages/config`. Each app extends only what it loads. opa.so's resulting headers are byte-identical to today's (INV-04).
 - **SEC-02**: No secrets. The consulting app needs no environment variables in v1; `apps/consulting/.env.example` says so.
 
-### 3.11 opa.so changes (phase 9)
+### 3.12 opa.so changes (phase 9)
 
 - **OPA-01**: 308 redirects, keeping the query string: `/consulting` and `/consulting/*` → `https://consulting.opa.so/*`; `/en/consulting[/*]` → `https://consulting.opa.so/en/*`; `/es/consulting[/*]` → `https://consulting.opa.so/es/*`.
 - **OPA-02**: A "Consulting ↗" nav item, a one-sentence "Consulting" entry in What I do, and a footer link, all to `https://consulting.opa.so/{locale}?utm_source=opa.so&utm_medium=<nav|section|footer>`.
@@ -217,7 +222,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **OPA-04**: All new opa.so copy (EN and ES) is proposed in the PR and published only once approved, word for word.
 - **OPA-05**: The cookie and privacy policies (hosted on opa.so, one set for both sites) name both hostnames and Cal.com. The wording changes are marked in the PR for legal review.
 
-### 3.12 MCP server (phase 10)
+### 3.13 MCP server (phase 10)
 
 - **MCP-01**: Read-only Streamable HTTP server at `https://consulting.opa.so/mcp`.
 - **MCP-02**: Tools `list_practices`, `list_engagements`, `get_engagement`, `get_credentials`, `get_faq`, `get_booking_link`, each with `locale: "en" | "es"` (default `en`). Resources `consulting://en/home` and `consulting://es/home`.
@@ -233,20 +238,20 @@ Each has a recommended default. Approving the spec approves the defaults unless 
 
 ### D-01: Consent
 
-opa.so has no consent banner (§2.5). **Recommended**: keep it that way on both sites. `packages/preferences` handles theme, contrast and language only; there is no consent component to share. The Cal.com iframe loads only after the visitor clicks "Book", and the privacy and cookie policies name Cal.com.
+opa.so has no consent banner (§2.5). **Recommended**: keep it that way on both sites. `packages/preferences` handles the language cookie and the contrast script only; there is no consent component to share. The Cal.com iframe loads only after the visitor clicks "Book", and the privacy and cookie policies name Cal.com.
 **For your legal review**: whether Cal.com's own cookies, set inside its iframe after that click, need a consent step. If they do, that is a new component, not a move of an existing one.
 
 ### D-02: Cookie names
 
-Reusing `preferred-locale` with `Domain=.opa.so` would leave two cookies of the same name during migration (the old host-only one and the new domain one), and the browser sends both. **Recommended**: new names `opaso-locale`, `opaso-theme` and `opaso-contrast`. The migration reads the old values, writes the new cookies, then deletes the old cookie and the three `localStorage` keys.
+Reusing `preferred-locale` with `Domain=.opa.so` would leave two cookies of the same name during migration (the old host-only one and the new domain one), and the browser sends both. **Recommended**: a new name, `opaso-locale`. The migration reads the old value, writes the new cookie, then deletes the old cookie and the `localStorage` key.
 
-### D-03: Replace `next-themes`
+### D-03: Keep `next-themes`; share styling, not theme state
 
-`next-themes` persists only to `localStorage`, so it cannot share a theme across subdomains. **Recommended**: replace it with a small theme module in `packages/preferences`. It works like `lib/contrast.ts`: a pre-paint inline script that reads the cookie, the same `class="dark"` on `<html>`, the same system default and toggle rule. The phase 3 regression suite proves it renders identically.
+**Decided (owner, 2026-12-06)**: the goal is one set of tokens, CSS and components, not a theme choice that follows the visitor between sites. `next-themes` stays, with today's configuration, inside `packages/ui`; the contrast script moves to `packages/preferences`. Theme and contrast choices stay per site in `localStorage`. Only the language preference is shared (PREF-01), because both sites' redirects read it.
 
 ### D-04: Cookie domain without environment variables
 
-The brief asks for "the cookie domain configured per environment" and also for "no environment variables". **Recommended**: derive the domain from the hostname at runtime.
+Applies to the shared language cookie (PREF-01). The brief asks for "the cookie domain configured per environment" and also for "no environment variables". **Recommended**: derive the domain from the hostname at runtime.
 
 | Host                                        | Cookie `Domain`  | `Secure`        |
 | ------------------------------------------- | ---------------- | --------------- |
@@ -261,10 +266,7 @@ The brief asks for "the cookie domain configured per environment" and also for "
 
 ### D-05: Colour contrast in the dark theme
 
-The brief asks for zero axe violations in every mode. opa.so's dark default accent fails 4.5:1 for small text by design (ADR-0003), and the reference puts small red text everywhere (§ markers, mono labels). Options:
-
-- **(a) Recommended**: follow ADR-0003 on both sites. axe runs every combination; `color-contrast` is gated on High Contrast for the dark theme, exactly as on opa.so. One rule for both sites.
-- **(b)** Consulting uses a High Contrast-level red for small text in the dark default. Zero violations everywhere, but consulting's dark theme then looks different from opa.so's.
+**Decided (owner, 2026-12-06)**: follow ADR-0003 on both sites. opa.so's dark default accent fails 4.5:1 for small text by design, and that is a known, accepted gap: High Contrast mode is the conforming alternate. axe runs every combination; `color-contrast` is gated on High Contrast for the dark theme, exactly as on opa.so. Consulting's dark theme uses the same reds as opa.so's.
 
 ### D-06: Modes tested
 
@@ -274,18 +276,13 @@ Theme and contrast are independent (§2.4). **Recommended**: every visual and ax
 
 Vercel Git builds are off (§2.8), so a Vercel "Ignored Build Step" would never run. **Recommended**: `vercel.yml` gets one job per app. Each runs `npx turbo-ignore <app> --fallback=origin/main` first and stops cleanly when the app is unaffected. On `main` the fallback compares against the previous deployed commit. A second secret, `VERCEL_PROJECT_ID_CONSULTING`, selects the new project.
 
-### D-08: Visual baseline before the move
+### D-08: Visual regression: proportionate, not pixel-perfect
 
-**Recommended**: phase 2 ships as two PRs.
-
-- **2a** adds the full regression suite (§7.1) and its Linux baselines on today's tree. No production change.
-- **2b** does the `git mv`, workspaces and Turborepo, and must pass 2a's suite without updating a single baseline.
-
-This way the baseline is reviewed on its own, proven green on `main`, and cannot be regenerated by the move.
+**Decided (owner, 2026-12-06)**: some visual change is expected, so phase 2 is one PR and there is no exhaustive pixel baseline. The existing visual suite is extended to the main routes (§7.1) and runs as today. Where a phase changes how opa.so looks, the PR shows it with before and after screenshots, and the baselines are updated in the same PR. The response snapshot test stays strict: headers, redirects and endpoints must not change by accident.
 
 ### D-09: Order of the rate card terms
 
-The reference lists Payment, Partner rate, Tier, On-site, Access, IP. The brief lists Partner rate first. **Question**: which order? Default if you don't say: the reference's order, since it is the layout source.
+**Decided (owner, 2026-12-06)**: the reference's order: Payment, Partner rate, Tier, On-site, Access, IP.
 
 ### D-10: Hero "Book a free Health Check" button
 
@@ -343,29 +340,29 @@ Inter → the body font token; JetBrains Mono → the mono token; 800 weight and
 
 Each assumption is checked in the phase shown, and the ledger is carried forward in every PR.
 
-| ID   | Assumption                                                                                                 | Check in phase |
-| ---- | ---------------------------------------------------------------------------------------------------------- | -------------- |
-| A-01 | `turbo-ignore` and Turborepo work with pnpm 12 and Node 24.                                                | 2b             |
-| A-02 | Vercel CLI `vercel build` honours the project's Root Directory when run from the repo root.                | 2b             |
-| A-03 | `next/font/google` and `next/og` resolve fonts from a workspace package.                                   | 3              |
-| A-04 | `globalNotFound` and `typedRoutes` work with `turbopack.root` set to the repo root.                        | 2b             |
-| A-05 | Cal.com supports tagging a booking with metadata or UTM parameters through the embed (BOOK-04).            | 6              |
-| A-06 | `@calcom/embed-react` (or `embed.js`) can be loaded on demand without a global script at page load.        | 6              |
-| A-07 | The Cal.com origins needed are `https://app.cal.com` and `https://cal.com` (to be read from the docs).     | 6              |
-| A-08 | The MCP TypeScript SDK or Vercel's MCP adapter runs on Fluid Compute with Next.js 16.4.                    | 10             |
-| A-09 | The MCP Inspector CLI can run headless in CI against a local `next start`.                                 | 10             |
-| A-10 | Lighthouse Performance ≥ 95 is reachable on mobile for the landing page with Sentry lazy-loaded.           | 8              |
-| A-11 | No other app or tool reads `localStorage.theme`, `localStorage.contrast` or the `preferred-locale` cookie. | 3              |
+| ID   | Assumption                                                                                             | Check in phase |
+| ---- | ------------------------------------------------------------------------------------------------------ | -------------- |
+| A-01 | `turbo-ignore` and Turborepo work with pnpm 12 and Node 24.                                            | 2              |
+| A-02 | Vercel CLI `vercel build` honours the project's Root Directory when run from the repo root.            | 2              |
+| A-03 | `next/font/google` and `next/og` resolve fonts from a workspace package.                               | 3              |
+| A-04 | `globalNotFound` and `typedRoutes` work with `turbopack.root` set to the repo root.                    | 2              |
+| A-05 | Cal.com supports tagging a booking with metadata or UTM parameters through the embed (BOOK-04).        | 6              |
+| A-06 | `@calcom/embed-react` (or `embed.js`) can be loaded on demand without a global script at page load.    | 6              |
+| A-07 | The Cal.com origins needed are `https://app.cal.com` and `https://cal.com` (to be read from the docs). | 6              |
+| A-08 | The MCP TypeScript SDK or Vercel's MCP adapter runs on Fluid Compute with Next.js 16.4.                | 10             |
+| A-09 | The MCP Inspector CLI can run headless in CI against a local `next start`.                             | 10             |
+| A-10 | Lighthouse Performance ≥ 95 is reachable on mobile for the landing page with Sentry lazy-loaded.       | 8              |
+| A-11 | No other app or tool reads the `preferred-locale` cookie.                                              | 3              |
 
 ---
 
 ## 7. Verification
 
-### 7.1 opa.so regression suite
+### 7.1 opa.so regression checks
 
-Added in PR 2a, before any move:
+Added at the start of phase 2, before the move:
 
-- **Screenshots**: every prerendered opa.so route (both locales: home, CV, the five policy and governance pages, the article, found-luggage) plus the localized 404, in the four theme and contrast combinations, at 360 × 800 and 1280 × 800, full page. About 18 routes × 4 × 2 = **144 baselines**, Linux only, generated by `update-visual-snapshots.yml`. Tolerance is far stricter than today's (`threshold: 0.1`, `maxDiffPixelRatio: 0.001`), with masks only for genuinely dynamic content (year in the footer).
+- **Screenshots**: the existing visual suite (home and CV) extended to one policy page and the 404, in EN, light and dark, at 360 px and 1280 px. Today's tolerances and the existing snapshot workflow. Intended changes are shown in the PR and the baselines updated there (D-08).
 - **Response snapshots**: status, headers (minus `date`, `age`, `x-vercel-*`, ETags) and bodies of `/`, `/en`, `/cv`, a probe path, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/.well-known/mcp.json`, `/api/profile/{en,es}` and `/api/content/en/about`.
 - **Existing suites**: unit, E2E, a11y, Lighthouse, all unchanged.
 

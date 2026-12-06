@@ -12,40 +12,35 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [x] T1.4 Open the out-of-scope issues, labelled `next` (spec §8): #495–#500; add `next`, `needs-native-review` and `architecture-change` to `.github/labels.yml`
 - [ ] T1.5 Owner approves the spec, including D-01 to D-13
 
-## Phase 2a: opa.so regression baseline
+## Phase 2: monorepo conversion
 
-- [ ] T2a.1 Screenshot suite: every prerendered route and the 404, both locales, four modes, 360 px and 1280 px, strict tolerance (INV-01)
-- [ ] T2a.2 Response snapshot suite: status, headers and bodies of the routes in spec §7.1 (INV-04)
-- [ ] T2a.3 Generate Linux baselines with `update-visual-snapshots.yml`
-- [ ] T2a.4 Run both suites in "Build & Verify"
-
-## Phase 2b: monorepo conversion
-
-- [ ] T2b.1 `git mv` the app to `apps/opa-so`, alone in one commit (MONO-01)
-- [ ] T2b.2 Workspaces, `turbo.json`, root scripts, Remote Cache (MONO-02)
-- [ ] T2b.3 `packages/config`: ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases (MONO-03)
-- [ ] T2b.4 Path fixes: `turbopack.root`, `outputFileTracingRoot`, tsconfig paths, `check-pr-tests.mjs`, `validate-links.mjs`, `translate.mjs`, knip, Dependabot, workflow path filters
-- [ ] T2b.5 Affected-only CI with unchanged job names (MONO-04, MONO-07)
-- [ ] T2b.6 `vercel.yml`: `opa-so` job gated by `turbo-ignore` (MONO-05, D-07)
-- [ ] T2b.7 Dependency-boundary lint rule and its test (MONO-03)
-- [ ] T2b.8 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
-- [ ] T2b.9 ADR-0005
-- [ ] T2b.10 Regression suite passes with zero baseline changes, locally and on the preview (INV-01 to INV-04)
-- [ ] T2b.11 You change the Vercel Root Directory (plan §5), then the preview is checked
+- [ ] T2.1 Extend the existing visual suite to one policy page and the 404 (EN, light and dark, 360 px and 1280 px), on today's tree (INV-01, D-08)
+- [ ] T2.2 Response snapshot test: status, headers and bodies of the routes in spec §7.1, on today's tree (INV-04)
+- [ ] T2.3 `git mv` the app to `apps/opa-so`, alone in one commit (MONO-01)
+- [ ] T2.4 Workspaces, `turbo.json`, root scripts, Remote Cache (MONO-02)
+- [ ] T2.5 `packages/config`: ESLint, tsconfig, Prettier, Vitest, Playwright, Lighthouse bases (MONO-03)
+- [ ] T2.6 Path fixes: `turbopack.root`, `outputFileTracingRoot`, tsconfig paths, `check-pr-tests.mjs`, `validate-links.mjs`, `translate.mjs`, knip, Dependabot, workflow path filters
+- [ ] T2.7 Affected-only CI with unchanged job names (MONO-04, MONO-07)
+- [ ] T2.8 `vercel.yml`: `opa-so` job gated by `turbo-ignore` (MONO-05, D-07)
+- [ ] T2.9 Dependency-boundary lint rule and its test (MONO-03)
+- [ ] T2.10 `sdd.yaml`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `README.md`, ADR index (MONO-06)
+- [ ] T2.11 ADR-0005
+- [ ] T2.12 Response snapshots unchanged on the preview; any visual difference shown in the PR (INV-01 to INV-04)
+- [ ] T2.13 You change the Vercel Root Directory (plan §5), then the preview is checked
 
 ## Phase 3: shared packages
 
-- [ ] T3.1 `packages/tokens`: move tokens and the colour literals listed in spec §2.4, values unchanged
+- [ ] T3.1 `packages/tokens`: one token set for both apps; move tokens and the colour literals listed in spec §2.4, values unchanged (STYLE-01)
 - [ ] T3.2 Lint rule and test: no hex, `rgb()` or `hsl()` outside `packages/tokens` (PAGE-05)
-- [ ] T3.3 `packages/ui`: header shell, footer, toggles, language switch, section marker, contents index, stat strip
+- [ ] T3.3 `packages/ui`: shared CSS, header shell, footer, `ThemeProvider` (`next-themes`), toggles, language switch, section marker, contents index, stat strip (STYLE-01, STYLE-02)
 - [ ] T3.4 `packages/i18n`: locales, Accept-Language parsing, redirect decision, hreflang helpers (ROUTE-01, ROUTE-03)
-- [ ] T3.5 `packages/preferences`: cookie read/write, domain derivation (D-04), migration (PREF-02, D-02)
-- [ ] T3.6 Theme module replacing `next-themes`, same behaviour (PREF-03, D-03)
+- [ ] T3.5 `packages/preferences`: shared language cookie, domain derivation (D-04), migration (PREF-01, PREF-02, D-02)
+- [ ] T3.6 Contrast logic and pre-paint script moved from `lib/contrast.ts`; theme and contrast stay per site (PREF-03, D-03)
 - [ ] T3.7 `packages/identity` (D-11)
 - [ ] T3.8 Security-header base in `packages/config`; opa.so headers byte-identical (SEC-01)
-- [ ] T3.9 Tests: cookie attributes per host, every migration path, blocked storage, no flash before paint
+- [ ] T3.9 Tests: language cookie attributes per host, every migration path, blocked storage
 - [ ] T3.10 ADR-0006, ADR-0007; update `DESIGN_SYSTEM.md` and the cookie policy's storage list (copy for your approval)
-- [ ] T3.11 Regression suite passes with zero baseline changes
+- [ ] T3.11 Regression checks pass; intended visual changes shown in the PR with updated baselines (D-08)
 
 ## Phase 4: consulting scaffold
 
@@ -56,7 +51,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [ ] T4.5 `.env.example` stating no variables (SEC-02)
 - [ ] T4.6 CI: lint, typecheck, unit, build, E2E (redirects, routes, header), axe, Lighthouse
 - [ ] T4.7 `vercel.yml` `consulting` job; you create the Vercel project (plan §5)
-- [ ] T4.8 Cross-site preference test on `opa.test` and `consulting.opa.test` (PREF-01, D-04)
+- [ ] T4.8 Cross-site language test on `opa.test` and `consulting.opa.test` (PREF-01, D-04)
 
 ## Phase 5: content model
 
@@ -81,7 +76,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 ## Phase 7: rate card (EN)
 
 - [ ] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
-- [ ] T7.2 Validity and currency box, terms `<dl>` in the approved order (D-09)
+- [ ] T7.2 Validity and currency box, terms `<dl>`: Payment, Partner rate, Tier, On-site, Access, IP (D-09)
 - [ ] T7.3 Discovery booking button (BOOK-01)
 - [ ] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
 - [ ] T7.5 Link crawl: no public page on either app links to `/rates`
@@ -121,10 +116,10 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Definition of done (whole project)
 
-- [ ] opa.so looks and behaves exactly as before, apart from phase 9, proven by the regression suite
+- [ ] opa.so has no unintended changes, apart from phase 9; intended visual changes were shown and approved in their PRs
 - [ ] Both apps deploy independently; only affected apps build
 - [ ] `/en`, `/es`, `/en/rates`, `/es/rates` live on `consulting.opa.so`; `/` and `/rates` redirect to the right locale; `opa.so/consulting` variants redirect (308)
-- [ ] Theme, contrast and language carry over between the sites
+- [ ] Both apps share one set of tokens, CSS and components; the language choice carries over between the sites
 - [ ] Neither app defines its own token values
 - [ ] Every consulting price comes from `pricing.ts`; one switch toggles the partner rate
 - [ ] Booking opens the right Cal.com event per locale and page, and works without JavaScript
