@@ -98,6 +98,7 @@ const nextConfig = {
   // Shared workspace packages ship TypeScript source (ADR-0005).
   transpilePackages: [
     "@opaso/i18n",
+    "@opaso/identity",
     "@opaso/preferences",
     "@opaso/tokens",
     "@opaso/ui",

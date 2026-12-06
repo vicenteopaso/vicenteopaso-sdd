@@ -1,3 +1,4 @@
+import { identity, mailto } from "@opaso/identity";
 import { ContentsIndex, SecHead, StatStrip } from "@opaso/ui";
 import type { Metadata } from "next";
 import type { Route } from "next";
@@ -372,17 +373,17 @@ function ContactBlock({ t }: { t: T }) {
             {(
               [
                 {
-                  href: "mailto:vicente@opa.so",
+                  href: mailto,
                   label: t("contact.email"),
                   external: false,
                 },
                 {
-                  href: "https://linkedin.com/in/vicenteopaso",
+                  href: identity.linkedin,
                   label: t("contact.linkedin"),
                   external: true,
                 },
                 {
-                  href: "https://github.com/vicenteopaso",
+                  href: identity.github,
                   label: t("contact.github"),
                   external: true,
                 },

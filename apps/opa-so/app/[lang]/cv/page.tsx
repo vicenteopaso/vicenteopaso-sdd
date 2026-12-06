@@ -1,3 +1,4 @@
+import { identity, mailto } from "@opaso/identity";
 import { ContentsIndex, SecHead, StatStrip } from "@opaso/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -568,14 +569,14 @@ function EndCta({ locale, t }: { locale: string; t: T }) {
             {t("cv.endcta.getInTouch")}
           </a>
           <a
-            href="mailto:vicente@opa.so"
+            href={mailto}
             aria-label={t("cv.endcta.email.ariaLabel")}
             className="v3-btn v3-btn-primary"
           >
             {t("cv.endcta.email")}
           </a>
           <a
-            href="https://linkedin.com/in/vicenteopaso"
+            href={identity.linkedin}
             target="_blank"
             rel="noreferrer"
             className="v3-btn v3-btn-inverse-outline"

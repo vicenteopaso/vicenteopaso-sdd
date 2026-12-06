@@ -1,3 +1,4 @@
+import { identity } from "@opaso/identity";
 import { ogPalette } from "@opaso/tokens";
 import fs from "fs";
 import { ImageResponse } from "next/og";
@@ -420,7 +421,7 @@ function renderBrandedOgImage({
             {siteConfig.domain}
           </span>
           <span>—</span>
-          <span>vicente@opa.so</span>
+          <span>{identity.email}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <span>EST. 2001</span>
