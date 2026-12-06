@@ -126,7 +126,7 @@ There are currently no accepted advisories. The last one, GHSA-vfj7-8cjw-p6xm (`
 
 ### Additional Best Practices
 
-- Use strong Content Security Policy (CSP) headers (configured in `next.config.mjs`)
+- Use strong Content Security Policy (CSP) headers (configured in `next.config.mjs` from the shared base in `packages/config/security-headers.mjs`; each app passes only the third-party origins it needs, and every other directive and header is the same on every site)
 - Enable HTTPS/TLS everywhere (enforced by Vercel)
 - Validate and sanitize all user inputs
 - Use rate limiting for API endpoints

@@ -1,3 +1,4 @@
+import { securityHeaders as buildSecurityHeaders } from "@opaso/config/security-headers";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -9,71 +10,34 @@ const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const isProd = process.env.NODE_ENV === "production";
 
-const securityHeaders = [
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      // Scripts: Next.js, Cloudflare Turnstile, inline Next/scripts, and the
-      // Sentry CDN (Session Replay is lazy-loaded from there — see
-      // instrumentation-client.ts)
-      "script-src 'self' https://challenges.cloudflare.com https://browser.sentry-cdn.com 'unsafe-inline'",
-      // Styles from self + inline (for Next.js style tags and Tailwind)
-      "style-src 'self' 'unsafe-inline'",
-      // Images from this origin or inlined as data URIs
-      "img-src 'self' data:",
-      // Fonts from self or inlined
-      "font-src 'self' data:",
-      // The WebMCP polyfill (@mcp-b/global, lib/webmcp.ts) spins up a blob:
-      // worker internally. Without worker-src, that falls back to script-src,
-      // which doesn't include 'blob:' and blocks it — so this is scoped
-      // narrowly to same-origin + blob: rather than widened globally.
-      "worker-src 'self' blob:",
-      // Allow Turnstile frames
-      "frame-src https://challenges.cloudflare.com",
-      // XHR/fetch endpoints (includes Sentry error reporting via global/EU/DE ingest endpoints)
-      "connect-src 'self' https://challenges.cloudflare.com https://formspree.io https://*.ingest.sentry.io https://*.ingest.eu.sentry.io https://*.ingest.de.sentry.io",
-      // Where forms can POST to
-      "form-action 'self' https://formspree.io",
-      // Disallow changing base URL
-      "base-uri 'self'",
-      // Clickjacking protection (also see X-Frame-Options below)
-      "frame-ancestors 'none'",
-      // Enforce HTTPS for subresources when possible
-      "upgrade-insecure-requests",
-      // Note: Trusted Types enforcement is disabled for now because
-      // Next.js and some dev tooling still use innerHTML/script.src
-      // without providing TrustedHTML/TrustedScriptURL objects.
-      // When the framework/tooling supports Trusted Types, you can
-      // reintroduce directives like:
-      //   require-trusted-types-for 'script'; trusted-types nextjs#bundler;
-    ].join("; "),
-  },
-  {
-    key: "Cross-Origin-Opener-Policy",
-    value: "same-origin",
-  },
-  {
-    key: "X-Frame-Options",
-    value: "DENY",
-  },
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Referrer-Policy",
-    value: "strict-origin-when-cross-origin",
-  },
-  {
-    key: "Permissions-Policy",
-    value: "geolocation=(), microphone=(), camera=(), interest-cohort=()",
-  },
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
-];
+// Shared security-header base (packages/config, SEC-01) plus the origins
+// opa.so talks to.
+const securityHeaders = buildSecurityHeaders({
+  // Cloudflare Turnstile, and the Sentry CDN (Session Replay is lazy-loaded
+  // from there — see instrumentation-client.ts).
+  script: [
+    "https://challenges.cloudflare.com",
+    "https://browser.sentry-cdn.com",
+  ],
+  // The WebMCP polyfill (@mcp-b/global, lib/webmcp.ts) spins up a blob:
+  // worker internally. Without worker-src, that falls back to script-src,
+  // which doesn't include 'blob:' and blocks it — so this is scoped
+  // narrowly to same-origin + blob: rather than widened globally.
+  worker: ["blob:"],
+  // Turnstile frames.
+  frame: ["https://challenges.cloudflare.com"],
+  // Turnstile, Formspree, and Sentry error reporting via the global/EU/DE
+  // ingest endpoints.
+  connect: [
+    "https://challenges.cloudflare.com",
+    "https://formspree.io",
+    "https://*.ingest.sentry.io",
+    "https://*.ingest.eu.sentry.io",
+    "https://*.ingest.de.sentry.io",
+  ],
+  // Where forms can POST to.
+  formAction: ["https://formspree.io"],
+});
 
 const iconCacheControl = "public, max-age=86400, stale-while-revalidate=604800";
 
