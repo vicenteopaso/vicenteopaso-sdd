@@ -7,8 +7,12 @@
     "apps/opa-so": {
       // lighthouserc.js is read by treosh/lighthouse-ci-action
       // (lighthouse-ci.yml), which knip can't trace from package.json.
-      // lib/png-optimize.d.mts only types the shared .mjs encoder for tsc.
-      "ignore": ["lighthouserc.js", "lib/png-optimize.d.mts"],
+      // The .d.mts files only type .mjs modules for tsc.
+      "ignore": [
+        "lighthouserc.js",
+        "lib/png-optimize.d.mts",
+        "scripts/check-function-traces.d.mts",
+      ],
     },
   },
 }

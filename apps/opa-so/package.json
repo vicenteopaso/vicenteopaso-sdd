@@ -18,6 +18,7 @@
     "test:a11y": "playwright test test/a11y",
     "coverage": "mkdir -p coverage/unit/.tmp && SENTRY_DSN= SENTRY_AUTH_TOKEN= NEXT_TELEMETRY_DISABLED=1 vitest run --coverage",
     "validate:links": "node scripts/validate-links.mjs",
+    "check:traces": "node scripts/check-function-traces.mjs",
     "audit:a11y": "node scripts/audit-a11y.mjs",
     "audit:lighthouse": "node scripts/audit-lighthouse.mjs",
     "images:optimize": "node scripts/optimize-images.mjs",
