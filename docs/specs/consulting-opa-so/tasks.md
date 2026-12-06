@@ -9,7 +9,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [x] T1.1 Study governance, i18n, theming, preferences, analytics, headers, CI, Lighthouse, Profile API, `llms.txt`; record in spec §2
 - [x] T1.2 Add the design references to `docs/design-reference/consulting/`
 - [x] T1.3 Write `spec.md`, `plan.md`, `tasks.md`
-- [ ] T1.4 Open the out-of-scope issues, labelled `next` (spec §8); add `next` and `needs-native-review` to `.github/labels.yml`
+- [x] T1.4 Open the out-of-scope issues, labelled `next` (spec §8): #495–#500; add `next`, `needs-native-review` and `architecture-change` to `.github/labels.yml`
 - [ ] T1.5 Owner approves the spec, including D-01 to D-13
 
 ## Phase 2a: opa.so regression baseline
