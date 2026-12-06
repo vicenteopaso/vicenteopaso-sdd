@@ -1,0 +1,26 @@
+{
+  "name": "@opaso/preferences",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Theme, High Contrast and language preferences shared by every *.opa.so site: cookies, migration, the next-themes bridge and the before-paint script (ADR-0006).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
