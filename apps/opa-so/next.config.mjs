@@ -99,6 +99,24 @@ const nextConfig = {
     root: workspaceRoot,
   },
   outputFileTracingRoot: workspaceRoot,
+  // sharp and its prebuilt libvips binaries (~20 MB) only compress the Open
+  // Graph images (lib/png-compression.ts), and those are prerendered at build
+  // time (revalidate = false, static params only), where node_modules has
+  // sharp. No deployed function runs it, yet every page imports that module
+  // for its metadata, so the trace would ship sharp in every function of
+  // every retained deployment (Vercel Function storage). sharp loads lazily
+  // (lib/png-optimize.mjs), so leaving it out breaks no module load; if an OG
+  // route ever ran, it would serve the uncompressed PNG. Checked after each
+  // build by scripts/check-function-traces.mjs.
+  outputFileTracingExcludes: {
+    "/**": [
+      "../../node_modules/.pnpm/sharp@*/**",
+      "../../node_modules/.pnpm/@img+sharp-*/**",
+      "../../node_modules/.pnpm/node_modules/sharp",
+      "../../node_modules/.pnpm/next@*/node_modules/sharp",
+      ".next/node_modules/sharp-*",
+    ],
+  },
   // Enable browser source maps in production builds to support debugging
   // stack traces with original TypeScript line numbers (see docs/ERROR_HANDLING.md).
   productionBrowserSourceMaps: true,

@@ -1,7 +1,5 @@
-import sharp from "sharp";
-
 import { logError } from "@/lib/error-logging";
-import { optimizePngLossless } from "@/lib/png-optimize.mjs";
+import { loadSharp, optimizePngLossless } from "@/lib/png-optimize.mjs";
 
 /**
  * Largest per-channel difference (out of 255) palette quantization may
@@ -36,6 +34,7 @@ function maxChannelDelta(a: Buffer, b: Buffer): number {
  */
 export async function compressOgPng(input: Buffer): Promise<Buffer> {
   const lossless = await compressPngLossless(input);
+  const sharp = await loadSharp();
   // quality/effort imply palette mode in sharp: this is the lossy candidate.
   const palette = await sharp(input)
     .png({ palette: true, quality: 100, effort: 10, compressionLevel: 9 })

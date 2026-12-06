@@ -188,6 +188,11 @@ jobs:
       - name: Build
         run: pnpm turbo run build $AFFECTED
 
+      # Fails if sharp is traced into a deployed function (Vercel Function
+      # storage); prints every function's traced size.
+      - name: Check function trace sizes
+        run: pnpm turbo run check:traces $AFFECTED
+
       - name: Ensure Playwright cache directory exists
         run: mkdir -p ~/.cache/ms-playwright
 
