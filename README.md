@@ -1,15 +1,16 @@
 <!-- CI -->
 <div align="center">
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/ci.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/coverage.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/lighthouse-ci.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/accessibility.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/security-audit.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/codeql.yml/badge.svg?branch=main" />
-  <img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/dependabot/dependabot-updates/badge.svg?branch=main" />
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/ci.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/coverage.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/coverage.yml/badge.svg?branch=main" alt="Code Coverage status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/lighthouse-ci.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/lighthouse-ci.yml/badge.svg?branch=main" alt="Lighthouse CI status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/accessibility.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/accessibility.yml/badge.svg?branch=main" alt="Accessibility status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/security-audit.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/security-audit.yml/badge.svg?branch=main" alt="Security Audit status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/codeql.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/dependabot/dependabot-updates"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/dependabot/dependabot-updates/badge.svg?branch=main" alt="Dependabot Updates status" /></a>
+  <a href="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/vercel.yml"><img src="https://github.com/vicenteopaso/vicenteopaso-sdd/actions/workflows/vercel.yml/badge.svg?branch=main" alt="Vercel deploy status" /></a>
 </div>
 <br />
-<img src="./test/visual/pages/homepage-readme.visual.spec.ts-snapshots/homepage-readme-dark-linux.png" />
+<img src="./apps/opa-so/test/visual/pages/homepage-readme.visual.spec.ts-snapshots/homepage-readme-dark-linux.png" alt="Opa.so homepage in dark mode" />
 <br />
 
 # Opa.so
