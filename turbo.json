@@ -34,6 +34,7 @@
     "test": {},
     "coverage": { "outputs": ["coverage/**"] },
     "validate:links": {},
+    "check:traces": { "dependsOn": ["build"], "cache": false },
     "test:e2e": { "dependsOn": ["build"], "cache": false },
     "test:visual": { "dependsOn": ["build"], "cache": false },
     "test:visual:update": { "dependsOn": ["build"], "cache": false },

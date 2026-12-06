@@ -2,7 +2,18 @@
 // assets) and lib/png-compression.ts (generated OG thumbnails). Plain .mjs so
 // the Node script can import it without a build step.
 
-import sharp from "sharp";
+// sharp (and its ~20 MB libvips binary) is loaded on first use, not at import
+// time. Every page imports the [lang] Open Graph image module for its
+// metadata, which imports this file; a top-level import would make sharp a
+// load-time dependency of every page function, so next.config.mjs could not
+// exclude it from their traces (scripts/check-function-traces.mjs).
+let sharpModule;
+
+/** sharp, loaded on first call. */
+export async function loadSharp() {
+  sharpModule ??= (await import("sharp")).default;
+  return sharpModule;
+}
 
 // Candidate encodings. Note: sharp's `effort`, `quality`, `colours` and
 // `dither` options imply palette mode, which quantizes; the palette candidate
@@ -13,7 +24,8 @@ const CANDIDATES = [
   { compressionLevel: 9, palette: true, colours: 256, dither: 0, effort: 10 },
 ];
 
-function rgba(input) {
+async function rgba(input) {
+  const sharp = await loadSharp();
   return sharp(input).ensureAlpha().raw().toBuffer();
 }
 
@@ -25,6 +37,7 @@ function rgba(input) {
  * changes how browsers display it even with identical decoded pixels).
  */
 export async function optimizePngLossless(input) {
+  const sharp = await loadSharp();
   const { format, depth, hasProfile, orientation } =
     await sharp(input).metadata();
   if (format !== "png" || depth !== "uchar") return null;

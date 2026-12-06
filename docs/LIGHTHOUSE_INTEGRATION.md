@@ -4,9 +4,9 @@
 
 The project currently uses:
 
-- **GitHub Actions** workflow (`lighthouse-ci.yml`) to run Lighthouse audits on PRs
+- **GitHub Actions** workflow (`lighthouse-ci.yml`) to run Lighthouse audits on PRs (English pages, 1 run) and on `main` (every page, 3 runs), desktop and mobile in parallel
 - **Temporary public storage** for detailed HTML reports (via `temporaryPublicStorage: true`)
-- **GitHub Actions artifacts** for raw JSON results (artifact name: `lighthouse-results`)
+- **GitHub Actions artifacts** for raw JSON results (artifacts `lighthouse-results-desktop` and `lighthouse-results-mobile`)
 - **PR comments** with compact score summaries
 
 ## Alternative Integration Options
@@ -191,7 +191,7 @@ Export Lighthouse results to GCS bucket, then load into BigQuery for analysis.
 
 **GitHub Actions artifacts:**
 
-- Artifact name: `lighthouse-results`
+- Artifact names: `lighthouse-results-desktop`, `lighthouse-results-mobile`
 - Available from PR checks tab → Lighthouse CI workflow → Artifacts
 - Retention: 90 days (GitHub default)
 - Contains: JSON results + HTML reports

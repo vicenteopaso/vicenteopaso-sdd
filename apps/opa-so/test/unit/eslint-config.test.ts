@@ -13,8 +13,8 @@ const eslint = new ESLint({ cwd: appDir });
 type RuleEntry = Linter.RuleEntry | undefined;
 
 async function rulesFor(file: string): Promise<Record<string, RuleEntry>> {
-  const config = (await eslint.calculateConfigForFile(file)) as Linter.Config;
-  return (config.rules ?? {}) as Record<string, RuleEntry>;
+  const config = await eslint.calculateConfigForFile(file);
+  return (config?.rules ?? {}) as Record<string, RuleEntry>;
 }
 
 /** Severity of a rule entry, normalised to "off" | "warn" | "error". */

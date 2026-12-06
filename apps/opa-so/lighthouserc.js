@@ -8,4 +8,6 @@ module.exports = createLighthouseConfig({
   appDir: __dirname,
   port: 3000,
   fallbackRoutes: ["/", "/cv"],
+  // Must match lib/i18n (LIGHTHOUSE_LOCALES picks among these).
+  locales: ["en", "es"],
 });

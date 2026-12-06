@@ -637,8 +637,9 @@ GitHub Actions workflows in `.github/workflows/` include:
   - Runs unit tests with coverage reporting.
   - Uploads coverage artifacts.
 - `lighthouse-ci.yml`:
-  - Runs Lighthouse CI audits on every PR and after each merge, on every prerendered
-    page, for desktop and mobile.
+  - Runs Lighthouse CI audits for desktop and mobile in parallel: on PRs, the English
+    pages once each; after each merge, every prerendered page in both locales, three
+    runs each. The "Performance Audit" check passes only if both devices pass.
   - Enforces baseline quality thresholds:
     - Performance ≥ 90
     - Accessibility ≥ 90

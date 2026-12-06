@@ -2,10 +2,15 @@
 // require(), so this stays CommonJS. Each app's lighthouserc.js calls
 // createLighthouseConfig with its own directory and port.
 //
-// LIGHTHOUSE_DEVICE selects the device profile: "desktop" (default) or
-// "mobile". (Not LHCI_*: Lighthouse CI reads those as its own CLI options.)
-// The Lighthouse CI workflow runs both in the single "Performance Audit" job
-// (a required check, so it keeps one name).
+// Environment (not LHCI_*: Lighthouse CI reads those as its own CLI options):
+// - LIGHTHOUSE_DEVICE: "desktop" (default) or "mobile".
+// - LIGHTHOUSE_RUNS: runs per page; the median is asserted. Default 3.
+// - LIGHTHOUSE_LOCALES: comma-separated locales to audit, e.g. "en". Pages
+//   under any other of the app's locales are skipped; pages outside a locale
+//   are kept. Default: every locale.
+// The Lighthouse CI workflow runs one job per device, in parallel, with one
+// run per page on the English pages for PRs and the full set on main. Its
+// "Performance Audit" job (a required check) passes only if both do.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -43,6 +48,38 @@ function pagesToAudit(appDir, fallbackRoutes) {
     .sort((a, b) => a.route.localeCompare(b.route));
 }
 
+/**
+ * Runs per page from LIGHTHOUSE_RUNS. Anything but a whole number from 1 to 9
+ * falls back to the default 3, so a typo can't make the audit weaker.
+ *
+ * @param {string | undefined} value
+ */
+function runsPerPage(value) {
+  const runs = Number(value);
+  return Number.isInteger(runs) && runs >= 1 && runs <= 9 ? runs : 3;
+}
+
+/**
+ * The pages to audit for LIGHTHOUSE_LOCALES. Unset or empty keeps every
+ * page. A page whose first path segment is one of the app's locales is kept
+ * only if that locale is listed; any other page is kept.
+ *
+ * @param {{ route: string }[]} pages
+ * @param {string[]} appLocales
+ * @param {string | undefined} selected
+ */
+function pagesForLocales(pages, appLocales, selected) {
+  const wanted = (selected ?? "")
+    .split(",")
+    .map((locale) => locale.trim())
+    .filter(Boolean);
+  if (wanted.length === 0) return pages;
+  return pages.filter((page) => {
+    const locale = page.route.split("/")[1];
+    return !appLocales.includes(locale) || wanted.includes(locale);
+  });
+}
+
 /** Regex matching exactly these pages' URLs (LHCI assertMatrix pattern). */
 function urlPattern(origin, list) {
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -50,17 +87,22 @@ function urlPattern(origin, list) {
 }
 
 /**
- * @param {{ appDir: string, port?: number, fallbackRoutes?: string[] }} options
+ * @param {{ appDir: string, port?: number, fallbackRoutes?: string[], locales?: string[] }} options
  */
 function createLighthouseConfig({
   appDir,
   port = 3000,
   fallbackRoutes = ["/"],
+  locales = [],
 }) {
   const preset =
     process.env.LIGHTHOUSE_DEVICE === "mobile" ? "mobile" : "desktop";
   const origin = `http://localhost:${port}`;
-  const pages = pagesToAudit(appDir, fallbackRoutes);
+  const pages = pagesForLocales(
+    pagesToAudit(appDir, fallbackRoutes),
+    locales,
+    process.env.LIGHTHOUSE_LOCALES,
+  );
 
   // Desktop keeps light throttling. Mobile uses Lighthouse's default mobile
   // profile (mid-range phone, simulated slow 4G, 4x CPU slowdown).
@@ -120,7 +162,7 @@ function createLighthouseConfig({
         startServerReadyPattern: "Ready",
         startServerReadyTimeout: 60000,
         url: pages.map((page) => `${origin}${page.route}`),
-        numberOfRuns: 3,
+        numberOfRuns: runsPerPage(process.env.LIGHTHOUSE_RUNS),
         settings: {
           ...presetSettings,
           // Playwright's Chromium, if available (local dev container)
@@ -159,4 +201,10 @@ function createLighthouseConfig({
   };
 }
 
-module.exports = { createLighthouseConfig, pagesToAudit, urlPattern };
+module.exports = {
+  createLighthouseConfig,
+  pagesForLocales,
+  pagesToAudit,
+  runsPerPage,
+  urlPattern,
+};

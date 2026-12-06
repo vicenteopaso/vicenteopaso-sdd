@@ -502,7 +502,7 @@ Pull request
   │                       Playwright E2E, visual and a11y (turbo --affected)
   ├─ AI Guardrails        code changes need test changes (scripts/check-pr-tests.mjs)
   ├─ Coverage Report      unit coverage, PR comment
-  ├─ Performance Audit    Lighthouse CI, desktop and mobile
+  ├─ Performance Audit    Lighthouse CI, desktop and mobile in parallel (PRs: /en, 1 run)
   ├─ A11y Audit           axe audit (turbo --affected)
   ├─ CodeQL               always runs (the required CodeQL check needs an upload)
   └─ Vercel preview       only if the app is affected (turbo ls --affected)

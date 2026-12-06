@@ -234,8 +234,9 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
   - Best Practices ≥ 90
   - SEO ≥ 95
 - **Enforced in CI**: The `lighthouse-ci.yml` workflow runs Lighthouse audits on every push and PR.
-  - **Every prerendered page, both locales.** The list comes from the build's prerender manifest, so new pages are audited automatically. Redirect stubs are skipped.
-  - **Desktop and mobile**, in the single "Performance Audit" job (a required check). Mobile uses Lighthouse's default mobile profile: emulated phone, simulated slow 4G, 4x CPU slowdown.
+  - **Every prerendered page.** The list comes from the build's prerender manifest, so new pages are audited automatically. Redirect stubs are skipped.
+  - **Scope by event.** On `main`, every page in both locales, median of 3 runs. On PRs, the English pages only, 1 run each: the Spanish pages share their templates, and this keeps the required check at about 5 minutes instead of 24. Set by `LIGHTHOUSE_LOCALES` and `LIGHTHOUSE_RUNS` (`packages/config/lighthouse.cjs`).
+  - **Desktop and mobile**, in two parallel jobs. The "Performance Audit" job (a required check) passes only if both pass. Mobile uses Lighthouse's default mobile profile: emulated phone, simulated slow 4G, 4x CPU slowdown.
   - The build fails when any category score drops below its minimum on any page or device.
   - `noindex` pages (detected from their HTML) skip the SEO category and `is-crawlable`, which can't pass by design.
 - **Known issues to address**:
