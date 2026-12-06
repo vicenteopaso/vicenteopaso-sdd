@@ -1358,7 +1358,7 @@ The site never renders raw HTML from content or user input, so it has no HTML sa
 
 - **Markdown** goes through `ReactMarkdown` with the shared mappings in `lib/markdown-components.tsx`. Don't add `rehype-raw` or any other plugin that turns raw HTML on. Without it, react-markdown escapes inline HTML and drops unsafe link schemes such as `javascript:`.
 - **Structured content** (`content/[locale]/cv.json`) is validated by the Zod schema in `lib/cv.ts`, which rejects HTML markup in text fields. Render it as React elements.
-- **`dangerouslySetInnerHTML`** is only for trusted, build-time payloads that are escaped for their context. Today that's JSON-LD via `serializeJsonLd()` in `lib/seo.ts` (escapes `<`) and the static `contrastInitScript` from `lib/contrast.ts`.
+- **`dangerouslySetInnerHTML`** is only for trusted, build-time payloads that are escaped for their context. Today that's JSON-LD via `serializeJsonLd()` in `lib/seo.ts` (escapes `<`) and the static `preferencesInitScript` from `packages/preferences/src/script.ts`.
 
 ```tsx
 import { serializeJsonLd } from "@/lib/seo";

@@ -12,7 +12,6 @@ const base = baseTestConfig({
     "app/config/**",
     "app/components/Header.tsx",
     "app/components/Footer.tsx",
-    "app/components/ThemeProvider.tsx",
     // Static content and policy surfaces that are covered indirectly via E2E
     "app/api/content/**",
 
@@ -51,7 +50,7 @@ export default defineConfig({
       thresholds: {
         lines: 98,
         statements: 98,
-        branches: 92,
+        branches: 93,
         functions: 98,
         autoUpdate: (newThreshold: number) => Math.floor(newThreshold),
       },

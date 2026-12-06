@@ -41,7 +41,6 @@ export default [
       "app/components/V3ContactForm.tsx",
       "app/components/CvRefCard.tsx",
       "app/components/AnalyticsWrapper.tsx",
-      "app/components/LocaleProvider.tsx",
       "app/components/FoundLuggageNotifier.tsx",
       "app/global-error.tsx",
       "app/components/ErrorBoundary.tsx",

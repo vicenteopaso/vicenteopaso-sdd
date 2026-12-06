@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextThemeChoice } from "../../lib/theme";
+import { nextThemeChoice } from "../src";
 
 describe("nextThemeChoice", () => {
   it("pins the opposite theme when it differs from the OS", () => {

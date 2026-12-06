@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-// Visitors land on their OS theme; see lib/theme.ts.
+// Visitors land on their OS theme; see packages/preferences/src/theme.ts.
+
+async function themeCookie(page: Page): Promise<string | undefined> {
+  const cookies = await page.context().cookies();
+  return cookies.find((c) => c.name === "opaso-theme")?.value;
+}
 
 async function visibleLogo(page: Page): Promise<string> {
   const src = await page
@@ -60,14 +65,52 @@ test("the toggle pins the opposite theme, and switching back follows the OS agai
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
     "light",
   );
+  expect(await themeCookie(page)).toBe("light");
 
   await toggle.click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
     "system",
   );
+  expect(await themeCookie(page)).toBe("system");
 
   // Following the OS again: an OS change now carries through.
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveClass(/\blight\b/);
+});
+
+test("a returning visitor's stored theme and contrast apply before first paint", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await context.addCookies([
+    { name: "opaso-theme", value: "dark", url: baseURL ?? "" },
+    { name: "opaso-contrast", value: "more", url: baseURL ?? "" },
+  ]);
+  // Record the <html> state the moment the parser finishes, before any
+  // app JS has run, so a flash of the wrong theme would show up here.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const html = document.documentElement;
+      (window as Window & { __firstPaint?: unknown }).__firstPaint = {
+        dark: html.classList.contains("dark"),
+        contrast: html.getAttribute("data-contrast"),
+      };
+    });
+  });
+  await page.route(
+    (url) =>
+      url.pathname.startsWith("/_next/static/chunks/") &&
+      url.pathname.endsWith(".js"),
+    (route) => route.abort(),
+  );
+  await page.goto("/en");
+
+  expect(
+    await page.evaluate(
+      () => (window as Window & { __firstPaint?: unknown }).__firstPaint,
+    ),
+  ).toEqual({ dark: true, contrast: "more" });
 });

@@ -73,7 +73,7 @@ Unmatched URLs render `app/global-not-found.tsx`. It returns HTTP 404 with `noin
 
 ## Adding a locale
 
-1. Add it to `locales` in `lib/i18n/locales.ts` and to the `OG_LOCALE` map in `lib/seo.ts`.
+1. Add it to `locales` in `packages/i18n/src/locales.ts` (re-exported by `lib/i18n/locales.ts`) and to the `OG_LOCALE` map in `lib/seo.ts`.
 2. Add `content/<locale>/*` (including `cv.json`) and `i18n/<locale>/ui.json`.
 3. Handle the locale in `lib/og-home-image.tsx`.
 4. Routing (`proxy.ts`), alternates, the sitemap and the 404 page pick up the new locale automatically from `locales`.

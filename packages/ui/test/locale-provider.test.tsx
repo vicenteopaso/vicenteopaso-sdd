@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { useParams, usePathname } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider, useLocale } from "../../app/components/LocaleProvider";
+import { LocaleProvider, useLocale } from "../src";
 
 vi.mock("next/navigation");
 
@@ -19,33 +19,14 @@ function TestComponent() {
 }
 
 describe("LocaleProvider and useLocale", () => {
-  let store: Record<string, string>;
-
   afterEach(() => {
     vi.clearAllMocks();
-    vi.unstubAllGlobals();
+    document.cookie = "opaso-locale=; Path=/; Max-Age=0";
   });
 
   beforeEach(() => {
-    store = {};
     vi.mocked(usePathname).mockReturnValue("/en");
     vi.mocked(useParams).mockReturnValue({ lang: "en" });
-    // jsdom exposes localStorage as a getter-only property, so stub it via
-    // defineProperty rather than assigning to it.
-    vi.stubGlobal("localStorage", {
-      getItem: vi.fn((key: string) => store[key] || null),
-      setItem: vi.fn((key: string, value: string) => {
-        store[key] = value;
-      }),
-      removeItem: vi.fn((key: string) => {
-        delete store[key];
-      }),
-      clear: vi.fn(() => {
-        store = {};
-      }),
-      length: 0,
-      key: vi.fn(() => null),
-    } as unknown as Storage);
   });
 
   describe("LocaleProvider initialization", () => {
@@ -152,8 +133,8 @@ describe("LocaleProvider and useLocale", () => {
     });
   });
 
-  describe("localStorage synchronization", () => {
-    it("should save locale to localStorage on mount", async () => {
+  describe("shared language cookie", () => {
+    it("should store the locale in the shared cookie on mount", async () => {
       vi.mocked(usePathname).mockReturnValue("/es");
       vi.mocked(useParams).mockReturnValue({ lang: "es" });
       render(
@@ -162,14 +143,11 @@ describe("LocaleProvider and useLocale", () => {
         </LocaleProvider>,
       );
       await waitFor(() => {
-        expect(global.localStorage.setItem).toHaveBeenCalledWith(
-          "preferred-locale",
-          "es",
-        );
+        expect(document.cookie).toContain("opaso-locale=es");
       });
     });
 
-    it("should save locale to localStorage when setLocale is called", async () => {
+    it("should store the locale in the shared cookie when setLocale is called", async () => {
       const { getByTestId } = render(
         <LocaleProvider initialLocale="en">
           <TestComponent />
@@ -177,10 +155,7 @@ describe("LocaleProvider and useLocale", () => {
       );
       getByTestId("set-locale-btn").click();
       await waitFor(() => {
-        expect(global.localStorage.setItem).toHaveBeenCalledWith(
-          "preferred-locale",
-          "es",
-        );
+        expect(document.cookie).toContain("opaso-locale=es");
       });
     });
   });
@@ -286,7 +261,7 @@ describe("LocaleProvider and useLocale", () => {
       });
     });
 
-    it("should persist locale to localStorage when setLocale is called", async () => {
+    it("should persist the locale when setLocale is called", async () => {
       const { getByTestId } = render(
         <LocaleProvider initialLocale="en">
           <TestComponent />
@@ -294,10 +269,7 @@ describe("LocaleProvider and useLocale", () => {
       );
       getByTestId("set-locale-btn").click();
       await waitFor(() => {
-        expect(global.localStorage.setItem).toHaveBeenCalledWith(
-          "preferred-locale",
-          "es",
-        );
+        expect(document.cookie).toContain("opaso-locale=es");
       });
     });
 
@@ -357,10 +329,7 @@ describe("LocaleProvider and useLocale", () => {
       getByTestId("set-invalid-btn").click();
 
       await waitFor(() => {
-        expect(global.localStorage.setItem).not.toHaveBeenCalledWith(
-          "preferred-locale",
-          "fr",
-        );
+        expect(document.cookie).not.toContain("opaso-locale=fr");
       });
       expect(screen.getByTestId("locale-display")).toHaveTextContent("en");
     });

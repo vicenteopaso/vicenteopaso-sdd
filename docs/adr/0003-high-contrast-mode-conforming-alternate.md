@@ -73,7 +73,7 @@ The v3 brutalist design uses a single accent red. In the dark theme it was pinne
   - the Spanish label
   - the 24px target at 320px
 - `test/unit/contrast.test.ts` keeps the inline script in step with `resolveContrastPreference()`.
-- `test/unit/palette-contrast.test.ts` reads `styles/globals.css` and enforces the contrast rules for all four palettes, including that High Contrast never lowers a ratio the default has for text on page surfaces.
+- `packages/tokens/test/palette-contrast.test.ts` reads `packages/tokens/src/tokens.css` and enforces the contrast rules for all four palettes, including that High Contrast never lowers a ratio the default has for text on page surfaces.
 
 ## Pros and Cons of the Options
 
@@ -107,7 +107,7 @@ The v3 brutalist design uses a single accent red. In the dark theme it was pinne
 - [Understanding SC 1.4.3: Contrast (Minimum)](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)
 - [Understanding Conformance: conforming alternate versions](https://www.w3.org/WAI/WCAG21/Understanding/conformance#conforming-alt-versions)
 - [Constitution](../CONSTITUTION.md) (CONSTITUTION-09)
-- Implementation: `lib/contrast.ts`, `app/components/ContrastToggle.tsx`, `styles/globals.css`
+- Implementation: `packages/preferences/src/contrast.ts` and `script.ts`, `packages/ui/src/ContrastToggle.tsx`, `packages/tokens/src/tokens.css` (moved from `lib/contrast.ts`, `app/components/ContrastToggle.tsx` and `styles/globals.css` in phase 3, [ADR-0006](./0006-shared-preference-cookies-next-themes-bridge.md))
 
 ---
 

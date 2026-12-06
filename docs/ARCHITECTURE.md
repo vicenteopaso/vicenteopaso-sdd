@@ -40,14 +40,22 @@ The repository is a pnpm workspace run by Turborepo ([ADR-0005](./adr/0005-monor
 apps/
 └── opa-so/            # opa.so: everything described in the rest of this document
 packages/
-└── config/            # @opaso/config: ESLint (incl. workspace-boundaries rule), TypeScript,
-                       # Vitest, Playwright and Lighthouse bases; CI docs-only detector
+├── config/            # @opaso/config: ESLint (incl. workspace-boundaries and no-colour-literals
+│                      # rules), TypeScript, Vitest, Playwright, Lighthouse and security-header
+│                      # bases; CI docs-only detector
+├── tokens/            # @opaso/tokens: the only source of colour, type and spacing values (ADR-0007)
+├── ui/                # @opaso/ui: shared CSS, header shell, footer, ThemeProvider, toggles,
+│                      # language switch, section marker, contents index, stat strip
+├── i18n/              # @opaso/i18n: locales, Accept-Language negotiation, locale redirects, hreflang
+├── preferences/       # @opaso/preferences: shared theme, contrast and language cookies,
+│                      # migration and the before-paint script (ADR-0006)
+└── identity/          # @opaso/identity: name, email, profile and site URLs
 scripts/               # repository scripts: secret scan, version sync, PR test check
 turbo.json             # task graph, cache inputs/outputs, env per task
 pnpm-workspace.yaml    # workspaces, overrides, allowed build scripts
 ```
 
-`apps/consulting` and the shared `@opaso/tokens`, `ui`, `i18n`, `preferences` and `identity` packages arrive in later phases of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md).
+`apps/consulting` arrives in a later phase of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md). `@opaso/ui` may import `tokens`, `i18n` and `preferences`; the other packages import no other package.
 
 **Dependency rules** (enforced by the `opaso/workspace-boundaries` ESLint rule in every workspace):
 
@@ -410,6 +418,8 @@ pnpm coverage          # Run tests with coverage report
 All HTTP responses from Vercel
   ↓
 next.config.mjs applies security headers
+(base from @opaso/config/security-headers; the app adds
+ its third-party origins: Turnstile, Formspree, Sentry)
   ↓
 Headers attached to response:
   - Content-Security-Policy (CSP)

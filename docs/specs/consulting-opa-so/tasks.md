@@ -30,17 +30,17 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 3: shared packages
 
-- [ ] T3.1 `packages/tokens`: one token set for both apps; move tokens and the colour literals listed in spec §2.4, values unchanged (STYLE-01)
-- [ ] T3.2 Lint rule and test: no hex, `rgb()` or `hsl()` outside `packages/tokens` (PAGE-05)
-- [ ] T3.3 `packages/ui`: shared CSS, header shell, footer, `ThemeProvider` (`next-themes`), toggles, language switch, section marker, contents index, stat strip (STYLE-01, STYLE-02)
-- [ ] T3.4 `packages/i18n`: locales, Accept-Language parsing, redirect decision, hreflang helpers (ROUTE-01, ROUTE-03)
-- [ ] T3.5 `packages/preferences`: shared theme, contrast and language cookies, domain derivation (D-04), migration (PREF-01, PREF-02, D-02)
-- [ ] T3.6 `next-themes` cookie bridge and the contrast script reading `opaso-contrast`; same behaviour, no flash (PREF-03, D-03)
-- [ ] T3.7 `packages/identity` (D-11)
-- [ ] T3.8 Security-header base in `packages/config`; opa.so headers byte-identical (SEC-01)
-- [ ] T3.9 Tests: cookie attributes per host, every migration path, blocked storage, bridge order, no flash before paint
-- [ ] T3.10 ADR-0006, ADR-0007; update `DESIGN_SYSTEM.md` and the cookie policy's storage list (copy for your approval)
-- [ ] T3.11 Regression checks pass; intended visual changes shown in the PR with updated baselines (D-08)
+- [x] T3.1 `packages/tokens`: one token set for both apps; move tokens and the colour literals listed in spec §2.4, values unchanged (STYLE-01)
+- [x] T3.2 Lint rule and test: no hex, `rgb()` or `hsl()` outside `packages/tokens` (PAGE-05)
+- [x] T3.3 `packages/ui`: shared CSS, header shell, footer, `ThemeProvider` (`next-themes`), toggles, language switch, section marker, contents index, stat strip (STYLE-01, STYLE-02)
+- [x] T3.4 `packages/i18n`: locales, Accept-Language parsing, redirect decision, hreflang helpers (ROUTE-01, ROUTE-03)
+- [x] T3.5 `packages/preferences`: shared theme, contrast and language cookies, domain derivation (D-04), migration (PREF-01, PREF-02, D-02)
+- [x] T3.6 `next-themes` cookie bridge and the contrast script reading `opaso-contrast`; same behaviour, no flash (PREF-03, D-03)
+- [x] T3.7 `packages/identity` (D-11)
+- [x] T3.8 Security-header base in `packages/config`; opa.so headers byte-identical (SEC-01)
+- [x] T3.9 Tests: cookie attributes per host, every migration path, blocked storage, bridge order, no flash before paint
+- [x] T3.10 ADR-0006, ADR-0007; update `DESIGN_SYSTEM.md` and the cookie policy's storage list (copy for your approval)
+- [x] T3.11 Regression checks pass; intended visual changes shown in the PR with updated baselines (D-08)
 
 ## Phase 4: consulting scaffold
 

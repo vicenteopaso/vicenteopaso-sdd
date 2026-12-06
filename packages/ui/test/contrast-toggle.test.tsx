@@ -1,13 +1,12 @@
+import {
+  CONTRAST_ATTRIBUTE,
+  CONTRAST_COOKIE,
+  readCookie,
+} from "@opaso/preferences";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useParams } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ContrastToggle } from "../../app/components/ContrastToggle";
-import { CONTRAST_ATTRIBUTE, CONTRAST_STORAGE_KEY } from "../../lib/contrast";
-
-vi.mock("next/navigation", () => ({
-  useParams: vi.fn(() => ({ lang: "en" })),
-}));
+import { ContrastToggle } from "../src";
 
 type ChangeListener = (event: MediaQueryListEvent) => void;
 
@@ -46,17 +45,18 @@ function installMatchMedia(initialMatches: boolean) {
 const html = () => document.documentElement;
 const getToggle = () => screen.getByRole("button", { name: "High contrast" });
 
+const storedChoice = () => readCookie(document.cookie, CONTRAST_COOKIE);
+
 afterEach(() => {
-  localStorage.clear();
+  document.cookie = `${CONTRAST_COOKIE}=; Path=/; Max-Age=0`;
   html().removeAttribute(CONTRAST_ATTRIBUTE);
   Reflect.deleteProperty(document.defaultView as Window, "matchMedia");
-  vi.mocked(useParams).mockReturnValue({ lang: "en" });
   vi.restoreAllMocks();
 });
 
 describe("ContrastToggle", () => {
   it("renders an unpressed toggle button named by its visible label", () => {
-    render(<ContrastToggle />);
+    render(<ContrastToggle label="High contrast" />);
 
     const toggle = getToggle();
     expect(toggle).toHaveAttribute("type", "button");
@@ -65,7 +65,7 @@ describe("ContrastToggle", () => {
   });
 
   it("hides the decorative icon from assistive technology", () => {
-    render(<ContrastToggle />);
+    render(<ContrastToggle label="High contrast" />);
 
     expect(getToggle().querySelector("svg")).toHaveAttribute(
       "aria-hidden",
@@ -76,29 +76,27 @@ describe("ContrastToggle", () => {
   it("reflects a preference the head script applied before hydration", () => {
     html().setAttribute(CONTRAST_ATTRIBUTE, "more");
 
-    render(<ContrastToggle />);
+    render(<ContrastToggle label="High contrast" />);
 
     expect(getToggle()).toHaveAttribute("aria-pressed", "true");
   });
 
   it("switches High Contrast on and off, saving each choice", () => {
-    render(<ContrastToggle />);
+    render(<ContrastToggle label="High contrast" />);
 
     fireEvent.click(getToggle());
     expect(getToggle()).toHaveAttribute("aria-pressed", "true");
     expect(html()).toHaveAttribute(CONTRAST_ATTRIBUTE, "more");
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBe("more");
+    expect(storedChoice()).toBe("more");
 
     fireEvent.click(getToggle());
     expect(getToggle()).toHaveAttribute("aria-pressed", "false");
     expect(html()).not.toHaveAttribute(CONTRAST_ATTRIBUTE);
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBe("default");
+    expect(storedChoice()).toBe("default");
   });
 
-  it("uses the Spanish label on Spanish pages", () => {
-    vi.mocked(useParams).mockReturnValue({ lang: "es" });
-
-    render(<ContrastToggle />);
+  it("is named by the label the app passes", () => {
+    render(<ContrastToggle label="Alto contraste" />);
 
     expect(
       screen.getByRole("button", { name: "Alto contraste" }),
@@ -107,7 +105,7 @@ describe("ContrastToggle", () => {
 
   it("follows OS contrast changes until the visitor makes a choice", () => {
     const os = installMatchMedia(false);
-    render(<ContrastToggle />);
+    render(<ContrastToggle label="High contrast" />);
 
     os.change(true);
     expect(getToggle()).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +119,7 @@ describe("ContrastToggle", () => {
 
   it("stops listening for OS changes when unmounted", () => {
     const os = installMatchMedia(false);
-    const { unmount } = render(<ContrastToggle />);
+    const { unmount } = render(<ContrastToggle label="High contrast" />);
 
     unmount();
 
@@ -131,20 +129,33 @@ describe("ContrastToggle", () => {
     );
   });
 
-  it("still switches, and logs a warning, when the choice cannot be saved", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("Storage is full", "QuotaExceededError");
-    });
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<ContrastToggle />);
+  it("still switches, and reports it, when the choice cannot be saved", () => {
+    vi.spyOn(document, "cookie", "set").mockImplementation(() => {});
+    const onSaveFailure = vi.fn();
+    render(
+      <ContrastToggle label="High contrast" onSaveFailure={onSaveFailure} />,
+    );
 
     fireEvent.click(getToggle());
 
     expect(getToggle()).toHaveAttribute("aria-pressed", "true");
     expect(html()).toHaveAttribute(CONTRAST_ATTRIBUTE, "more");
-    expect(warn).toHaveBeenCalledWith(
-      "Application Warning:",
-      expect.stringContaining("ContrastToggle"),
-    );
+    expect(onSaveFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not need a failure handler", () => {
+    vi.spyOn(document, "cookie", "set").mockImplementation(() => {});
+    render(<ContrastToggle label="High contrast" />);
+
+    expect(() => fireEvent.click(getToggle())).not.toThrow();
+  });
+
+  it("follows the OS only while the shared cookie holds no choice", () => {
+    document.cookie = `${CONTRAST_COOKIE}=default; Path=/`;
+    const os = installMatchMedia(false);
+    render(<ContrastToggle label="High contrast" />);
+
+    os.change(true);
+    expect(getToggle()).toHaveAttribute("aria-pressed", "false");
   });
 });

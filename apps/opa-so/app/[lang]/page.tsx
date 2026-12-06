@@ -1,3 +1,5 @@
+import { identity, mailto } from "@opaso/identity";
+import { ContentsIndex, SecHead, StatStrip } from "@opaso/ui";
 import type { Metadata } from "next";
 import type { Route } from "next";
 import Link from "next/link";
@@ -33,17 +35,6 @@ export async function generateMetadata({
 }
 
 type T = ReturnType<typeof getTranslations>;
-
-// ─── Section heading: §NN ── LABEL ─────── ───────────────────────────────────
-function SecHead({ n, label }: { n: string; label: string }) {
-  return (
-    <div className="v3-sec-head">
-      <span className="v3-sec-head-num">§{n}</span>
-      <span className="v3-sec-head-label">{label}</span>
-      <span className="v3-sec-head-rule" />
-    </div>
-  );
-}
 
 // ─── A4 Hero: 2-col headline + TOC ───────────────────────────────────────────
 function HeroA4({
@@ -81,21 +72,11 @@ function HeroA4({
 
         {/* Right: TOC */}
         <div>
-          <div className="v3-toc-title">{t("hero.contents")}</div>
-          <div className="v3-toc">
-            {tocEntries.map((entry) => (
-              <a key={entry.n} href={`#${entry.id}`} className="v3-cv-toc-row">
-                <span className="v3-toc-num">§{entry.n}</span>
-                <span>
-                  <span className="v3-cv-toc-label">{entry.t}</span>
-                  <span className="v3-cv-toc-sub v3-toc-sub-strong">
-                    — {entry.s}
-                  </span>
-                </span>
-                <span className="v3-toc-arrow">↓</span>
-              </a>
-            ))}
-          </div>
+          <ContentsIndex
+            title={t("hero.contents")}
+            entries={tocEntries}
+            strongSubtitles
+          />
         </div>
       </div>
     </section>
@@ -123,18 +104,7 @@ function HeroBtn({
 
 // ─── Impact 4-stat strip ──────────────────────────────────────────────────────
 function ImpactStrip({ impact }: { impact: Array<{ k: string; v: string }> }) {
-  return (
-    <section className="v3-impact v3-container">
-      <div className="v3-impact-grid">
-        {impact.map((x, i) => (
-          <div key={i} className="v3-impact-cell">
-            <div className="v3-impact-stat">{x.k}</div>
-            <div className="v3-impact-caption">{x.v}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return <StatStrip items={impact} className="v3-container" />;
 }
 
 // ─── §01 TL;DR ───────────────────────────────────────────────────────────────
@@ -403,17 +373,17 @@ function ContactBlock({ t }: { t: T }) {
             {(
               [
                 {
-                  href: "mailto:vicente@opa.so",
+                  href: mailto,
                   label: t("contact.email"),
                   external: false,
                 },
                 {
-                  href: "https://linkedin.com/in/vicenteopaso",
+                  href: identity.linkedin,
                   label: t("contact.linkedin"),
                   external: true,
                 },
                 {
-                  href: "https://github.com/vicenteopaso",
+                  href: identity.github,
                   label: t("contact.github"),
                   external: true,
                 },

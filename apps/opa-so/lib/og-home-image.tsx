@@ -1,3 +1,5 @@
+import { identity } from "@opaso/identity";
+import { ogPalette } from "@opaso/tokens";
 import fs from "fs";
 import { ImageResponse } from "next/og";
 import path from "path";
@@ -53,16 +55,8 @@ const size = {
   height: 630,
 } as const;
 
-const palette = {
-  ink: "#0c0b09",
-  cream: "#f0ebe1",
-  red: "#cf201d",
-  muted: "#8f897f",
-  panelRule: "#cfc7bb", // dark-theme panel divider (on cream bg)
-  panelMuted: "#7d776f", // dark-theme panel muted text (on cream bg)
-  lightPanelRule: "#3a3530", // light-theme panel divider (on ink bg)
-  lightPanelMuted: "#8f897f", // light-theme panel muted text (on ink bg) = palette.muted
-};
+// next/og takes literal colours; they live in @opaso/tokens (ADR-0007).
+const palette = ogPalette;
 
 const homeContentByLocale: Record<
   OgLocale,
@@ -427,7 +421,7 @@ function renderBrandedOgImage({
             {siteConfig.domain}
           </span>
           <span>—</span>
-          <span>vicente@opa.so</span>
+          <span>{identity.email}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <span>EST. 2001</span>

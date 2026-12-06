@@ -2,7 +2,7 @@
 
 Primary site navigation for the v3 brutalist redesign. Renders as a sticky `<header>` containing the wordmark, primary nav links, High Contrast toggle, locale toggle, theme toggle, and a GitHub link to the site's source repository.
 
-**File**: `app/components/BrutalistNav.tsx`
+**File**: `app/components/BrutalistNav.tsx` · composes `SiteHeader`, `ThemeToggle`, `ContrastToggle` and `LanguageSwitch` from `@opaso/ui` with opa.so's links and labels
 
 ## Behaviour
 

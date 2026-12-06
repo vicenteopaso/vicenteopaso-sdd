@@ -16,7 +16,7 @@ For each request, in order:
    - Extensions: `.php`, `.asp(x)`, `.jsp`, `.cgi`, `.env`, `.bak`, `.backup`, `.old`, `.orig`, `.swp`, `.sql`, `.yml`/`.yaml`, `.ini`, `.conf`, `.sh`, `.log`, `.db`, `.sqlite`.
    - `/.well-known/security.txt` is currently in the list too, so it returns 404. Publishing an RFC 9116 `security.txt` is planned and will remove that entry.
 3. **Locale-prefixed paths** (`/en`, `/es`, `/en/...`, `/es/...`) continue to the app. The locale is forwarded as the `x-opaso-locale` request header so `app/global-not-found.tsx` can localize 404s ([ADR-0004](./adr/0004-per-locale-root-layout.md)).
-4. **Everything else** gets a **307** redirect to `/{locale}{path}`. The locale comes from the `preferred-locale` cookie, then `Accept-Language` (by q-value), then `en`.
+4. **Everything else** gets a **307** redirect to `/{locale}{path}`. The locale comes from the shared `opaso-locale` cookie, then the legacy `preferred-locale` cookie, then `Accept-Language` (by q-value), then `en`.
 
 **Why 404 rather than 403?** A 404 doesn't confirm that a path exists, and it gives scanners nothing to distinguish this site from any other.
 

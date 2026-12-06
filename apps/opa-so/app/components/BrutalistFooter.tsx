@@ -1,13 +1,10 @@
 "use client";
 
-import type { Route } from "next";
-import Link from "next/link";
-import React from "react";
+import { SiteFooter, useLocale } from "@opaso/ui";
 
 import { useTranslations } from "@/lib/i18n";
 
-import { useLocale } from "./LocaleProvider";
-
+/** opa.so's footer: the shared shell (@opaso/ui) with opa.so's content. */
 export function BrutalistFooter() {
   const t = useTranslations();
   const { locale } = useLocale();
@@ -22,46 +19,28 @@ export function BrutalistFooter() {
       path: "technical-governance",
     },
     { labelKey: "footer.techStack" as const, path: "tech-stack" },
-  ];
+  ].map((l) => ({ label: t(l.labelKey), href: `/${locale}/${l.path}` }));
 
-  return (
-    <footer className="v3-footer">
-      <div className="v3-footer-inner">
-        <div className="v3-footer-copyright">
-          <span>{t("footer.copyrightName", { year })}</span>
-          <span>
-            {/* Non-breaking space keeps the heart on the same line as the
-                last word when the tagline wraps on mobile. */}
-            {t("footer.copyrightTagline")}
-            {" "}
-            {/* U+FE0E forces the text glyph, so the theme red applies instead
-                of the platform's fixed-colour emoji. */}
-            <span
-              className="v3-footer-heart"
-              role="img"
-              aria-label={t("footer.heartLabel")}
-            >
-              {"❤︎"}
-            </span>
-          </span>
-        </div>
-
-        <div className="v3-footer-links">
-          {footerLinks.map((l, i) => (
-            <React.Fragment key={l.path}>
-              <Link
-                href={`/${locale}/${l.path}` as Route}
-                className="v3-footer-link"
-              >
-                {t(l.labelKey)}
-              </Link>
-              {i < footerLinks.length - 1 && (
-                <span className="v3-footer-sep">|</span>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-    </footer>
+  const copyright = (
+    <>
+      <span>{t("footer.copyrightName", { year })}</span>
+      <span>
+        {/* Non-breaking space keeps the heart on the same line as the
+            last word when the tagline wraps on mobile. */}
+        {t("footer.copyrightTagline")}
+        {" "}
+        {/* U+FE0E forces the text glyph, so the theme red applies instead
+            of the platform's fixed-colour emoji. */}
+        <span
+          className="v3-footer-heart"
+          role="img"
+          aria-label={t("footer.heartLabel")}
+        >
+          {"❤︎"}
+        </span>
+      </span>
+    </>
   );
+
+  return <SiteFooter copyright={copyright} links={footerLinks} />;
 }
