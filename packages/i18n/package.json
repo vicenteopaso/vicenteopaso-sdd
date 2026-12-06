@@ -1,0 +1,24 @@
+{
+  "name": "@opaso/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Locales, Accept-Language negotiation, the locale redirect decision and hreflang helpers for every app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
