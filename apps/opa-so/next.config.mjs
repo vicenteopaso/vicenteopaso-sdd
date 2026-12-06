@@ -96,7 +96,12 @@ const nextConfig = {
   },
   typedRoutes: true,
   // Shared workspace packages ship TypeScript source (ADR-0005).
-  transpilePackages: ["@opaso/tokens"],
+  transpilePackages: [
+    "@opaso/i18n",
+    "@opaso/preferences",
+    "@opaso/tokens",
+    "@opaso/ui",
+  ],
   turbopack: {
     root: workspaceRoot,
   },

@@ -1,0 +1,45 @@
+{
+  "name": "@opaso/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared CSS and components for every app: header shell, footer, theme provider and toggles, language switch, section marker, contents index, stat strip (STYLE-01, STYLE-02).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/base.css": "./src/styles/base.css",
+    "./styles/nav.css": "./src/styles/nav.css",
+    "./styles/footer.css": "./src/styles/footer.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@opaso/i18n": "workspace:*",
+    "@opaso/preferences": "workspace:*",
+    "next-themes": "^0.4.6"
+  },
+  "peerDependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.1",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

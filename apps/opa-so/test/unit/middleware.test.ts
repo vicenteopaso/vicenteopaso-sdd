@@ -4,12 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { config } from "../../proxy";
 
-// Mock the locales module
-vi.mock("../../lib/i18n/locales", () => ({
-  locales: ["en", "es"],
-  LOCALE_REQUEST_HEADER: "x-opaso-locale",
-}));
-
 describe("proxy (middleware)", () => {
   let proxy: (req: NextRequest) => Response | NextResponse;
 
@@ -23,6 +17,7 @@ describe("proxy (middleware)", () => {
     pathname: string,
     acceptLanguage?: string,
     preferredLocale?: string,
+    cookies: Record<string, string> = {},
   ): NextRequest {
     const url = new URL(pathname, "http://localhost:3000");
 
@@ -44,10 +39,12 @@ describe("proxy (middleware)", () => {
       nextUrl: urlWithClone,
       headers,
       cookies: {
-        get: (name: string) =>
-          name === "preferred-locale" && preferredLocale
-            ? { value: preferredLocale }
-            : undefined,
+        get: (name: string) => {
+          if (name === "preferred-locale" && preferredLocale) {
+            return { value: preferredLocale };
+          }
+          return name in cookies ? { value: cookies[name] } : undefined;
+        },
       },
     } as NextRequest;
   }
@@ -68,6 +65,39 @@ describe("proxy (middleware)", () => {
         ).toBe(locale);
       },
     );
+  });
+
+  describe("shared language cookie (PREF-01, ADR-0006)", () => {
+    const location = (req: NextRequest) =>
+      (proxy(req) as NextResponse).headers.get("location");
+
+    it("uses opaso-locale over Accept-Language", () => {
+      expect(
+        location(
+          createMockRequest("/", "en", undefined, { "opaso-locale": "es" }),
+        ),
+      ).toBe("http://localhost:3000/es");
+    });
+
+    it("prefers opaso-locale over the old preferred-locale cookie", () => {
+      expect(
+        location(
+          createMockRequest("/cv", "es", "es", { "opaso-locale": "en" }),
+        ),
+      ).toBe("http://localhost:3000/en/cv");
+    });
+
+    it("falls back to the old cookie when opaso-locale is invalid", () => {
+      expect(
+        location(createMockRequest("/", "en", "es", { "opaso-locale": "fr" })),
+      ).toBe("http://localhost:3000/es");
+    });
+
+    it("keeps the query string on the redirect", () => {
+      expect(location(createMockRequest("/cv?ref=test", "es"))).toBe(
+        "http://localhost:3000/es/cv?ref=test",
+      );
+    });
   });
 
   describe("Spanish locale detection and redirect", () => {

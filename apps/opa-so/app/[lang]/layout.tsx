@@ -1,6 +1,8 @@
 import "../../styles/globals.css";
 
+import { preferencesInitScript } from "@opaso/preferences";
 import { themeColor, tileColor } from "@opaso/tokens";
+import { LocaleProvider, ThemeProvider } from "@opaso/ui";
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import type React from "react";
@@ -11,11 +13,8 @@ import { BrutalistNav } from "@/app/components/BrutalistNav";
 import { ErrorBoundary } from "@/app/components/ErrorBoundary";
 import { GlobalErrorHandler } from "@/app/components/GlobalErrorHandler";
 import { JsonLd } from "@/app/components/JsonLd";
-import { LocaleProvider } from "@/app/components/LocaleProvider";
-import { ThemeProvider } from "@/app/components/ThemeProvider";
 import { WebMcpInit } from "@/app/components/WebMcpInit";
 import { dmSans } from "@/app/fonts/dm-sans";
-import { contrastInitScript } from "@/lib/contrast";
 import { getLocaleFromParams, getTranslations, locales } from "@/lib/i18n";
 import { baseMetadata, getWebsiteJsonLd } from "@/lib/seo";
 
@@ -123,9 +122,11 @@ export default async function RootLayout({
     >
       <head>
         <script
-          // Applies the High Contrast preference before paint, so those
-          // visitors never see the default palette flash (lib/contrast.ts).
-          dangerouslySetInnerHTML={{ __html: contrastInitScript }}
+          // Runs first, before paint and before next-themes: migrates old
+          // preferences to the shared *.opa.so cookies, hands the theme to
+          // next-themes and applies High Contrast, so nothing flashes
+          // (@opaso/preferences, ADR-0006).
+          dangerouslySetInnerHTML={{ __html: preferencesInitScript }}
         />
       </head>
       <body

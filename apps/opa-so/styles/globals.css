@@ -277,12 +277,13 @@ body {
 
 /* ═══════════════════════════════════════════════════════════
    V3 Brutalist Design System — component styles, split by area.
-   Tokens come from @opaso/tokens (imported above). See
-   docs/DESIGN_SYSTEM.md.
+   Tokens come from @opaso/tokens (imported above); the shared primitives,
+   nav and footer from @opaso/ui; the rest is opa.so's own page layout.
+   See docs/DESIGN_SYSTEM.md.
    ═══════════════════════════════════════════════════════════ */
-@import "./v3/base.css";
-@import "./v3/nav.css";
-@import "./v3/footer.css";
+@import "@opaso/ui/styles/base.css";
+@import "@opaso/ui/styles/nav.css";
+@import "@opaso/ui/styles/footer.css";
 @import "./v3/home.css";
 @import "./v3/cv.css";
 @import "./v3/contact-form.css";

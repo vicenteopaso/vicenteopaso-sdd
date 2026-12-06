@@ -1,0 +1,8 @@
+{
+  "extends": "@opaso/config/tsconfig/base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vitest/globals", "@types/node", "@testing-library/jest-dom"]
+  },
+  "include": ["src", "test", "*.ts", "*.mjs"]
+}

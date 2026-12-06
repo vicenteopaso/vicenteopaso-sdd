@@ -1,3 +1,4 @@
+import type * as OpasoUi from "@opaso/ui";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -28,13 +29,10 @@ vi.mock("../../app/components/BrutalistFooter", () => ({
   BrutalistFooter: () => <footer data-testid="footer" />,
 }));
 
-vi.mock("../../app/components/ThemeProvider", () => ({
-  ThemeProvider: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="theme-provider">{children}</div>
-  ),
-}));
-
-vi.mock("../../app/components/LocaleProvider", () => ({
+// The real ThemeProvider renders next-themes' inline script, which the
+// bridge-order test needs.
+vi.mock("@opaso/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof OpasoUi>()),
   LocaleProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="locale-provider">{children}</div>
   ),
@@ -54,13 +52,31 @@ vi.mock("../../app/components/WebMcpInit", () => ({
   WebMcpInit: () => <div data-testid="webmcp-init" />,
 }));
 
+import { preferencesInitScript } from "@opaso/preferences";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import RootLayout, {
   generateMetadata,
   generateStaticParams,
 } from "../../app/[lang]/layout";
-import { contrastInitScript } from "../../lib/contrast";
+
+// next-themes reads the OS theme on mount; jsdom has no matchMedia.
+beforeAll(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({
+      matches: false,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
 
 async function renderLayout(lang: string, children: React.ReactNode = <div />) {
   return RootLayout({ children, params: Promise.resolve({ lang }) });
@@ -104,10 +120,36 @@ describe("RootLayout ([lang])", () => {
     expect(metadata.manifest).toBe("/es/manifest.webmanifest");
   });
 
-  it("applies the High Contrast preference with an inline head script", async () => {
+  it("runs the preferences script first, before next-themes' script (D-03)", async () => {
     const html = renderToStaticMarkup(await renderLayout("en"));
+    const scripts = [
+      ...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
+    ].map(([, body]) => body);
 
-    expect(html).toContain(contrastInitScript);
+    // First script in the document, inside <head>.
+    expect(scripts[0]).toBe(preferencesInitScript);
+    expect(html.indexOf(preferencesInitScript)).toBeLessThan(
+      html.indexOf("</head>"),
+    );
+    // next-themes reads localStorage "theme" in a later inline script, after
+    // the bridge has written the shared cookie's value there.
+    const nextThemesScript = scripts.findIndex(
+      (body, i) => i > 0 && body.includes("localStorage.getItem"),
+    );
+    expect(nextThemesScript).toBeGreaterThan(0);
+  });
+
+  it("takes the browser UI and tile colours from @opaso/tokens", async () => {
+    const { viewport } = await import("../../app/[lang]/layout");
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ lang: "en" }),
+    });
+
+    expect(viewport.themeColor).toEqual([
+      { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
+      { media: "(prefers-color-scheme: dark)", color: "#0d0c0a" },
+    ]);
+    expect(metadata.other?.["msapplication-TileColor"]).toBe("#0d0c0a");
   });
 
   it("wraps children in main content area and includes shell components", async () => {
@@ -118,7 +160,6 @@ describe("RootLayout ([lang])", () => {
     );
     consoleSpy.mockRestore();
 
-    expect(screen.getByTestId("theme-provider")).toBeInTheDocument();
     expect(screen.getByTestId("locale-provider")).toBeInTheDocument();
     expect(screen.getByTestId("global-error-handler")).toBeInTheDocument();
     expect(screen.getByTestId("header")).toBeInTheDocument();
