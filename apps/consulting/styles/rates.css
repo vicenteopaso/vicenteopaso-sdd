@@ -120,6 +120,12 @@
     border-left: 2px solid var(--v3-accent);
   }
 
+  /* The tinted row is inset on both sides: as much room after the last
+     price as before the name. */
+  .c-price-table .c-partner-row td:last-child {
+    padding-right: 12px;
+  }
+
   .c-badge-row {
     display: table;
     margin: 0 0 6px;

@@ -183,7 +183,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 ### 3.7 Consulting app: pages (phases 6–7)
 
 - **PAGE-01**: The landing page has the 11 sections of the brief, in order, with copy word for word from the reference.
-- **PAGE-02**: The rate card has the 5 sections of the brief, in order, with copy word for word from the reference. Terms run Payment, Partner rate, Tier, On-site, Access, IP (D-09). Groups A, B, C and Ad hoc; columns Engagement, Effort, Spain, EU/UK, US; the partner row under the AX Audit with struck-through prices in `<s>`.
+- **PAGE-02**: The rate card has the 5 sections of the brief, in order, with copy word for word from the reference. Terms run Payment, Partner rate, Tier, On-site, Access, IP (D-09). Groups A, B, C and Ad hoc; columns Engagement, Effort, Spain, EU/UK, US; the partner rate inside the AX Audit row, not a row of its own (the owner's change, 2026-12-07): its tag above the name, its note under the scope, and each original price struck through in `<s>` beside the partner price.
 - **PAGE-03**: Semantic HTML: one `<h1>`, `<h2>` per section, `<dl>` for the FAQ, terms and validity box, `<details>` for partner terms, `<ol>` for the process. The price table is a real `<table>` with `<th scope>` headers, because the reference's `div` grid is not accessible as a table.
 - **PAGE-04**: Fluid layout. Every multi-column row stacks at 360 px. Only the rate card table may scroll sideways, inside its own focusable, labelled container.
 - **PAGE-05**: No hard-coded colour, font, size or spacing. Each reference value maps to a token (§5).

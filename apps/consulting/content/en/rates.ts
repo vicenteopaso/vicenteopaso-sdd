@@ -60,7 +60,6 @@ export const rates = {
     free: "Free",
     partnerRow: {
       tag: "PARTNER RATE −{discount}",
-      name: "AX Audit, partner rate",
       note: "Limited places each quarter. See terms.",
     },
   },

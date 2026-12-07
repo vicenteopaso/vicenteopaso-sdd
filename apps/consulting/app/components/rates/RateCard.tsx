@@ -88,15 +88,40 @@ function PriceTable({ locale }: { locale: Locale }) {
                 {group.label}
               </th>
             </tr>
-            {group.rows.map((row) =>
-              row.kind === "engagement" ? (
-                <tr key={row.id} data-engagement={row.id}>
-                  <th scope="row" className="c-engagement-name">
-                    <strong>{row.name}</strong>
-                    <span className="c-scope">{row.scope}</span>
-                  </th>
-                  <td className="c-muted">{row.effort}</td>
-                  {tiers.map((tier) => (
+            {group.rows.map((row) => (
+              // The partner rate sits in its engagement's row: the badge and
+              // note under the name, each price struck out beside the
+              // discounted one.
+              <tr
+                key={row.id}
+                data-engagement={row.id}
+                className={row.partner ? "c-partner-row" : undefined}
+                data-partner-row={row.partner ? "" : undefined}
+              >
+                <th scope="row" className="c-engagement-name">
+                  {row.partner ? (
+                    <span className="c-badge c-badge-row">
+                      {row.partner.tag}
+                    </span>
+                  ) : null}
+                  <strong>{row.name}</strong>
+                  <span className="c-scope">{row.scope}</span>
+                  {row.partner ? (
+                    <span className="c-scope">{row.partner.note}</span>
+                  ) : null}
+                </th>
+                <td className="c-muted">{row.effort}</td>
+                {tiers.map((tier) => {
+                  const partnerPrice = row.partner?.prices[tier];
+                  if (partnerPrice) {
+                    return (
+                      <td key={tier} className="c-num c-price">
+                        <s className="c-was">{partnerPrice.was}</s>{" "}
+                        <span className="c-now">{partnerPrice.now}</span>
+                      </td>
+                    );
+                  }
+                  return (
                     <td
                       key={tier}
                       className={
@@ -107,25 +132,10 @@ function PriceTable({ locale }: { locale: Locale }) {
                     >
                       {row.prices[tier]}
                     </td>
-                  ))}
-                </tr>
-              ) : (
-                <tr key={row.id} className="c-partner-row" data-partner-row>
-                  <th scope="row" className="c-engagement-name">
-                    <span className="c-badge c-badge-row">{row.tag}</span>
-                    <strong>{row.name}</strong>
-                    <span className="c-scope">{row.note}</span>
-                  </th>
-                  <td className="c-muted">{row.effort}</td>
-                  {tiers.map((tier) => (
-                    <td key={tier} className="c-num c-price">
-                      <s className="c-was">{row.prices[tier].was}</s>{" "}
-                      <span className="c-now">{row.prices[tier].now}</span>
-                    </td>
-                  ))}
-                </tr>
-              ),
-            )}
+                  );
+                })}
+              </tr>
+            ))}
           </tbody>
         ))}
       </table>

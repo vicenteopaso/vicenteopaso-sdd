@@ -60,7 +60,6 @@ export const rates = {
     free: "Gratis",
     partnerRow: {
       tag: "TARIFA PARTNER −{discount}",
-      name: "Auditoría AX, tarifa partner",
       note: "Plazas limitadas cada trimestre. Consulte las condiciones.",
     },
   },

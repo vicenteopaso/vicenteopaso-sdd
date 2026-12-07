@@ -251,7 +251,8 @@ const practiceOrder = ["A", "B", "C", "adhoc"] as const;
 
 /**
  * Rate card table, grouped by practice in the order of pricing.ts. The
- * partner row follows the engagement it applies to, only when enabled.
+ * engagement the partner rate applies to carries it in the same row
+ * (`partner`), only when enabled; every other row has `partner: null`.
  */
 export function rateCardGroups(locale: Locale, data: Pricing = sitePricing) {
   const copy = content(locale);
@@ -261,36 +262,28 @@ export function rateCardGroups(locale: Locale, data: Pricing = sitePricing) {
     label: copy.rates.table.groups[practice],
     rows: data.engagements
       .filter((engagement) => engagement.practice === practice)
-      .flatMap((engagement) => {
-        const row = {
-          kind: "engagement" as const,
-          id: engagement.id,
-          name: copy.engagementNames[engagement.id],
-          scope: copy.rates.table.scope[engagement.id],
-          effort: formatEffort(engagement.effort, locale),
-          prices: Object.fromEntries(
-            tiers.map((tier) => [
-              tier,
-              formatPrice(engagement.prices[tier], tier, locale),
-            ]),
-          ) as Record<Tier, string>,
-        };
-        if (partner?.appliesTo !== engagement.id) return [row];
-        return [
-          row,
-          {
-            kind: "partner" as const,
-            id: `${engagement.id}-partner`,
-            tag: fill(copy.rates.table.partnerRow.tag, {
-              discount: partner.discount,
-            }),
-            name: copy.rates.table.partnerRow.name,
-            note: copy.rates.table.partnerRow.note,
-            effort: row.effort,
-            prices: partner.prices,
-          },
-        ];
-      }),
+      .map((engagement) => ({
+        id: engagement.id,
+        name: copy.engagementNames[engagement.id],
+        scope: copy.rates.table.scope[engagement.id],
+        effort: formatEffort(engagement.effort, locale),
+        prices: Object.fromEntries(
+          tiers.map((tier) => [
+            tier,
+            formatPrice(engagement.prices[tier], tier, locale),
+          ]),
+        ) as Record<Tier, string>,
+        partner:
+          partner?.appliesTo === engagement.id
+            ? {
+                tag: fill(copy.rates.table.partnerRow.tag, {
+                  discount: partner.discount,
+                }),
+                note: copy.rates.table.partnerRow.note,
+                prices: partner.prices,
+              }
+            : null,
+      })),
   }));
 }
 
