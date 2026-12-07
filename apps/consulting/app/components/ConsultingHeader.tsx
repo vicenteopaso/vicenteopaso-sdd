@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { content } from "@/content";
 import { uiStrings } from "@/lib/i18n";
 import { landingSectionIds } from "@/lib/landing";
+import { useActiveSection } from "@/lib/use-active-section";
 
 // A refused cookie only means the choice lasts for this page; there is
 // nowhere useful to report it from these pages yet.
@@ -28,32 +29,57 @@ export function ConsultingHeader() {
   const onRateCard = usePathname().endsWith("/rates");
 
   // The landing page shows where the practice works; the rate card says it
-  // is unlisted (both from the design references).
+  // is unlisted (both from the design references). The location's leading
+  // dot turns red, as on opa.so; it is decoration, so screen readers skip it.
+  const meta = onRateCard ? copy.rates.header.badge : copy.home.header.location;
   const brand = (
     <>
       <Link href={`/${locale}` as Route} className="c-wordmark">
-        <span className="c-wordmark-sub">consulting.</span>opa.so
+        consulting<span className="c-wordmark-dot">.</span>
+        <span className="c-wordmark-sub">opa.so</span>
       </Link>
       <span className="v3-nav-meta">
-        {onRateCard ? copy.rates.header.badge : copy.home.header.location}
+        {meta.startsWith("● ") ? (
+          <>
+            <span aria-hidden="true" className="c-nav-dot">
+              ●
+            </span>
+            {meta.slice(1)}
+          </>
+        ) : (
+          meta
+        )}
       </span>
     </>
   );
 
-  // Section anchors only on the landing page, where the sections are.
+  // Section anchors only on the landing page, where the sections are. The
+  // one being read is marked as the current location.
   const { nav } = copy.home.header;
-  const anchors = onRateCard
+  const sections = onRateCard
     ? []
-    : [
-        { label: nav.practices, href: `#${landingSectionIds.practices}` },
-        { label: nav.engagements, href: `#${landingSectionIds.engagements}` },
-        { label: nav.process, href: `#${landingSectionIds.process}` },
-        { label: nav.contact, href: `#${landingSectionIds.contact}` },
-      ];
+    : ([
+        [nav.practices, landingSectionIds.practices],
+        [nav.engagements, landingSectionIds.engagements],
+        [nav.process, landingSectionIds.process],
+        [nav.contact, landingSectionIds.contact],
+      ] as const);
+  const active = useActiveSection(sections.map(([, id]) => id));
+  const anchors = sections.map(([label, id]) => ({
+    label,
+    href: `#${id}`,
+    current: active === id ? ("location" as const) : undefined,
+  }));
 
   const links = [
     ...anchors,
-    { label: "opa.so ↗", href: `${identity.sites.personal}/${locale}` },
+    // Uppercase like the section links beside it (CSS only, so its
+    // accessible name stays "opa.so").
+    {
+      label: "opa.so ↗",
+      href: `${identity.sites.personal}/${locale}`,
+      className: "c-upper",
+    },
   ];
 
   const controls = (

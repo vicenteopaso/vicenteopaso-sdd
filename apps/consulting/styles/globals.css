@@ -47,6 +47,11 @@
     color: var(--v3-muted);
   }
 
+  .c-wordmark-dot,
+  .c-nav-dot {
+    color: var(--v3-accent-text);
+  }
+
   .c-hero-title {
     margin: 0;
     font-size: var(--v3-display-xl);
