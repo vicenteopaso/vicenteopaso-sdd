@@ -1,6 +1,7 @@
 /**
  * Rate card copy (Spanish), translated from en/rates.ts (ES-01, ES-02).
- * Needs native review (ES-05). Placeholders: {days}, {discount}; the
+ * Native review done and approved by the owner (ES-05, 2026-12-07).
+ * Placeholders: {days}, {discount}; the
  * validity date comes from pricing.validUntil.
  */
 export const rates = {

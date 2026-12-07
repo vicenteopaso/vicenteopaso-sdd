@@ -1,6 +1,6 @@
 # ADR-0011: Public MCP Server Serves Landing-Page Data Only
 
-**Status**: Proposed
+**Status**: Accepted
 
 **Date**: 2026-12-07
 
@@ -62,7 +62,7 @@ An MCP server with no auth hands its data to every agent that asks, and agents r
 - **Good**: Changing a price, the partner switch or a booking link in `content/` changes the server too.
 - **Bad**: Agents cannot quote most prices; they point the reader to the rate card or the booking link.
 - **Bad**: The rate limit is per instance, so a client spread across instances gets more than 60 a minute. Acceptable for read-only, cacheable data; Vercel's firewall is the next step if abuse appears.
-- **Neutral**: "Bajo petición (tarifas)" is new Spanish copy, outside the design references, pending owner approval.
+- **Neutral**: "Bajo petición (tarifas)" is new Spanish copy, outside the design references, approved by the owner with the Spanish review (2026-12-07).
 
 ## Pros and Cons of the Options
 
