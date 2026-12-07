@@ -80,6 +80,7 @@ const TEXT_PAIRS = [
   ["--v3-accent-text", "--v3-elevated"],
   ["--v3-on-accent", "--v3-accent"],
   ["--v3-accent-inverse", "--v3-fg"],
+  ["--v3-accent-inverse-text", "--v3-fg"],
 ] as const;
 
 describe.each(["light", "dark"] as const)("%s theme", (theme) => {
@@ -115,6 +116,7 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
       ["--v3-muted", "--v3-bg"],
       ["--v3-muted", "--v3-elevated"],
       ["--v3-on-accent", "--v3-accent"],
+      ["--v3-accent-inverse-text", "--v3-fg"],
     ] as const)("%s on %s meets 4.5:1", (fg, bg) => {
       expect(ratio(normal, fg, bg)).toBeGreaterThanOrEqual(4.5);
     });
