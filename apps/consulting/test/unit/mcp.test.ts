@@ -263,15 +263,15 @@ describe("data rule (MCP-03, ADR-0011)", () => {
       const shown = landingEngagements(locale)
         .map((row) => row.price)
         .join("\n");
+      // The partner prices sit in the AX Audit row, beside its own.
       const prices = rateCardGroups(locale).flatMap((group) =>
-        group.rows.flatMap((row) => Object.values(row.prices)),
+        group.rows.flatMap((row) => [
+          ...Object.values(row.prices),
+          ...Object.values(row.partner?.prices ?? {}).map(({ now }) => now),
+        ]),
       );
       const hidden = [
-        ...new Set(
-          prices
-            .map((price) => (typeof price === "string" ? price : price.now))
-            .filter((price) => !shown.includes(price)),
-        ),
+        ...new Set(prices.filter((price) => !shown.includes(price))),
       ];
       expect(hidden.length).toBeGreaterThan(5);
       for (const price of hidden) expect(output).not.toContain(price);
