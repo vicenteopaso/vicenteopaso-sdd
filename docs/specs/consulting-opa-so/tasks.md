@@ -65,13 +65,13 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 6: landing page (EN)
 
-- [ ] T6.1 Sections 1–11 in order, semantic HTML, fluid (PAGE-01, PAGE-03, PAGE-04)
-- [ ] T6.2 Booking link component: real link, embed on first click, theme passed, plain link in High Contrast (BOOK-02, BOOK-03)
-- [ ] T6.3 Check Cal.com embed docs for booking tagging and origins; record in the ledger (BOOK-04, BOOK-05, A-05 to A-07)
-- [ ] T6.4 Fallback email beside each booking button (BOOK-06)
-- [ ] T6.5 E2E: anchors, booking `href`, no embed request before click, iframe after click, High Contrast link
-- [ ] T6.6 Visual tests: four modes, 360 px and 1280 px; axe on all of them (D-05, D-06)
-- [ ] T6.7 ADR-0009
+- [x] T6.1 Sections 1–11 in order, semantic HTML, fluid (PAGE-01, PAGE-03, PAGE-04)
+- [x] T6.2 Booking link component: real link, embed on first click, theme passed, plain link in High Contrast (BOOK-02, BOOK-03)
+- [x] T6.3 Check Cal.com embed docs for booking tagging and origins; record in the ledger (BOOK-04, BOOK-05, A-05 to A-07)
+- [x] T6.4 Fallback email beside each booking button (BOOK-06)
+- [x] T6.5 E2E: anchors, booking `href`, no embed request before click, iframe after click, High Contrast link
+- [x] T6.6 Visual tests: four modes, 360 px and 1280 px; axe on all of them (D-05, D-06)
+- [x] T6.7 ADR-0009
 
 ## Phase 7: rate card (EN)
 

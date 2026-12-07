@@ -370,6 +370,12 @@ Each assumption is checked in the phase shown, and the ledger is carried forward
 | A-11 | No other app or tool reads the `preferred-locale` cookie.                                                                                       | 3              |
 | A-12 | `next-themes` 0.4 reads `localStorage.theme` in its inline script after a `<head>` script has run, so the bridge in D-03 works without a flash. | 3              |
 
+### Results
+
+- **A-05 (phase 6): holds.** The embed config takes `metadata[key]` values, which Cal.com stores on the booking and sends in webhooks, and the five standard UTM parameters, which it stores on the booking for the host to see ([prefill](https://cal.com/help/embedding/prefill-booking-form-embed), [UTM in embeds](https://cal.com/help/embedding/utm-tracking-embed)). Both are used (ADR-0009).
+- **A-06 (phase 6): holds, with `embed.js`.** The docs do not cover loading the script on demand. Read from the live script on 2026-12-07: it reads queued instructions from `window.Cal.q` and supports a `modal` instruction, which the docs do not list. `lib/cal.ts` queues them on the first click; `@calcom/embed-react` is not used.
+- **A-07 (phase 6): partly.** The docs name no CSP origins. The live embed loads its script from `https://app.cal.com` and frames the booking page from `https://app.cal.com`, even with `init` origin `https://cal.com`. It makes no fetch calls of its own. The CSP adds `https://app.cal.com` to `script-src` and `frame-src` only; `https://cal.com` is not needed.
+
 ---
 
 ## 7. Verification
