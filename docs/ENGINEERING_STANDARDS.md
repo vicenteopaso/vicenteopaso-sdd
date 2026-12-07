@@ -136,7 +136,7 @@ This document captures the engineering intent for this repository. It is a **nor
 - **Never commit secrets to the repository** - enforced by automated scanning.
 - All API keys, tokens, and credentials must use environment variables.
 - Client-side variables (`NEXT_PUBLIC_*`) are public - only use for non-sensitive data.
-- API routes protected as appropriate (rate limits, basic origin checks, edge protections).
+- API routes protected as appropriate (input validation, rate limits, bot protection, edge protections).
 - See **[docs/SECURITY_POLICY.md](./SECURITY_POLICY.md)** for comprehensive secrets handling guidance.
 
 ### 4.4 Runtime Guardrails _(implemented)_

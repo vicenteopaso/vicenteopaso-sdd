@@ -72,7 +72,7 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 - [ ] Turnstile verification present where required (`/api/contact`)
 - [ ] Rate limiting maintained on API routes
 - [ ] Honeypot check not bypassed
-- [ ] Domain origin check not removed
+- [ ] Zod input validation not removed
 - [ ] No authentication logic weakened
 
 ### Data Sanitization
@@ -496,7 +496,6 @@ This checklist helps reviewers consistently evaluate AI-authored and human-autho
 - [ ] **Honeypot check**: Honeypot field (`honeypot`) is checked. If filled, the route returns success without forwarding.
 - [ ] **Rate limiting**: `checkRateLimitForKey()` is called with the client IP. Requests return 429 if rate limit exceeded.
   - Rate limit config in `lib/rate-limit.ts` is unchanged or improvements are justified.
-- [ ] **Origin checks**: API routes validate request origin/referer where applicable (e.g., contact route checks domain).
 - [ ] **No secrets in client code**: API keys, tokens, and secrets are never hardcoded in client components or public environment variables.
   - Client uses `NEXT_PUBLIC_*` env vars only for public values (Formspree key, Turnstile site key).
   - Server uses private env vars for secrets (Turnstile secret, Sentry DSN).
@@ -734,7 +733,7 @@ This checklist helps reviewers consistently evaluate AI-authored and human-autho
 | ------------------------------------ | --------------------------- | --------------------------------------------------------------------------- |
 | Type imports not using `import type` | Linting fails               | Change `import { X }` to `import type { X }` when X is only used as a type  |
 | CV page crashes on invalid JSON      | Error handling missing      | Ensure CV parsing has try/catch and fallback UI                             |
-| Contact form bypasses security       | Security weakened           | Verify Turnstile, honeypot, rate limit, and origin checks are intact        |
+| Contact form bypasses security       | Security weakened           | Verify Turnstile, honeypot, rate limit, and Zod validation are intact       |
 | Accessibility violations             | Lighthouse or ESLint errors | Fix semantic HTML, add alt text, ensure keyboard nav, check contrast        |
 | Visual test failures                 | Screenshot diffs            | Use shared utilities, mask dynamic content, update baselines if intentional |
 | Test coverage below 90%              | Coverage report             | Add unit tests for new code                                                 |

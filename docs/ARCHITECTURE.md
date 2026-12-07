@@ -240,53 +240,48 @@ Return HTML to client
 
 ## Contact Flow
 
-The contact form implements defense-in-depth with multiple validation layers:
+opa.so's contact form implements defense-in-depth with multiple validation layers. consulting.opa.so has no form. See [CONTACT_FLOW.md](./CONTACT_FLOW.md) for details.
 
 **Contact Form Submission Flow:**
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Dialog as ContactDialog<br/>(Client Component)
+    participant Form as V3ContactForm<br/>(Client Component)
     participant Turnstile as Cloudflare<br/>Turnstile
     participant API as /api/contact<br/>(API Route)
     participant RateLimit as Rate Limiter
     participant Formspree
-    participant Client
 
-    User->>Dialog: Open contact dialog
-    Dialog->>Turnstile: Load Turnstile widget
-    Turnstile-->>Dialog: Widget loaded
-    User->>Dialog: Fill form (email, message, phone?)
+    User->>Form: Focus the form (#contact)
+    Form->>Turnstile: Load Turnstile widget
+    Turnstile-->>Form: Widget loaded
+    User->>Form: Fill form
     User->>Turnstile: Complete challenge
-    Turnstile-->>Dialog: Token received
-    Dialog->>API: POST with form data + token
+    Turnstile-->>Form: Token received
+    Form->>API: POST with form data + token
 
-    API->>API: Validate request origin
-    API->>API: Check honeypot field
-    API->>RateLimit: Check rate limit (per-IP)
+    API->>API: Validate schema (Zod)
 
-    alt Rate limit exceeded
-        RateLimit-->>API: 429 Too Many Requests
-        API-->>Client: Error: Too many requests
-    else Rate limit OK
-        RateLimit-->>API: OK
-        API->>Turnstile: Verify token
-
-        alt Token invalid
-            Turnstile-->>API: Invalid
-            API-->>Client: 400 Bad Request
-        else Token valid
-            Turnstile-->>API: Valid
-            API->>API: Validate schema (Zod)
-
-            alt Schema invalid
-                API-->>Client: 400 Validation Error
-            else Schema valid
+    alt Schema invalid
+        API-->>Form: 400 Validation Error
+    else Honeypot filled
+        API-->>Form: 200 (silently dropped)
+    else
+        API->>RateLimit: Check rate limit (per-IP)
+        alt Rate limit exceeded
+            RateLimit-->>API: Limit reached
+            API-->>Form: 429 Too Many Requests
+        else Rate limit OK
+            API->>Turnstile: Verify token
+            alt Token invalid
+                Turnstile-->>API: Invalid
+                API-->>Form: 400 Bad Request
+            else Token valid
                 API->>Formspree: Forward form data
                 Formspree-->>API: Success/Error
-                API-->>Client: Return success/error
-                Client-->>User: Show confirmation or error
+                API-->>Form: Return success/error
+                Form-->>User: Show confirmation or error
             end
         end
     end
@@ -295,22 +290,19 @@ sequenceDiagram
 **Text representation:**
 
 ```
-User opens contact dialog
+User focuses the contact form (#contact on the home page)
   ↓
-ContactDialog component loads Cloudflare Turnstile
+V3ContactForm loads Cloudflare Turnstile
   ↓
-User fills form (email, message, optional phone)
-  ↓
-Turnstile challenge completes → token received
+User fills the form; Turnstile challenge completes → token received
   ↓
 Client POSTs to /api/contact
   ↓
-API route validates:
-  - Request origin (domain check)
+API route checks, in order:
+  - Form data schema (Zod)
   - Honeypot field (spam filter)
   - Rate limiting (per-IP)
   - Turnstile token verification
-  - Form data schema (Zod)
   ↓
 If valid: forward to Formspree
   ↓
@@ -321,15 +313,16 @@ Client shows confirmation or error message
 
 **Key files:**
 
-- `app/components/ContactDialog.tsx` - client component with Turnstile integration
+- `app/components/V3ContactForm.tsx` - client component with Turnstile integration
+- `lib/turnstile.ts` - loads Turnstile on first interaction with the form
 - `app/api/contact/route.ts` - API route handler with validation
 - `lib/rate-limit.ts` - in-memory rate limiting (best-effort, per-instance)
 
 **Security measures:**
 
+- Zod schema validation of every field
 - Cloudflare Turnstile verification (CAPTCHA alternative)
 - Honeypot field to catch simple bots
-- Origin/domain validation
 - Rate limiting by client IP
 - Content Security Policy (CSP) headers
 
@@ -338,47 +331,20 @@ Client shows confirmation or error message
 ```mermaid
 graph LR
     User([User Browser])
-    Dialog[ContactDialog<br/>Component]
+    Form[V3ContactForm<br/>Component]
     Turnstile[Cloudflare<br/>Turnstile]
     API[/api/contact<br/>Route]
     Verify[Token<br/>Verification]
     Formspree[Formspree<br/>Email API]
 
-    User -->|Opens dialog| Dialog
-    Dialog <-->|Challenge/Token| Turnstile
-    Dialog -->|POST form data| API
+    User -->|Focuses form| Form
+    Form <-->|Challenge/Token| Turnstile
+    Form -->|POST form data| API
     API -->|Verify token| Verify
     Verify -->|Valid| API
     API -->|Forward email| Formspree
     Formspree -->|Confirmation| API
     API -->|Success/Error| User
-
-    style User fill:#e1f5ff
-    style Dialog fill:#fff4e6
-    style Turnstile fill:#ffe6f0
-    style API fill:#fff4e6
-    style Formspree fill:#e6ffe6
-```
-
-**Text representation:**
-
-```
-┌──────────┐      ┌──────────────┐      ┌─────────────┐
-│  User    │─────▶│ ContactDialog│─────▶│ Cloudflare  │
-│  Browser │      │  Component   │      │ Turnstile   │
-└──────────┘      └──────────────┘      └─────────────┘
-     ▲                    │                     │
-     │                    ▼                     ▼
-     │            ┌──────────────┐      ┌─────────────┐
-     │            │  /api/contact│◀─────│   Token     │
-     │            │  Route       │      │ Verification│
-     │            └──────────────┘      └─────────────┘
-     │                    │
-     │                    ▼
-     │            ┌──────────────┐
-     └────────────│  Formspree   │
-                  │  Email API   │
-                  └──────────────┘
 ```
 
 ## SEO & Metadata
@@ -458,7 +424,7 @@ Browser enforces policies
 
 1. **Network Layer**: Vercel edge network with DDoS protection, CDN caching, HTTPS enforcement
 2. **Application Layer**: CSP, CORS restrictions, input validation (Zod), output sanitization
-3. **API Layer**: Rate limiting, honeypot filter, Turnstile verification, origin checks
+3. **API Layer**: Schema validation, honeypot filter, rate limiting, Turnstile verification
 4. **Monitoring**: Sentry error tracking, Vercel logs, structured logging
 
 **CSP Configuration** (from `next.config.mjs`):

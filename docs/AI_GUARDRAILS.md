@@ -40,7 +40,7 @@ This project embraces AI-first development with strong guardrails to ensure code
 - Bypass Cloudflare Turnstile verification in contact flow
 - Remove or weaken rate limiting in `/api/contact`
 - Disable honeypot spam protection
-- Remove domain origin checks
+- Remove Zod input validation from `/api/contact`
 - Hard-code secrets, API keys, or credentials
 - Weaken Content Security Policy (CSP) or security headers
 - Introduce XSS vulnerabilities (never render raw HTML from content or user input; see [HTML Rendering](#html-rendering))
