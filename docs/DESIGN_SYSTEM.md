@@ -1,6 +1,6 @@
 # Design System Documentation
 
-This document describes the visual design system for the portfolio site, including design tokens, component patterns, and usage guidelines.
+This document describes the visual design system shared by opa.so and consulting.opa.so, including design tokens, component patterns, and usage guidelines.
 
 ## Overview
 
@@ -24,20 +24,15 @@ Comprehensive documentation for all components is available in the [`docs/compon
 
 ### Key Components
 
-- **[ProfileCard](./components/ProfileCard.md)** - User profile with avatar, name, tagline, and action links
-- **[NavigationMenu](./components/NavigationMenu.md)** - Main navigation with theme toggle and contact dialog trigger
-- **[Modal](./components/Modal.md)** - Base modal/dialog component with size variants and analytics
+- **[BrutalistNav](./components/BrutalistNav.md)** - opa.so's navigation, on the shared `SiteHeader` shell
+- **[ContrastToggle](./components/ContrastToggle.md)** - High Contrast switch (`@opaso/ui`, both apps)
+- **[ThemeProvider](./components/ThemeProvider.md)** - Theme provider (`@opaso/ui`, both apps)
+- **[V3ContactForm](./components/V3ContactForm.md)** - opa.so's inline contact form
 - **[ErrorBoundary](./components/ErrorBoundary.md)** - Error boundary wrapper for graceful error handling
 
 ### Full Component List
 
-See the [Component Documentation Index](./components/README.md) for a complete catalog including:
-
-- Layout components (Header, Footer)
-- UI components (Modal, ContactDialog, ProfileCard)
-- Content components (ImpactCards, ReferencesCarousel)
-
-- Policy content pages (Cookie Policy, Privacy Policy, Tech Stack)
+See the [Component Documentation Index](./components/README.md) for the complete catalog: layout, UI, policy content pages and utility components.
 
 Each component doc includes props, states, accessibility notes, usage examples, and testing information.
 
@@ -519,17 +514,9 @@ Error messages styled in accent color:
 
 ---
 
-### Modals & Dialogs
+### Dialogs
 
-The base Modal component is used for dialogs such as ContactDialog. **Policy content (Cookie Policy, Privacy Policy, Tech Stack) is now shown as standalone pages, not in modals.**
-
-**Modal overlay and content styling:**
-
-Overlay: `fixed inset-0 z-50 bg-black/50 backdrop-blur-sm`
-
-Content: `fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[color:var(--border-subtle)] bg-[color:var(--bg-surface)] p-6 shadow-2xl`
-
-See [Modal](./components/Modal.md) for details.
+Neither app has a modal component. Policy content (Cookie Policy, Privacy Policy, Tech Stack) is shown as standalone pages, and consulting.opa.so's booking popup is Cal.com's own embed ([ADR-0009](./adr/0009-cal-com-booking-as-click-loaded-popup.md)).
 
 ---
 
@@ -688,7 +675,8 @@ When creating new components:
 - **Utility classes**: `apps/opa-so/styles/globals.css` (`@layer components`)
 - **Page layout**: `apps/opa-so/styles/v3/` (home, CV, contact form; tokens only)
 - **Theme provider**: `packages/ui/src/ThemeProvider.tsx` (`@opaso/ui`)
-- **Radix components**: `app/components/` (ContactDialog, Modal, NavigationMenu)
+- **consulting.opa.so styles**: `apps/consulting/styles/` (`globals.css`, `landing.css`, `rates.css`; tokens only)
+- **App components**: `apps/opa-so/app/components/`, `apps/consulting/app/components/` (hand-built on native elements; no widget library)
 
 ---
 

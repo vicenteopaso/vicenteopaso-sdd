@@ -60,6 +60,8 @@ These rules provide immediate feedback in your editor and during lint checks.
 
 **Always use environment variables for sensitive configuration.**
 
+Each app keeps its own variables. consulting.opa.so needs none and has no secrets (`apps/consulting/.env.example`); the steps below are for opa.so.
+
 **Local Development:**
 
 1. Copy `.env.example` to `.env.local`:
@@ -126,7 +128,7 @@ There are currently no accepted advisories. The last one, GHSA-vfj7-8cjw-p6xm (`
 
 ### Additional Best Practices
 
-- Use strong Content Security Policy (CSP) headers (configured in `next.config.mjs` from the shared base in `packages/config/security-headers.mjs`; each app passes only the third-party origins it needs, and every other directive and header is the same on every site)
+- Use strong Content Security Policy (CSP) headers (configured in `next.config.mjs` from the shared base in `packages/config/security-headers.mjs`; each app passes only the third-party origins it needs, and every other directive and header is the same on every site. consulting.opa.so adds only `https://app.cal.com`, for the booking embed's script and frame)
 - Enable HTTPS/TLS everywhere (enforced by Vercel)
 - Validate and sanitize all user inputs
 - Use rate limiting for API endpoints

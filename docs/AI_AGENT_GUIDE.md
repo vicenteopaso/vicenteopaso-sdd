@@ -14,29 +14,40 @@ If any instruction conflicts with the Constitution, explain the conflict and ref
 
 ## Quick Reference
 
-| Command            | Purpose                      |
-| ------------------ | ---------------------------- |
-| `pnpm dev`         | Start dev server (port 3000) |
-| `pnpm build`       | Production build             |
-| `pnpm test`        | Unit tests (Vitest)          |
-| `pnpm test:e2e`    | E2E tests (Playwright)       |
-| `pnpm test:visual` | Visual regression tests      |
-| `pnpm lint`        | ESLint                       |
-| `pnpm typecheck`   | TypeScript check             |
-| `pnpm verify`      | Full CI verification         |
+| Command                        | Purpose                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| `pnpm dev`                     | Start dev servers (opa.so 3000, consulting.opa.so 3200) |
+| `pnpm build`                   | Production build                                        |
+| `pnpm test`                    | Unit tests (Vitest)                                     |
+| `pnpm test:e2e`                | E2E tests (Playwright)                                  |
+| `pnpm test:visual`             | Visual regression tests                                 |
+| `pnpm lint`                    | ESLint                                                  |
+| `pnpm typecheck`               | TypeScript check                                        |
+| `pnpm verify`                  | Full CI verification                                    |
+| `pnpm --filter <app> <script>` | One app only (`opa-so` or `consulting`)                 |
 
 ## Project Structure
 
 ```
-app/                  # Next.js App Router (pages, components, API)
-├── [lang]/          # Locale routes (/en, /es)
-├── api/contact/     # Contact form API
-├── components/      # Shared UI components
-content/             # Markdown + JSON content by locale
-lib/                 # Utilities (i18n, SEO, error logging)
-test/                # Unit, E2E, visual tests
-docs/                # Documentation
+apps/opa-so/          # opa.so
+├── app/              # Next.js App Router (pages, components, API)
+│   ├── [lang]/       # Locale routes (/en, /es)
+│   ├── api/contact/  # Contact form API
+│   └── components/   # App UI components
+├── content/          # Markdown + JSON content by locale
+├── lib/              # Utilities (i18n, SEO, error logging)
+└── test/             # Unit, E2E, visual, a11y tests
+apps/consulting/      # consulting.opa.so: landing page and unlisted rate card
+├── app/              # [lang]/ landing, [lang]/rates, llms.txt, components/
+├── content/          # Typed, zod-validated copy and prices (ADR-0010)
+├── lib/              # Cal.com, i18n, metadata, JSON-LD, llms.txt
+└── test/
+packages/             # @opaso/config, tokens, ui, i18n, preferences, identity
+tests/cross-site/     # Both apps together: shared preferences
+docs/                 # Documentation, ADRs (docs/adr), specs (docs/specs)
 ```
+
+Paths in the patterns below are relative to `apps/opa-so/` unless they say otherwise. Shared code goes in a package only when both apps need it; apps import packages by `@opaso/*` name and never import each other (`opaso/workspace-boundaries`).
 
 ## Key Patterns
 
@@ -51,10 +62,17 @@ docs/                # Documentation
 - See `docs/CONTACT_FLOW.md` for full architecture
 - Never bypass: Turnstile, honeypot, rate limiting, or the no-raw-HTML rendering rule
 
+### consulting.opa.so
+
+- Every price lives once, in `apps/consulting/content/pricing.ts`; copy never repeats a price (ADR-0010)
+- The rate card (`/rates`) is unlisted: never link it from the landing page, sitemap or `llms.txt` (ADR-0008)
+- Copy comes word for word from the design references in `docs/design-reference/`; new copy needs the owner's approval
+- No environment variables, secrets or Sentry in this app
+
 ### Testing
 
 - See `docs/TESTING.md` for comprehensive guide
-- 90% coverage threshold enforced
+- Coverage thresholds per app in each `vitest.config.ts` (never below 90%; consulting.opa.so is at 100% lines and branches)
 - Visual tests use shared utilities from `test/visual/utils.ts`
 
 ### Error Handling

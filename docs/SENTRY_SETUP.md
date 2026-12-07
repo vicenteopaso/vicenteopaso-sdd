@@ -1,6 +1,6 @@
 # Sentry Setup Guide
 
-This guide provides step-by-step instructions for configuring Sentry error tracking in this Next.js application.
+This guide provides step-by-step instructions for configuring Sentry error tracking in opa.so (`apps/opa-so`; paths below are relative to it). consulting.opa.so has no Sentry and no environment variables.
 
 ## Prerequisites
 

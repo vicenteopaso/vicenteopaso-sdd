@@ -15,17 +15,19 @@ These instructions are for AI agents contributing to this repository. Follow the
 
 ## Project Architecture & Key Patterns
 
+- **Repository**: pnpm + Turborepo monorepo. Two apps: `apps/opa-so` (opa.so, personal site and CV) and `apps/consulting` (consulting.opa.so, landing page and unlisted rate card). Shared packages in `packages/` (`@opaso/config`, `tokens`, `ui`, `i18n`, `preferences`, `identity`); apps import them by name and never import each other. The paths below are relative to `apps/opa-so/` unless they say otherwise.
 - **Framework**: Next.js (App Router, server components by default)
 - **Language**: TypeScript (strict mode), React 19
 - **Styling**: Tailwind CSS v4, theming via next-themes
-- **Content**: Markdown files in `content/[locale]/` (About, CV, policies). CV uses frontmatter in `content/[locale]/cv.md` plus structured JSON in `content/[locale]/cv.json`
+- **Content (opa.so)**: Markdown files in `content/[locale]/` (About, CV, policies). CV uses frontmatter in `content/[locale]/cv.md` plus structured JSON in `content/[locale]/cv.json`
 - **Testing**: Vitest (unit, `test/unit/`), Playwright (E2E, `test/e2e/`), Playwright visual regression (`test/visual/`)
-- **Deployment**: Vercel (see `docs/DEPLOYMENT.md`)
+- **Content (consulting.opa.so)**: zod-validated TypeScript in `apps/consulting/content/`; every price once, in `pricing.ts` (ADR-0010). The rate card is unlisted: never link it from the landing page, sitemap or `llms.txt` (ADR-0008). No environment variables or secrets.
+- **Deployment**: Vercel, one project per app (see `docs/DEPLOYMENT.md`)
 
 ### Major Flows & Boundaries
 
 - **Content loading**: Pages in `app/[lang]/` read markdown/JSON from `content/[locale]/` at build time. Do not break CV JSON parsing or error fallback in `app/[lang]/cv/page.tsx`.
-- **Contact form**: Client dialog (Turnstile widget) → `/api/contact` route handler → Formspree. Never bypass honeypot, Turnstile, or rate limiting in `app/api/contact/route.ts`.
+- **Contact form (opa.so)**: `V3ContactForm` (Turnstile widget) → `/api/contact` route handler → Formspree. Never bypass honeypot, Turnstile, or rate limiting in `app/api/contact/route.ts`.
 - **i18n**: Use `lib/i18n/` for locale detection and translation. All routes/content are locale-aware.
 - **SEO**: Use `lib/seo.ts` for metadata, Open Graph, and JSON-LD. Update `metadata` exports as needed.
 - **Error handling**: Use `ErrorBoundary` for UI errors, `logError()`/`logWarning()` from `lib/error-logging` for logging. Never expose stack traces or internal details to users.
@@ -65,12 +67,16 @@ These instructions are for AI agents contributing to this repository. Follow the
 
 ## File/Directory Map
 
-- `app/` – App Router pages, layouts, API routes, shared components
-- `content/` – Markdown/JSON content by locale
-- `lib/` – Utilities: i18n, SEO, error logging, CV schema, rate limiting
-- `test/unit/`, `test/e2e/`, `test/visual/` – Tests (Vitest, Playwright)
-- `styles/` – Tailwind config and global styles
-- `scripts/` – Build, audit, translation, and utility scripts
+- `apps/opa-so/`, `apps/consulting/` – one Next.js app each:
+  - `app/` – App Router pages, layouts, API routes, components
+  - `content/` – Content by locale (opa.so: Markdown/JSON; consulting.opa.so: TypeScript)
+  - `lib/` – Utilities: i18n, SEO, error logging, CV schema, rate limiting
+  - `test/unit/`, `test/e2e/`, `test/visual/`, `test/a11y/` – Tests (Vitest, Playwright)
+  - `styles/` – Global and page styles, on `@opaso/tokens`
+  - `scripts/` – opa.so's audit, translation and utility scripts
+- `packages/` – Shared config, tokens, UI, i18n, preferences, identity
+- `tests/cross-site/` – Both apps together: shared preferences
+- `scripts/` – Repository scripts: secret scan, version sync, PR test check
 
 ## PR expectations
 

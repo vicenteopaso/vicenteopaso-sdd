@@ -15,7 +15,12 @@
 
 # Opa.so
 
-This repo contains the source for my personal site and CV, built with Next.js App Router and a content-first approach. It renders a Home page at the root (`/`) and a structured CV at `/cv` from markdown/JSON content, and includes a spam‑protected contact flow using Cloudflare Turnstile and Formspree.
+This repo is a pnpm + Turborepo monorepo with two Next.js App Router sites that share design tokens, UI, preferences and identity:
+
+- **[opa.so](https://opa.so)** (`apps/opa-so`) – my personal site and CV. A content-first Home page and a structured CV from markdown/JSON content, plus a spam‑protected contact flow using Cloudflare Turnstile and Formspree.
+- **[consulting.opa.so](https://consulting.opa.so)** (`apps/consulting`) – my consulting landing page and an unlisted rate card, with Cal.com booking, in English and Spanish. Its content is typed TypeScript modules ([ADR-0010](./docs/adr/0010-consulting-content-as-typed-modules.md)); it needs no environment variables. See its [spec](./docs/specs/consulting-opa-so/spec.md) and [plan](./docs/specs/consulting-opa-so/plan.md).
+
+A theme, High Contrast mode or language chosen on one site carries over to the other ([ADR-0006](./docs/adr/0006-shared-preference-cookies-next-themes-bridge.md)).
 
 The project is optimized for readability, accessibility, and maintainability, with a focus on composable UI, modern tooling, and strong Developer Experience.
 
@@ -44,18 +49,21 @@ The project is optimized for readability, accessibility, and maintainability, wi
 ![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=000)
 ![pnpm](https://img.shields.io/badge/pnpm-4B3F72?logo=pnpm&logoColor=white)
 
-- **Framework**: Next.js (App Router, `app/` directory, typed routes)
+- **Monorepo**: pnpm workspaces + Turborepo; shared `@opaso/*` packages ([ADR-0005](./docs/adr/0005-monorepo-pnpm-workspaces-turborepo.md))
+- **Framework**: Next.js (App Router, `app/` directory, typed routes), one app per site
 - **Language**: TypeScript, React 19
-- **Styling**: Tailwind CSS v4, custom design tokens, utility classes (e.g. `shell`, `section-card`)
+- **Styling**: Tailwind CSS v4; every colour, font and spacing value comes from `@opaso/tokens` ([ADR-0007](./docs/adr/0007-one-token-source-no-colour-literals.md))
 - **UI components**: hand-built React components on native elements (no third-party widget library)
-- **Theming**: `next-themes` for light/dark mode with `class` attribute on `<html>`
-- **Content**:
+- **Theming**: `next-themes` for light/dark mode, bridged to shared preference cookies by `@opaso/preferences`; High Contrast mode on every page ([ADR-0003](./docs/adr/0003-high-contrast-mode-conforming-alternate.md))
+- **Content (opa.so)**:
   - Markdown files organized by locale (`content/en/`, `content/es/`)
   - About page: `content/[locale]/about.md`
   - CV page: `content/[locale]/cv.md` (markdown + JSON)
   - Pages read content from the filesystem at build time via `fs` + `gray-matter`; `lib/content.ts` validates frontmatter (name/title/slug required) with Zod
   - Shared ReactMarkdown components config in `lib/markdown-components.tsx` for consistent typography on policy/governance docs
-- **Forms / backend**:
+- **Content (consulting.opa.so)**: zod-validated TypeScript modules in `apps/consulting/content/` (copy per locale, one `pricing.ts` for every price)
+- **Booking (consulting.opa.so)**: Cal.com, loaded only on click ([ADR-0009](./docs/adr/0009-cal-com-booking-as-click-loaded-popup.md))
+- **Forms / backend (opa.so)**:
   - Cloudflare Turnstile for bot protection
   - Next.js Route Handler (`app/api/contact/route.ts`) for contact form
   - Formspree as the actual email backend
@@ -80,7 +88,7 @@ AI tools (GitHub Copilot, Cursor) accelerate development while comprehensive doc
 ### How AI-Assisted Development Works
 
 - **Documentation-First**: AI tools reference comprehensive governance documents (`sdd.yaml`, `docs/ENGINEERING_STANDARDS.md`, `docs/ARCHITECTURE.md`) to understand intent, patterns, and constraints.
-- **Quality Gates**: All AI-generated code must pass the same rigorous CI checks as human-written code: linting, type checking, unit tests (90% coverage), E2E tests, accessibility audits, security scans, and Lighthouse performance budgets.
+- **Quality Gates**: All AI-generated code must pass the same rigorous CI checks as human-written code: linting, type checking, unit tests (per-app coverage thresholds, never below 90%), E2E tests, accessibility audits, security scans, and Lighthouse performance budgets.
 - **Security Constraints**: AI cannot bypass security controls (Turnstile verification, rate limiting, input validation, safe HTML rendering) or introduce vulnerabilities. All changes are scanned by CodeQL and dependency audits.
 - **Human Oversight**: Architectural decisions remain human-driven. Security-sensitive changes require manual review. AI suggestions are validated against documented patterns.
 
@@ -89,7 +97,7 @@ AI tools (GitHub Copilot, Cursor) accelerate development while comprehensive doc
 - **[docs/AI_GUARDRAILS.md](./docs/AI_GUARDRAILS.md)** — Constraints, safety measures, and mandatory quality gates for AI-assisted development
 - **[docs/FORBIDDEN_PATTERNS.md](./docs/FORBIDDEN_PATTERNS.md)** — Anti-patterns and prohibited changes (security, accessibility, architecture)
 - **[docs/REVIEW_CHECKLIST.md](./docs/REVIEW_CHECKLIST.md)** — Pre-merge validation checklist for all changes (AI or human)
-- **[content/en/technical-governance.md](./content/en/technical-governance.md)** — How documentation-first engineering enables AI assistance
+- **[apps/opa-so/content/en/technical-governance.md](./apps/opa-so/content/en/technical-governance.md)** — How documentation-first engineering enables AI assistance
 
 ### Contributing Safely
 
@@ -110,12 +118,21 @@ When contributing to this repo (as a human or AI):
 
 The repository is a pnpm workspace run by Turborepo ([ADR-0005](./docs/adr/0005-monorepo-pnpm-workspaces-turborepo.md)):
 
-- `apps/opa-so/` – the opa.so Next.js app (everything listed below).
-- `packages/config/` – `@opaso/config`: shared ESLint (including the workspace-boundaries rule), TypeScript, Vitest, Playwright and Lighthouse bases, and the CI docs-only change detector.
+- `apps/opa-so/` – the opa.so Next.js app (detailed below).
+- `apps/consulting/` – the consulting.opa.so Next.js app (detailed below).
+- `packages/` – shared code, imported by `@opaso/*` name only; which package may import which is enforced by the `opaso/workspace-boundaries` ESLint rule:
+  - `config/` – `@opaso/config`: shared ESLint (including the workspace-boundaries and no-colour-literals rules), TypeScript, Vitest, Playwright and Lighthouse bases, the security-header base, and the CI docs-only change detector.
+  - `tokens/` – `@opaso/tokens`: the only source of colour, font, size and spacing values.
+  - `ui/` – `@opaso/ui`: header shell, footer, `ThemeProvider`, `LocaleProvider`, theme, High Contrast and language toggles, section marker, contents index, stat strip, and shared CSS.
+  - `i18n/` – `@opaso/i18n`: locales, Accept-Language negotiation, the locale redirect decision and hreflang helpers.
+  - `preferences/` – `@opaso/preferences`: shared theme, contrast and language cookies and the before-paint init script.
+  - `identity/` – `@opaso/identity`: name, email, profile and site URLs.
+- `tests/cross-site/` – Playwright suite that runs both production builds and checks that preferences carry across sites.
 - `scripts/` – repository scripts: `scan-secrets.mjs`, `check-version-sync.mjs`, `check-pr-tests.mjs`, `clean-local.mjs`.
-- `turbo.json`, `pnpm-workspace.yaml`, `knip.jsonc`, `.prettierrc`, `.husky/`, `.github/` – workspace-wide tooling.
+- `docs/` – governance and guides; `docs/adr/` (decisions), `docs/specs/` (feature specs, plans and tasks), `docs/design-reference/` (design references).
+- `turbo.json`, `pnpm-workspace.yaml`, `knip.jsonc`, `.prettierrc`, `.husky/`, `.github/`, `sdd.yaml` – workspace-wide tooling and governance.
 
-Inside `apps/opa-so/`:
+### `apps/opa-so/`
 
 - `app/`
   - `global-not-found.tsx` – Localized 404 for unmatched URLs (see ADR-0004).
@@ -129,24 +146,25 @@ Inside `apps/opa-so/`:
     - `accessibility/page.tsx` – Accessibility statement page.
     - `tech-stack/page.tsx` – Technical stack documentation page.
     - `technical-governance/page.tsx` – Technical governance documentation page.
+    - `articles/`, `found-luggage/`, `lost-luggage/` – Articles, and the found-luggage page (`/lost-luggage` redirects to it).
   - `components/`
     - `BrutalistNav.tsx` – Primary v3 navigation: logo, nav links, High Contrast toggle, locale toggle, theme toggle.
     - `BrutalistFooter.tsx` – Primary v3 footer with locale-prefixed policy links.
-    - `ContrastToggle.tsx` – High Contrast switch (WCAG G174 conforming alternate; see ADR-0003).
     - `V3ContactForm.tsx` – Inline contact form (homepage `#contact` section); loads Turnstile on first interaction.
     - `CvRefCard.tsx` / `CvRefsGrid` – CV references 2-column grid with hover-expand overlay.
     - `ContentPageShell.tsx` – Shared wrapper for markdown-backed content pages.
-    - `LocaleProvider.tsx` – Locale context; persists preference cookie and syncs `<html lang>`.
-    - `ThemeProvider.tsx` – Wraps `next-themes` configuration.
     - `ErrorBoundary.tsx`, `GlobalErrorHandler.tsx` – Client error capture routed through `lib/error-logging.ts`.
     - `JsonLd.tsx` – Server-rendered JSON-LD script.
     - `AnalyticsWrapper.tsx` – Vercel Analytics + Speed Insights (skipped under Playwright).
     - `WebMcpInit.tsx` – Registers read-only WebMCP tools for in-browser agents.
     - `FoundLuggageNotifier.tsx` – Fires the found-luggage page visit notification.
-    - `icons.tsx` – Shared SVG icon primitives (currently `ContrastIcon`).
+    - `icons.tsx` – SVG icon primitives.
+    - The High Contrast toggle, theme and locale providers come from `@opaso/ui`.
 
   - `api/contact/route.ts` – Validates and forwards contact form submissions (Turnstile verification + Formspree).
-  - `api/content/[slug]/route.ts` – Serves markdown content (cookie policy, privacy policy, tech stack) as JSON `{ title, body }` for use by pages.
+  - `api/content/[[...parts]]/route.ts` – Serves localized markdown content as JSON `{ title, body }` for tooling and agents.
+  - `api/profile/` – Profile API for agents (see [docs/PROFILE_API.md](./docs/PROFILE_API.md)).
+  - `api/found-luggage-notify/route.ts` – Sends the found-luggage visit alert (Telegram).
 
 - `content/`
   - `en/` – English content (source of truth)
@@ -168,6 +186,7 @@ Inside `apps/opa-so/`:
   - `error-logging.ts` – Centralized error logging with Sentry
   - `markdown-components.tsx` – Shared ReactMarkdown component mappings
   - `rate-limit.ts` – In-memory rate limiting for API routes
+  - `consulting-redirects.mjs` – Permanent redirects from opa.so's old consulting paths to consulting.opa.so
 - `styles/globals.css` – Tailwind CSS v4 setup, design tokens, global typography, layout utilities.
 - `scripts/`
   - `audit-a11y.mjs` – Lightweight, non-blocking accessibility audit (run via the `accessibility.yml` workflow).
@@ -177,6 +196,24 @@ Inside `apps/opa-so/`:
   - `tsconfig.json` – Extends `@opaso/config/tsconfig/nextjs.json`, with path mapping for `@/*`.
   - `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `lighthouserc.js` – the shared `@opaso/config` bases plus opa.so's own exceptions.
   - `vercel.json` – Turns off Vercel Git deployments.
+
+### `apps/consulting/`
+
+- `app/`
+  - `[lang]/page.tsx` – Landing page (`/en`, `/es`): practices, engagements with "from" prices, track record, FAQ and booking.
+  - `[lang]/rates/page.tsx` – Rate card (`/en/rates`, `/es/rates`): unlisted and `noindex`, not secret ([ADR-0008](./docs/adr/0008-rate-card-is-unlisted-not-secret.md)).
+  - `[lang]/opengraph-image.tsx`, `[lang]/rates/opengraph-image.tsx` – OG images per locale.
+  - `global-not-found.tsx`, `sitemap.ts`, `robots.ts`, `llms.txt/route.ts` – 404, sitemap (landing page only), robots and `/llms.txt`.
+  - `components/` – `ConsultingHeader`, `ConsultingFooter`, `BookingLink` (Cal.com popup on click), `landing/LandingPage`, `rates/RateCard`, `SpeedInsightsWrapper`.
+- `content/` – typed, zod-validated content ([ADR-0010](./docs/adr/0010-consulting-content-as-typed-modules.md)):
+  - `pricing.ts` – Every engagement and price, per tier and currency; the partner rate switch.
+  - `site.ts` – Cal.com booking links and the fallback email.
+  - `en/`, `es/` – `home.ts`, `rates.ts`, `shared.ts`: copy per locale (Spanish written by hand, not DeepL).
+  - `schema.ts`, `index.ts` – Schemas, cross-checks and the views pages render.
+- `lib/` – Cal.com loader, i18n, JSON-LD, metadata, OG image, `llms.txt` builder.
+- `styles/` – `globals.css`, `landing.css`, `rates.css`.
+- `proxy.ts` – Locale redirects and shared preference cookies.
+- Config: `next.config.mjs` (security headers), `tsconfig.json`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `lighthouserc.js`, `vercel.json` (Git deployments off).
 
 > Note: content pages that read locale-specific markdown from `content/[locale]/` (e.g., `cv/page.tsx` and the policy/governance pages) load files at build time via `lib/content.ts`’s `loadContentPage()`, which validates frontmatter with Zod. There is no content-layer build step — `content/*.md` is read directly.
 
@@ -188,8 +225,8 @@ Inside `apps/opa-so/`:
 
 ### Prerequisites
 
-- Node.js (LTS recommended)
-- pnpm (preferred package manager for this project)
+- Node.js 24 (`.nvmrc`; `engines` allows `>=24 <25`)
+- pnpm, the version pinned in `package.json` (`packageManager`), via Corepack: `corepack enable`
 
 ### Installation
 
@@ -197,7 +234,7 @@ Inside `apps/opa-so/`:
 pnpm install
 ```
 
-Run every command from the repository root. Root scripts run the matching Turborepo task in every workspace; to target one app, use `pnpm --filter opa-so <script>`.
+Run every command from the repository root. Root scripts run the matching Turborepo task in every workspace; to target one app, use `pnpm --filter opa-so <script>` or `pnpm --filter consulting <script>`.
 
 ### Running the dev server
 
@@ -205,9 +242,14 @@ Run every command from the repository root. Root scripts run the matching Turbor
 pnpm dev
 ```
 
-Then open `http://localhost:3000` in your browser.
+This starts both apps:
 
-The main routes are:
+| App               | URL                     | Only this app                  |
+| ----------------- | ----------------------- | ------------------------------ |
+| opa.so            | `http://localhost:3000` | `pnpm --filter opa-so dev`     |
+| consulting.opa.so | `http://localhost:3200` | `pnpm --filter consulting dev` |
+
+opa.so's main routes are:
 
 - `/` or `/en` – English About page (markdown‑driven, default locale)
 - `/es` – Spanish About page (auto-translated)
@@ -226,11 +268,18 @@ The main routes are:
 - `/api/contact` – Contact form API route
 - `/api/content/[lang]/[slug]` – Localized content API for markdown (pages are server-side rendered; API remains for tooling/AI)
 
+consulting.opa.so's routes are:
+
+- `/` – Redirects to `/en` or `/es` (shared language cookie, then `Accept-Language`)
+- `/en`, `/es` – Landing page
+- `/en/rates`, `/es/rates` – Rate card (unlisted, `noindex`)
+- `/llms.txt`, `/sitemap.xml`, `/robots.txt`
+
 ### Environment Variables & Security
 
 **⚠️ Never commit secrets to the repository.**
 
-This project uses environment variables for all sensitive configuration. Each app keeps its own: see `apps/opa-so/.env.example` for the complete list.
+This project uses environment variables for all sensitive configuration. Each app keeps its own: see `apps/opa-so/.env.example` for the complete list. consulting.opa.so needs none (`apps/consulting/.env.example` says so). See [docs/CONFIGURATION.md](./docs/CONFIGURATION.md).
 
 **Setup for local development:**
 
@@ -242,7 +291,7 @@ cp apps/opa-so/.env.example apps/opa-so/.env.local
 # .env.local is in .gitignore and will not be committed
 ```
 
-**Required variables for full functionality:**
+**Required variables for full functionality (opa.so):**
 
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` – Cloudflare Turnstile public key (contact form)
 - `TURNSTILE_SECRET_KEY` – Cloudflare Turnstile secret key (server-side verification)
@@ -285,13 +334,15 @@ See **[docs/SECURITY_POLICY.md](./docs/SECURITY_POLICY.md)** for comprehensive s
 
 ## SEO and sitemaps
 
-`/sitemap.xml` and `/robots.txt` are generated at build time by `app/sitemap.ts` and `app/robots.ts`. The sitemap lists every path in `INDEXABLE_PATHS` (`lib/seo.ts`) for each locale, with hreflang alternates. Every page also emits a canonical URL and hreflang links. See [docs/SEO_GUIDE.md](./docs/SEO_GUIDE.md).
+In each app, `/sitemap.xml` and `/robots.txt` are generated at build time by `app/sitemap.ts` and `app/robots.ts`. opa.so's sitemap lists every path in `INDEXABLE_PATHS` (`lib/seo.ts`) for each locale, with hreflang alternates; consulting.opa.so's lists the landing page only, never the rate card. Every page also emits a canonical URL and hreflang links. See [docs/SEO_GUIDE.md](./docs/SEO_GUIDE.md).
 
 ---
 
 ## Editing content
 
-Content files are organized by locale in `content/en/` (English source) and `content/es/` (Spanish translations). Spanish content is auto-generated via DeepL when English content changes.
+This section covers opa.so. consulting.opa.so's copy and prices live in `apps/consulting/content/` as TypeScript; see [ADR-0010](./docs/adr/0010-consulting-content-as-typed-modules.md). A price changes in `pricing.ts` only.
+
+opa.so's content files are organized by locale in `content/en/` (English source) and `content/es/` (Spanish translations). Spanish content is auto-generated via DeepL when English content changes.
 
 ### About page (`/en`, `/es`)
 
@@ -336,7 +387,7 @@ If the JSON is invalid or missing, the CV page will:
 
 ## Internationalization (i18n)
 
-The site includes automated translation support using DeepL to generate Spanish translations from English source content.
+opa.so includes automated translation support using DeepL to generate Spanish translations from English source content. consulting.opa.so's Spanish is written by hand in `apps/consulting/content/es/`.
 
 ### Directory structure
 
@@ -357,10 +408,10 @@ The translation workflow is automated via GitHub Actions and only runs when Engl
    DEEPL_API_KEY=your-api-key pnpm translate
    ```
 
-2. **Automated translation** (CI):
-   - Triggered automatically when changes are pushed to `content/en/**` or `i18n/en/**`.
+2. **Translation workflow** (CI, `translate.yml`):
+   - Run manually (**Actions** → **DeepL Translation**); it detects English changes against a base ref you choose.
    - The workflow runs `apps/opa-so/scripts/translate.mjs` (`pnpm translate`) to generate Spanish translations.
-   - Translated files are committed back to the repository.
+   - Translated files are committed back to the repository when the `commit` option is on.
 
 ### Translation script behavior
 
@@ -397,47 +448,16 @@ The translation infrastructure provides full i18n support with automated DeepL t
 
 ## Contact flow
 
-The contact flow is:
+opa.so's contact form (`app/components/V3ContactForm.tsx`, the homepage `#contact` section) posts to `app/api/contact/route.ts`, which:
 
-1. **Client dialog** (`ContactDialog.tsx`)
-   - Radix `Dialog` with:
-     - Required email and message fields.
-     - Optional phone field.
-     - Hidden `website` field (honeypot) for basic spam protection.
-     - Hidden `domain` field, set to `https://opa.so`.
-   - Integrates **Cloudflare Turnstile**:
-     - The Turnstile script is loaded globally in `app/layout.tsx`.
-     - A global `window.onTurnstileSuccess` callback receives the token.
-     - The widget is inserted into a `<div className="cf-turnstile" ...>` container.
-   - On submit, sends `POST /api/contact` with:
-     - `email`, `phone?`, `message`, `domain?`, `turnstileToken`, `honeypot?`.
+- Validates the payload with zod and drops honeypot submissions.
+- Rate-limits per client IP (`lib/rate-limit.ts`): a `429` with `Retry-After`, and no call to external services.
+- Verifies the Cloudflare Turnstile token server-side (the widget loads on first interaction with the form).
+- Forwards the message to Formspree and returns generic error messages only.
 
-2. **API route** (`app/api/contact/route.ts`)
-   - Validates payload with `zod`.
-   - Anti‑spam & origin checks:
-     - If `honeypot` is non‑empty → return `{ ok: true }` and do nothing else.
-     - If `domain` is present and not equal to the allowed domain → `400` error.
-   - Turnstile verification:
-     - Requires `TURNSTILE_SECRET_KEY` in the environment.
-     - Reads client IP from `x-forwarded-for` or `cf-connecting-ip` if present.
-     - Calls `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
-   - **Basic rate limiting**:
-     - Uses a simple in-memory counter (`lib/rate-limit.ts`) keyed by client IP.
-     - Allows a small number of requests per minute and then responds with `429 Too Many Requests`.
-     - Includes a `Retry-After` header and a user-friendly error message, and does **not** call external services when the limit is exceeded.
-   - On success:
-     - Forwards the payload to a Formspree endpoint.
-   - On failure:
-     - Returns appropriate `4xx`/`5xx` responses with generic messages (no internal details leaked).
+It needs `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` and `NEXT_PUBLIC_FORMSPREE_KEY`. See [docs/CONTACT_FLOW.md](./docs/CONTACT_FLOW.md) for the full flow.
 
-### Required environment variables
-
-To enable the contact form:
-
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` – Public site key used on the client.
-- `TURNSTILE_SECRET_KEY` – Secret key used server‑side for Turnstile verification.
-
-The Formspree endpoint is hard‑coded in the route handler; update it there if you change providers or form IDs.
+consulting.opa.so has no form: visitors book through Cal.com or email.
 
 ---
 
@@ -448,18 +468,20 @@ All scripts are defined in `package.json` and intended to be run via pnpm.
 ### Core scripts
 
 ```bash
-# Dev server (Next.js, port 3000)
+# Dev servers for both apps (opa.so on 3000, consulting.opa.so on 3200)
 pnpm dev
 
-# Production build
+# Production build of every app and package
 pnpm build
 
-# Start production server (after `pnpm build`)
+# Start opa.so's production server (after `pnpm build`)
 pnpm start
 
-# Generate sitemap (requires `pnpm build` first)
-pnpm sitemap
+# Start consulting.opa.so's production server (after `pnpm build`)
+pnpm --filter consulting start
 ```
+
+The sitemaps are built with each app (`app/sitemap.ts`); there is no separate sitemap step.
 
 ### Composite scripts
 
@@ -474,7 +496,7 @@ pnpm verify
 ```
 
 - **`reset`** — Cleans build artifacts, caches, and common macOS/iCloud junk files (for example duplicate generated files like `next-env.d 2.ts`), reinstalls dependencies, and rebuilds the project. Use after upgrading dependencies, switching branches with lockfile changes, or when the environment is in an inconsistent state.
-- **`verify`** — Runs the full verification pipeline: install → lint → typecheck → validate:links → test → test:e2e → build. Use before pushing changes to ensure local correctness matches CI expectations. Requires Playwright browsers to be installed (`npx playwright install --with-deps`).
+- **`verify`** — Runs the full verification pipeline, in every workspace: install → lint → format → typecheck → deadcode → audit:secrets → validate:links → test → build → test:e2e → test:a11y → coverage. Use before pushing changes to ensure local correctness matches CI expectations. Requires Playwright browsers to be installed (`npx playwright install --with-deps`).
 
 ### Linting & formatting
 
@@ -512,10 +534,12 @@ pnpm audit:security
 pnpm images:optimize
 pnpm images:check
 
-# Run Lighthouse CI audit
-# ⚠️  This command is designed for CI and will fail locally
-# For local Lighthouse testing: Run `pnpm dev`, open Chrome DevTools → Lighthouse tab
-pnpm audit:lighthouse
+# Find unused files, exports and dependencies (knip)
+pnpm deadcode
+
+# Lighthouse runs in CI only (lighthouse-ci.yml). This prints how to test
+# locally instead: run `pnpm dev`, open Chrome DevTools → Lighthouse tab
+pnpm --filter opa-so audit:lighthouse
 ```
 
 ### Type checking
@@ -527,17 +551,23 @@ pnpm typecheck
 ### Testing
 
 ```bash
-# Unit tests (Vitest, jsdom)
+# Unit tests (Vitest, jsdom), every workspace
 pnpm test
 
-# Watch mode for unit tests
-pnpm test:watch
+# Watch mode for one app's unit tests
+pnpm --filter opa-so test:watch
 
-# End-to-end tests (Playwright)
+# End-to-end tests (Playwright), both apps in turn
 pnpm test:e2e
 
-# End-to-end tests with UI (Playwright)
-pnpm test:e2e:ui
+# opa.so's end-to-end tests with the Playwright UI
+pnpm --filter opa-so test:e2e:ui
+
+# Accessibility tests (axe, Playwright)
+pnpm test:a11y
+
+# Cross-site suite: both production builds, shared preferences
+pnpm turbo run test:cross-site
 
 # Visual regression tests
 pnpm test:visual
@@ -549,18 +579,20 @@ pnpm test:visual:update
 pnpm coverage
 ```
 
-Coverage reports are written to `coverage/unit` and enforced with minimum thresholds for lines, statements, branches, and functions.
+Coverage reports are written to each workspace's `coverage/` folder and enforced with minimum thresholds in each `vitest.config.ts`. The shared base (`packages/config/vitest.mjs`) never allows less than 90%; today:
 
-Some low-level infrastructure and static content wrappers are intentionally excluded from coverage (see `vitest.config.ts`), including:
+| Workspace         | Lines | Statements | Branches | Functions |
+| ----------------- | ----- | ---------- | -------- | --------- |
+| opa.so            | 98%   | 98%        | 93%      | 98%       |
+| consulting.opa.so | 100%  | 99%        | 100%     | 99%       |
+
+Some low-level infrastructure and static content wrappers are intentionally excluded from opa.so's coverage (see `apps/opa-so/vitest.config.ts`), including:
 
 - Build artifacts, scripts, and config files.
 - Static content pages for cookie policy, privacy policy, and tech stack (`app/api/content/**`, `app/cookie-policy/**`, `app/privacy-policy/**`).
 - Visual-only components such as `ImpactCards` where behavior is also validated via higher-level tests.
 
-Before running Playwright tests locally, ensure:
-
-1. The dev server is running (`pnpm dev` on `http://localhost:3000`).
-2. Playwright browsers are installed at least once:
+Playwright starts each app's production server itself: it builds and serves opa.so on port 3100 and consulting.opa.so on port 3200, so the suites don't collide with `pnpm dev`. To reuse a build, set `PLAYWRIGHT_WEB_SERVER_COMMAND` (for example `pnpm start --port 3100`). Install Playwright browsers at least once:
 
 ```bash
 npx playwright install --with-deps
@@ -629,6 +661,7 @@ GitHub Actions workflows in `.github/workflows/` include:
     - build
     - Playwright E2E, visual regression and accessibility tests
   - Uploads Playwright artifacts on failure for debugging
+  - Cross-site suite (`tests/cross-site`) when either app, or a package they share, changed
 - `pr-template.yml`:
   - `pr-template-check`: Validates PR template compliance and ADR links for architecture changes. Runs on PR edits too, in its own workflow so it never cancels `ci.yml`.
 - `update-visual-snapshots.yml`:
@@ -638,14 +671,19 @@ GitHub Actions workflows in `.github/workflows/` include:
   - Runs unit tests with coverage reporting.
   - Uploads coverage artifacts.
 - `lighthouse-ci.yml`:
-  - Runs Lighthouse CI audits for desktop and mobile in parallel: on PRs, the English
-    pages once each; after each merge, every prerendered page in both locales, three
-    runs each. The "Performance Audit" check passes only if both devices pass.
-  - Enforces baseline quality thresholds:
-    - Performance ≥ 90
-    - Accessibility ≥ 90
-    - Best Practices ≥ 90
-    - SEO ≥ 95
+  - Runs Lighthouse CI audits per app (opa.so, consulting.opa.so) and device (desktop,
+    mobile) in parallel: on PRs, the English pages once each; after each merge, every
+    prerendered page in both locales, three runs each. The "Performance Audit" check
+    passes only if every app and device passes.
+  - Enforces minimum category scores (mobile performance warns for now):
+
+    | Category       | opa.so | consulting.opa.so |
+    | -------------- | ------ | ----------------- |
+    | Performance    | 90     | 95                |
+    | Accessibility  | 90     | 100               |
+    | Best Practices | 90     | 95                |
+    | SEO            | 95     | 95                |
+
   - Uploads reports as artifacts and posts a summary comment on PRs.
   - Fails CI when any category score falls below its minimum; individual
     metric budgets (FCP, LCP, CLS, TBT, Speed Index) warn.
@@ -665,6 +703,12 @@ GitHub Actions workflows in `.github/workflows/` include:
     - PRs authored by `vicenteopaso` with the `copilot-automerge` label (intended for safe Copilot-assisted changes).
 - `sync-labels.yml`:
   - Syncs repository labels from `.github/labels.yml` configuration.
+- `sdd-check.yml`:
+  - Validates `sdd.yaml` against `sdd.schema.json` on PRs that change either.
+- `translate.yml`:
+  - Manual DeepL translation of opa.so's English content (see [Internationalization](#internationalization-i18n)).
+- `vercel.yml`:
+  - Builds and deploys each app to its own Vercel project: previews from PRs, production from `main` (see [Deployment](#deployment)).
 
 Dependabot is configured in `.github/dependabot.yml` to open weekly PRs for Node dependencies (via pnpm) and GitHub Actions updates, labeling them as `dependencies` (and `github-actions` for workflow updates) and grouping minor/patch bumps.
 
@@ -724,18 +768,18 @@ With these rules in place, the `automerge.yml` workflow will only merge PRs that
 
 ## Deployment
 
-The app is built in **GitHub Actions** and deployed to **Vercel** as a prebuilt deployment:
+Both apps are built in **GitHub Actions** and deployed to **Vercel** as prebuilt deployments, each to its own Vercel project:
 
 - Preview deployments run from pull requests against `main`
 - Production deployments run from pushes to `main`
 - Build command: `vercel build` (`--prod` for production)
 - Deploy command: `vercel deploy --prebuilt` (`--prod` for production)
-- The Vercel project's Root Directory is `apps/opa-so`.
-- Each deploy runs only when `opa-so` or a package it depends on changed.
-- Vercel Git deployments are disabled in `apps/opa-so/vercel.json` so GitHub Actions is the single deployment path.
+- Root Directories: `apps/opa-so` (opa.so) and `apps/consulting` (consulting.opa.so).
+- Each app deploys only when it, or a package it depends on, changed.
+- Vercel Git deployments are disabled in each app's `vercel.json`, so GitHub Actions is the single deployment path.
 - Environment variables:
-  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` for the contact form
-  - Sentry variables for error tracking (see **[docs/SENTRY_SETUP.md](./docs/SENTRY_SETUP.md)**)
+  - opa.so: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` and `NEXT_PUBLIC_FORMSPREE_KEY` for the contact form, and Sentry variables for error tracking (see **[docs/SENTRY_SETUP.md](./docs/SENTRY_SETUP.md)**)
+  - consulting.opa.so: none
 
 For complete deployment details, required GitHub secrets, manual redeployment instructions, and troubleshooting, see **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)**.
 
@@ -745,6 +789,9 @@ For complete deployment details, required GitHub secrets, manual redeployment in
 
 For deeper context, see:
 
+- **[docs/CONSTITUTION.md](./docs/CONSTITUTION.md)** and **[sdd.yaml](./sdd.yaml)** — Governance invariants and the machine-readable system spec
+- **[docs/adr/](./docs/adr/README.md)** — Architecture decision records
+- **[docs/specs/consulting-opa-so/](./docs/specs/consulting-opa-so/spec.md)** — consulting.opa.so spec, plan and tasks
 - **[docs/AI_AGENT_GUIDE.md](./docs/AI_AGENT_GUIDE.md)** — AI agent quick reference (commands, patterns, constraints)
 - **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** — Design decisions, tech stack justifications, and constraints
 - **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)** — Deployment guide, GitHub Actions workflow, and environment configuration
@@ -761,6 +808,7 @@ For deeper context, see:
 - **[docs/API_PATTERNS.md](./docs/API_PATTERNS.md)** — API route patterns and validation
 - **[docs/CONFIGURATION.md](./docs/CONFIGURATION.md)** — Environment variables and configuration
 - **[docs/SENTRY_SETUP.md](./docs/SENTRY_SETUP.md)** — Comprehensive Sentry configuration and setup guide
+- **[docs/PROFILE_API.md](./docs/PROFILE_API.md)** — opa.so's Profile API for agents
 - **[docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)** — Design tokens, component catalog, and theming
 - **[docs/components/README.md](./docs/components/README.md)** — Component documentation catalog
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Code style, linting, testing guidelines, and PR process

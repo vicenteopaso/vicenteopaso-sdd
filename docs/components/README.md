@@ -1,13 +1,15 @@
 # Component Documentation
 
-This directory contains detailed documentation for all reusable components in the application.
+This directory documents opa.so's components (`apps/opa-so/app/components/`) and the shared ones in `@opaso/ui` (`packages/ui/src/`), which both apps use. Each page names the component's file.
+
+consulting.opa.so's own components (`apps/consulting/app/components/`: `ConsultingHeader`, `ConsultingFooter`, `BookingLink`, `LandingPage`, `RateCard`, `SpeedInsightsWrapper`) are documented in their source comments and in [ADR-0009](../adr/0009-cal-com-booking-as-click-loaded-popup.md) (`BookingLink`).
 
 ## Component Catalog
 
 ### Layout Components (v3 Brutalist)
 
 - **[BrutalistNav](./BrutalistNav.md)** - Primary site navigation: logo, nav links, High Contrast toggle, locale toggle, theme toggle
-- **[ContrastToggle](./ContrastToggle.md)** - High Contrast switch in the nav; the WCAG G174 control for the deeper default reds
+- **[ContrastToggle](./ContrastToggle.md)** (`@opaso/ui`) - High Contrast switch in the nav; the WCAG G174 control for the deeper default reds
 - **[BrutalistFooter](./BrutalistFooter.md)** - Primary site footer with locale-prefixed policy links
 
 ### UI Components
@@ -22,10 +24,10 @@ This directory contains detailed documentation for all reusable components in th
 
 ### Utility Components
 
-- **[LocaleProvider](./LocaleProvider.md)** - Locale context provider; persists preference to cookie and syncs `<html lang>`
+- **[LocaleProvider](./LocaleProvider.md)** (`@opaso/ui`) - Locale context provider; persists preference to cookie and syncs `<html lang>`
 - **[GlobalErrorHandler](./GlobalErrorHandler.md)** - Global error and promise rejection handler
 - **[JsonLd](./JsonLd.md)** - Server-rendered structured data (JSON-LD)
-- **[ThemeProvider](./ThemeProvider.md)** - Theme context provider (light/dark mode)
+- **[ThemeProvider](./ThemeProvider.md)** (`@opaso/ui`) - Theme context provider (light/dark mode)
 - **[Icons](./Icons.md)** - UI icon components
 
 ## Documentation Format
