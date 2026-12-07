@@ -147,6 +147,8 @@ export const homeSchema = z.object({
     secondaryCta: text,
   }),
   contents: z.object({
+    /** The contents list's accessible name. */
+    navLabel: text,
     label: text,
     items: z
       .array(z.object({ number: text, title: text, summary: text }))

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PlaceholderHeading } from "@/app/components/PlaceholderHeading";
+import { LandingPage } from "@/app/components/landing/LandingPage";
 import { localeFromParam } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -15,6 +15,5 @@ export async function generateMetadata({
 }
 
 export default async function HomePage({ params }: PageProps) {
-  const locale = localeFromParam((await params).lang);
-  return <PlaceholderHeading page="home" locale={locale} />;
+  return <LandingPage locale={localeFromParam((await params).lang)} />;
 }

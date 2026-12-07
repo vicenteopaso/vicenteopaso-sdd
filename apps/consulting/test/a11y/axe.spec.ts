@@ -17,30 +17,36 @@ const PRESENTATIONS = [
   { name: "dark, high contrast", theme: "dark", high: true, contrast: true },
 ] as const;
 
+// The two widths of the visual tests (D-06).
+const WIDTHS = [1280, 360] as const;
+
 for (const locale of ["en", "es"] as const) {
   for (const path of ["", "/rates"]) {
     for (const p of PRESENTATIONS) {
-      test(`/${locale}${path} (${p.name}) has no WCAG 2.1 A/AA violations`, async ({
-        page,
-      }) => {
-        await setTheme(page, p.theme);
-        if (p.high) await setContrastHigh(page);
-        await page.goto(`/${locale}${path}`, { waitUntil: "networkidle" });
+      for (const width of WIDTHS) {
+        test(`/${locale}${path} (${p.name}, ${width} px) has no WCAG 2.1 A/AA violations`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 800 });
+          await setTheme(page, p.theme);
+          if (p.high) await setContrastHigh(page);
+          await page.goto(`/${locale}${path}`, { waitUntil: "networkidle" });
 
-        const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
-        if (!p.contrast) builder.disableRules(["color-contrast"]);
-        const { violations } = await builder.analyze();
-        expect(
-          violations.map(
-            (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`,
-          ),
-        ).toEqual([]);
+          const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
+          if (!p.contrast) builder.disableRules(["color-contrast"]);
+          const { violations } = await builder.analyze();
+          expect(
+            violations.map(
+              (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`,
+            ),
+          ).toEqual([]);
 
-        const toggle = page.getByRole("button", {
-          name: uiStrings(locale).highContrast,
+          const toggle = page.getByRole("button", {
+            name: uiStrings(locale).highContrast,
+          });
+          await expect(toggle).toHaveAttribute("aria-pressed", String(p.high));
         });
-        await expect(toggle).toHaveAttribute("aria-pressed", String(p.high));
-      });
+      }
     }
   }
 }

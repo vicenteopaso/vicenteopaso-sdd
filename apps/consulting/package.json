@@ -12,7 +12,9 @@
     "test": "NEXT_TELEMETRY_DISABLED=1 vitest --run",
     "coverage": "NEXT_TELEMETRY_DISABLED=1 vitest run --coverage",
     "test:e2e": "playwright test test/e2e",
-    "test:a11y": "playwright test test/a11y"
+    "test:a11y": "playwright test test/a11y",
+    "test:visual": "playwright test test/visual",
+    "test:visual:update": "playwright test test/visual --update-snapshots"
   },
   "dependencies": {
     "@opaso/i18n": "workspace:*",

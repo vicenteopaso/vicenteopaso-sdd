@@ -28,6 +28,7 @@ export const home = {
     secondaryCta: "SEE ENGAGEMENTS ↓",
   },
   contents: {
+    navLabel: "Contents",
     label: "CONTENTS ——",
     items: [
       { number: "§01", title: "THE PROBLEM", summary: "— Adoption ≠ results" },

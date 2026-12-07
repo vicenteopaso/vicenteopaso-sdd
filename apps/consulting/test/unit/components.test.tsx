@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
 import { PlaceholderHeading } from "@/app/components/PlaceholderHeading";
+import { content } from "@/content";
 import { localeFromParam, uiStrings } from "@/lib/i18n";
 
 import { navigation } from "../setup-vitest";
@@ -42,6 +43,48 @@ describe("ConsultingHeader", () => {
       ).toBeInTheDocument();
     },
   );
+});
+
+describe("ConsultingHeader content per page", () => {
+  const { home, rates } = content("en");
+
+  it("links the landing page's sections and shows where the practice works", () => {
+    inLocale("en", <ConsultingHeader />);
+    const nav = screen.getByRole("navigation", {
+      name: uiStrings("en").mainNav,
+    });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      [home.header.nav.practices, "#practices"],
+      [home.header.nav.engagements, "#services"],
+      [home.header.nav.process, "#process"],
+      [home.header.nav.contact, "#contact"],
+      ["opa.so ↗", "https://opa.so/en"],
+    ]);
+    expect(screen.getByText(home.header.location)).toBeInTheDocument();
+  });
+
+  it("shows the unlisted badge and no section links on the rate card", () => {
+    navigation.pathname = "/es/rates";
+    render(
+      <LocaleProvider initialLocale="es">
+        <ConsultingHeader />
+      </LocaleProvider>,
+    );
+    const nav = screen.getByRole("navigation", {
+      name: uiStrings("es").mainNav,
+    });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["opa.so ↗"]);
+    // English copy on a Spanish page until phase 8, marked as such.
+    expect(screen.getByText(rates.header.badge)).toHaveAttribute("lang", "en");
+  });
 });
 
 describe("ConsultingFooter", () => {
