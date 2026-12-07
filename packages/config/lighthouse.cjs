@@ -80,6 +80,19 @@ function pagesForLocales(pages, appLocales, selected) {
   });
 }
 
+/**
+ * Query string marking the warm-up audit. The first Lighthouse run of a job
+ * meets a cold Chrome and a cold server: on the CI runner its main-thread
+ * work was 2-3x the later runs', and mobile TBT 533-1425 ms against 34-92 ms
+ * for the same page (December 2026). With one run per page that run is the
+ * only sample for the first page, so it failed the TBT budget at random.
+ * So the first page is audited once more, before the rest, under this
+ * query; no assertion matches it, and the PR summary leaves it out.
+ * With more runs, the best run per page is asserted (Lighthouse CI's
+ * default), so no warm-up is added.
+ */
+const WARMUP_QUERY = "lhci-warmup";
+
 /** Regex matching exactly these pages' URLs (LHCI assertMatrix pattern). */
 function urlPattern(origin, list) {
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -157,6 +170,11 @@ function createLighthouseConfig({
     "robots-txt": "warn",
   };
 
+  const numberOfRuns = runsPerPage(process.env.LIGHTHOUSE_RUNS);
+  const urls = pages.map((page) => `${origin}${page.route}`);
+  const warmup =
+    numberOfRuns === 1 && urls.length > 0 ? [`${urls[0]}?${WARMUP_QUERY}`] : [];
+
   return {
     ci: {
       collect: {
@@ -164,8 +182,9 @@ function createLighthouseConfig({
         startServerCommand: `${startCommand} --port ${port}`,
         startServerReadyPattern: "Ready",
         startServerReadyTimeout: 60000,
-        url: pages.map((page) => `${origin}${page.route}`),
-        numberOfRuns: runsPerPage(process.env.LIGHTHOUSE_RUNS),
+        // Lighthouse CI audits the URLs in this order, warm-up first.
+        url: [...warmup, ...urls],
+        numberOfRuns,
         settings: {
           ...presetSettings,
           // Playwright's Chromium, if available (local dev container)
@@ -205,6 +224,7 @@ function createLighthouseConfig({
 }
 
 module.exports = {
+  WARMUP_QUERY,
   createLighthouseConfig,
   pagesForLocales,
   pagesToAudit,
