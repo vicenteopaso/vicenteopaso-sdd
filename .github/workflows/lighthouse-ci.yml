@@ -38,17 +38,20 @@ jobs:
         id: changes
         uses: ./.github/actions/changes
 
-  # One job per device, in parallel. PRs audit the English pages once each
-  # (the Spanish pages share their templates); main audits every page in both
-  # locales, three runs each. Options: packages/config/lighthouse.cjs.
+  # One job per app and device, in parallel. PRs audit the English pages once
+  # each (the Spanish pages share their templates), and only for the apps the
+  # PR affects; main audits every page of every app in both locales, three
+  # runs each. Options: packages/config/lighthouse.cjs and each app's
+  # lighthouserc.js.
   audit:
-    name: Lighthouse (${{ matrix.device }})
+    name: Lighthouse (${{ matrix.app }}, ${{ matrix.device }})
     runs-on: ubuntu-latest
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     strategy:
       fail-fast: false
       matrix:
+        app: [opa-so, consulting]
         device: [desktop, mobile]
     env:
       LIGHTHOUSE_DEVICE: ${{ matrix.device }}
@@ -58,6 +61,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Enable Corepack (pnpm)
         run: corepack enable
@@ -71,18 +76,40 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # On PRs, audit only apps the PR affects (directly or through a
+      # package). If the check itself fails, audit anyway.
+      - name: Check whether ${{ matrix.app }} is affected
+        id: affected
+        env:
+          APP: ${{ matrix.app }}
+          TURBO_SCM_BASE: origin/${{ github.base_ref || 'main' }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif ! list="$(pnpm exec turbo ls --affected --output=json)"; then
+            echo "Could not compute affected packages; auditing."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif echo "$list" | jq -e --arg app "$APP" '.packages.items[] | select(.name == $app)' >/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$APP is not affected; skipping its audit." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build
-        run: pnpm build
+        if: steps.affected.outputs.run == 'true'
+        run: pnpm turbo run build --filter=${{ matrix.app }}
         env:
           NODE_ENV: production
 
       - name: Run Lighthouse CI
+        if: steps.affected.outputs.run == 'true'
         id: lighthouse
         uses: treosh/lighthouse-ci-action@v12
         with:
-          configPath: "./apps/opa-so/lighthouserc.js"
+          configPath: "./apps/${{ matrix.app }}/lighthouserc.js"
           uploadArtifacts: true
-          artifactName: lighthouse-results-${{ matrix.device }}
+          artifactName: lighthouse-results-${{ matrix.app }}-${{ matrix.device }}
           temporaryPublicStorage: true
         env:
           NODE_ENV: production
@@ -93,21 +120,22 @@ jobs:
         if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
         env:
           MANIFEST: ${{ steps.lighthouse.outputs.manifest }}
+          APP: ${{ matrix.app }}
           DEVICE: ${{ matrix.device }}
         run: |
           mkdir -p manifests
-          printf '%s' "$MANIFEST" > "manifests/manifest-$DEVICE.json"
+          printf '%s' "$MANIFEST" > "manifests/manifest-$APP-$DEVICE.json"
 
       - name: Upload the results manifest
         if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: lighthouse-manifest-${{ matrix.device }}
+          name: lighthouse-manifest-${{ matrix.app }}-${{ matrix.device }}
           path: manifests/
           retention-days: 1
 
-  # The required check. Passes only if both device audits passed, or if both
-  # were skipped (documentation-only PR).
+  # The required check. Passes only if every app and device audit passed or
+  # was skipped (documentation-only PR, or an app the PR does not affect).
   performance-audit:
     name: Performance Audit
     runs-on: ubuntu-latest
@@ -141,13 +169,13 @@ jobs:
               } catch (error) {
                 core.warning(`Could not parse the ${label} Lighthouse manifest: ${error}`);
               }
-              if (manifest.length === 0) return `### ${label}\n\nNo results.\n\n`;
+              if (manifest.length === 0) return `#### ${label}\n\nNo results (not affected, or the audit failed before reporting).\n\n`;
               // One row per page, from its representative (median) run.
               const rows = manifest
                 .filter((result) => result.isRepresentativeRun)
                 .map((result) => ({ page: new URL(result.url).pathname, summary: result.summary }))
                 .sort((a, b) => a.page.localeCompare(b.page));
-              let out = `### ${label}\n\n| Page | Perf | A11y | Best | SEO |\n|------|------|------|------|-----|\n`;
+              let out = `#### ${label}\n\n| Page | Perf | A11y | Best | SEO |\n|------|------|------|------|-----|\n`;
               for (const { page, summary } of rows) {
                 out += `| \`${page}\` | ${score(summary, 'performance')} | ${score(summary, 'accessibility')} | ${score(summary, 'best-practices')} | ${score(summary, 'seo')} |\n`;
               }
@@ -156,17 +184,21 @@ jobs:
 
             let comment = '## 🔦 Lighthouse CI Summary\n\n';
             const fs = require('node:fs');
-            const read = (device) => {
+            const read = (app, device) => {
               try {
-                return fs.readFileSync(`manifests/manifest-${device}.json`, 'utf8');
+                return fs.readFileSync(`manifests/manifest-${app}-${device}.json`, 'utf8');
               } catch {
-                // No manifest: that device's audit failed before reporting.
+                // No manifest: the app was not affected, or its audit failed
+                // before reporting.
                 return '';
               }
             };
-            comment += table('Desktop', read('desktop'));
-            comment += table('Mobile', read('mobile'));
-            comment += '**Scope:** PRs audit the English pages once each; `main` audits every page in both locales, median of 3 runs.\n\n';
+            for (const app of ['opa-so', 'consulting']) {
+              comment += `### ${app}\n\n`;
+              comment += table('Desktop', read(app, 'desktop'));
+              comment += table('Mobile', read(app, 'mobile'));
+            }
+            comment += '**Scope:** PRs audit the English pages of each affected app once each; `main` audits every page of both apps in both locales, median of 3 runs.\n\n';
             comment += '**Thresholds (enforced, every audited page, both devices):** Perf ≥90, A11y ≥90, Best ≥90, SEO ≥95, plus Core Web Vitals budgets in `@opaso/config/lighthouse`\n\n';
             comment += `📊 [View full Lighthouse reports](${context.payload.pull_request.html_url}/checks)`;
 
@@ -195,9 +227,9 @@ jobs:
               });
             }
 
-      - name: Fail unless both device audits passed
+      - name: Fail unless every app and device audit passed
         env:
           AUDIT_RESULT: ${{ needs.audit.result }}
         run: |
-          echo "Device audits: $AUDIT_RESULT"
+          echo "App and device audits: $AUDIT_RESULT"
           test "$AUDIT_RESULT" = "success"
