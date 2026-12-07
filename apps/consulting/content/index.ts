@@ -1,0 +1,308 @@
+import type { Locale } from "@opaso/i18n";
+
+import { home as enHome } from "./en/home";
+import { rates as enRates } from "./en/rates";
+import {
+  engagementNames as enEngagementNames,
+  partnerTerms as enPartnerTerms,
+} from "./en/shared";
+import { currencyByTier, pricing as sitePricing, tiers } from "./pricing";
+import {
+  type Effort,
+  type Engagement,
+  engagementNamesSchema,
+  type HomeContent,
+  homeSchema,
+  partnerTermsSchema,
+  type Price,
+  type Pricing,
+  type RatesContent,
+  ratesSchema,
+  type Tier,
+} from "./schema";
+import { booking } from "./site";
+
+/**
+ * The content model (CONT-01, ADR-0010): copy per locale, validated with
+ * zod on import, and the views the pages render. Components read these
+ * views and never format a price, date or booking URL themselves.
+ */
+
+interface LocaleContent {
+  /** The language the copy is written in. */
+  lang: Locale;
+  home: HomeContent;
+  rates: RatesContent;
+  engagementNames: Record<string, string>;
+  partnerTerms: string[];
+}
+
+/** Every id in `ids` must have an entry in `record`, and nothing else. */
+function assertCovers(what: string, record: object, ids: string[]) {
+  const keys = Object.keys(record).sort();
+  const expected = [...ids].sort();
+  if (keys.join() !== expected.join()) {
+    throw new Error(
+      `${what} must cover exactly the engagements in pricing.ts: ${expected.join(", ")} (has ${keys.join(", ")})`,
+    );
+  }
+}
+
+/** Validate one locale's copy and check it against pricing.ts. */
+export function parseLocale(
+  lang: Locale,
+  raw: {
+    home: unknown;
+    rates: unknown;
+    engagementNames: unknown;
+    partnerTerms: unknown;
+  },
+): LocaleContent {
+  const content = {
+    lang,
+    home: homeSchema.parse(raw.home),
+    rates: ratesSchema.parse(raw.rates),
+    engagementNames: engagementNamesSchema.parse(raw.engagementNames),
+    partnerTerms: partnerTermsSchema.parse(raw.partnerTerms),
+  };
+  const ids = sitePricing.engagements.map((engagement) => engagement.id);
+  assertCovers(`${lang} engagement names`, content.engagementNames, ids);
+  assertCovers(`${lang} rate card scope lines`, content.rates.table.scope, ids);
+  for (const row of content.home.engagements.rows) {
+    if (!ids.includes(row.id)) {
+      throw new Error(`${lang} landing row "${row.id}" is not in pricing.ts`);
+    }
+  }
+  return content;
+}
+
+const en = parseLocale("en", {
+  home: enHome,
+  rates: enRates,
+  engagementNames: enEngagementNames,
+  partnerTerms: enPartnerTerms,
+});
+
+/**
+ * Copy for a locale. There is no Spanish copy until phase 8 (ES-01), so
+ * Spanish pages get the English copy, with `lang: "en"` so the page can mark
+ * it for screen readers.
+ */
+export function content(_locale: Locale): LocaleContent {
+  return en;
+}
+
+// ── Formatting ──────────────────────────────────────────────────────────
+
+/** Number and currency formats per UI locale. */
+const numberLocale: Record<Locale, string> = { en: "en-US", es: "es-ES" };
+const dateLocale: Record<Locale, string> = { en: "en-GB", es: "es-ES" };
+
+/** Replace {name} placeholders. A missing value is an error, not a blank. */
+export function fill(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const value = values[key];
+    if (value === undefined) throw new Error(`No value for {${key}}`);
+    return value;
+  });
+}
+
+function money(amount: number, tier: Tier, locale: Locale) {
+  return new Intl.NumberFormat(numberLocale[locale], {
+    style: "currency",
+    currency: currencyByTier[tier],
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function plain(amount: number, locale: Locale) {
+  return new Intl.NumberFormat(numberLocale[locale]).format(amount);
+}
+
+/** "€3,900", "€2,500–4,500", or the locale's word for free. */
+export function formatPrice(price: Price, tier: Tier, locale: Locale): string {
+  switch (price.kind) {
+    case "free":
+      return content(locale).rates.table.free;
+    case "fixed":
+      return money(price.amount, tier, locale);
+    case "range":
+      return `${money(price.min, tier, locale)}–${plain(price.max, locale)}`;
+  }
+}
+
+/** "30 June 2027" */
+export function formatDate(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(dateLocale[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "35%" */
+function formatDiscount(discount: number, locale: Locale): string {
+  return new Intl.NumberFormat(numberLocale[locale], {
+    style: "percent",
+  }).format(discount);
+}
+
+function formatEffort(effort: Effort, locale: Locale): string {
+  const labels = content(locale).rates.table.effort;
+  switch (effort.kind) {
+    case "none":
+      return labels.none;
+    case "days":
+      return fill(labels.days, { days: String(effort.days) });
+    case "perDay":
+      return labels.perDay;
+    case "perMonth":
+      return labels.perMonth;
+  }
+}
+
+// ── Views ───────────────────────────────────────────────────────────────
+
+function engagementById(data: Pricing, id: string): Engagement {
+  const engagement = data.engagements.find((item) => item.id === id);
+  if (!engagement) throw new Error(`Unknown engagement "${id}"`);
+  return engagement;
+}
+
+/**
+ * The partner rate's copy, or null when it is switched off (CONT-04), so
+ * no page can show a part of it by accident.
+ */
+export function partnerRateView(locale: Locale, data: Pricing = sitePricing) {
+  const { partnerRate } = data;
+  if (!partnerRate.enabled) return null;
+  const copy = content(locale);
+  const discount = formatDiscount(partnerRate.discount, locale);
+  const endsOn = formatDate(partnerRate.endsOn, locale);
+  return {
+    appliesTo: partnerRate.appliesTo,
+    discount,
+    tag: fill(copy.home.engagements.partnerTag, { discount }),
+    contactNote: fill(copy.home.contact.partnerNote.body, { discount }),
+    rateCardTerm: fill(copy.rates.terms.partnerRate.detail, { discount }),
+    conditions: copy.partnerTerms.map((term) => fill(term, { endsOn })),
+    prices: Object.fromEntries(
+      tiers.map((tier) => {
+        const original = engagementById(data, partnerRate.appliesTo).prices[
+          tier
+        ];
+        return [
+          tier,
+          {
+            was: formatPrice(original, tier, locale),
+            now: money(partnerRate.prices[tier], tier, locale),
+          },
+        ];
+      }),
+    ) as Record<Tier, { was: string; now: string }>,
+  };
+}
+
+/**
+ * Landing page engagement rows (CONT-03): "Free", "from <Spain price>" for
+ * engagements with publicPrice, "Rate card" for the rest.
+ */
+export function landingEngagements(
+  locale: Locale,
+  data: Pricing = sitePricing,
+) {
+  const copy = content(locale);
+  const partner = partnerRateView(locale, data);
+  return copy.home.engagements.rows.map((row) => {
+    const engagement = engagementById(data, row.id);
+    const spain = engagement.prices.es;
+    let price: string;
+    if (spain.kind === "free") {
+      price = copy.home.engagements.free;
+    } else if (engagement.publicPrice) {
+      price = fill(copy.home.engagements.fromPrice, {
+        price: formatPrice(spain, "es", locale),
+      });
+    } else {
+      price = copy.home.engagements.rateCard;
+    }
+    return {
+      id: row.id,
+      group: row.group,
+      name: copy.engagementNames[row.id],
+      duration: row.duration,
+      outcome: row.outcome,
+      price,
+      partnerTag: partner?.appliesTo === row.id ? partner.tag : null,
+    };
+  });
+}
+
+const practiceOrder = ["A", "B", "C", "adhoc"] as const;
+
+/**
+ * Rate card table, grouped by practice in the order of pricing.ts. The
+ * partner row follows the engagement it applies to, only when enabled.
+ */
+export function rateCardGroups(locale: Locale, data: Pricing = sitePricing) {
+  const copy = content(locale);
+  const partner = partnerRateView(locale, data);
+  return practiceOrder.map((practice) => ({
+    practice,
+    label: copy.rates.table.groups[practice],
+    rows: data.engagements
+      .filter((engagement) => engagement.practice === practice)
+      .flatMap((engagement) => {
+        const row = {
+          kind: "engagement" as const,
+          id: engagement.id,
+          name: copy.engagementNames[engagement.id],
+          scope: copy.rates.table.scope[engagement.id],
+          effort: formatEffort(engagement.effort, locale),
+          prices: Object.fromEntries(
+            tiers.map((tier) => [
+              tier,
+              formatPrice(engagement.prices[tier], tier, locale),
+            ]),
+          ) as Record<Tier, string>,
+        };
+        if (partner?.appliesTo !== engagement.id) return [row];
+        return [
+          row,
+          {
+            kind: "partner" as const,
+            id: `${engagement.id}-partner`,
+            tag: fill(copy.rates.table.partnerRow.tag, {
+              discount: partner.discount,
+            }),
+            name: copy.rates.table.partnerRow.name,
+            note: copy.rates.table.partnerRow.note,
+            effort: row.effort,
+            prices: partner.prices,
+          },
+        ];
+      }),
+  }));
+}
+
+/** "30 June 2027": the rate card's validity. */
+export function rateCardValidUntil(
+  locale: Locale,
+  data: Pricing = sitePricing,
+) {
+  return formatDate(data.validUntil, locale);
+}
+
+/** Which booking page each page's button opens (BOOK-01). */
+export const bookingPage = {
+  home: "healthCheck",
+  rates: "discovery",
+} as const satisfies Record<string, "healthCheck" | "discovery">;
+
+export function bookingUrl(
+  page: keyof typeof bookingPage,
+  locale: Locale,
+): string {
+  return booking[bookingPage[page]][locale];
+}

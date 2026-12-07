@@ -14,7 +14,7 @@ import Link from "next/link";
 import { uiStrings } from "@/lib/i18n";
 
 // A refused cookie only means the choice lasts for this page; there is
-// nowhere useful to report it from a placeholder page.
+// nowhere useful to report it from these pages yet.
 const ignoreSaveFailure = () => undefined;
 
 /** consulting.opa.so's header: the shared shell (@opaso/ui) with its content. */

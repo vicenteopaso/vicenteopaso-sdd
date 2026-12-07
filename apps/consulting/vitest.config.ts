@@ -25,9 +25,9 @@ export default defineConfig({
       ...base.coverage,
       thresholds: {
         lines: 100,
-        statements: 97,
+        statements: 99,
         branches: 100,
-        functions: 90,
+        functions: 97,
         autoUpdate: (newThreshold: number) => Math.floor(newThreshold),
       },
     },

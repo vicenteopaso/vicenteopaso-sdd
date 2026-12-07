@@ -2,17 +2,19 @@ import { type Locale, localizedAlternates } from "@opaso/i18n";
 import { identity } from "@opaso/identity";
 import type { Metadata } from "next";
 
-import { placeholder, type PlaceholderPage } from "@/content/placeholder";
+import { content } from "@/content";
 
-const paths: Record<PlaceholderPage, string> = { home: "", rates: "/rates" };
+type Page = "home" | "rates";
+
+const paths: Record<Page, string> = { home: "", rates: "/rates" };
 
 /**
  * Title, description and hreflang alternates for a page (ROUTE-03). The
  * rate card is unlisted (ROUTE-04): noindex, nofollow, and no alternates
  * that would advertise it.
  */
-export function pageMetadata(page: PlaceholderPage, locale: Locale): Metadata {
-  const { title, description } = placeholder[page];
+export function pageMetadata(page: Page, locale: Locale): Metadata {
+  const { title, description } = content(locale)[page].meta;
   const base: Metadata = {
     metadataBase: new URL(identity.sites.consulting),
     title,
