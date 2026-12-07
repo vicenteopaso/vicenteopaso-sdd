@@ -159,6 +159,12 @@
   /* Space between the nav rule and the first content on every page, so the
      home hero and CV masthead start at the same height. */
   --v3-page-top: 48px;
+  /* Fluid display sizes for page and section headings: from the design
+     references' 76 px, 64 px and 44 px at 1440 px wide, down to sizes that
+     fit a 360 px screen (consulting.opa.so, spec §5.2). */
+  --v3-display-xl: clamp(2.75rem, 8vw, 4.75rem);
+  --v3-display-lg: clamp(2.5rem, 7vw, 4rem);
+  --v3-display-md: clamp(2rem, 5vw, 2.75rem);
 
   /* v3 color tokens — light */
   --v3-bg: #faf8f5;
@@ -174,6 +180,11 @@
      this theme). The deep default red is 2.3:1 there, below the 3:1 floor
      for the large headings that use it; #b91c1c is 3.0:1. */
   --v3-accent-inverse: #b91c1c;
+  /* Small red text (labels, links) on inverted surfaces: the light theme's
+     High Contrast red, 5.1:1 on --v3-fg, because --v3-accent-inverse is
+     3:1 and kept for large headings. The dark theme reuses
+     --v3-accent-inverse, which already passes there. */
+  --v3-accent-inverse-text: #eb4747;
   /* Text on accent-filled surfaces (primary buttons, CTAs). */
   --v3-on-accent: var(--v3-bg);
   --v3-sec: #1d4ed8;
@@ -203,6 +214,7 @@
   /* Inverted surfaces are cream here, where the accent itself reads well:
      6.2:1 by default, 4.0:1 in High Contrast (large headings only). */
   --v3-accent-inverse: var(--v3-accent);
+  --v3-accent-inverse-text: var(--v3-accent-inverse);
   --v3-on-accent: var(--v3-fg);
   --v3-sec: #1d4ed8;
 }

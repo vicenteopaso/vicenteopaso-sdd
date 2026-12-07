@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
-import { PlaceholderHeading } from "@/app/components/PlaceholderHeading";
+import { content } from "@/content";
 import { localeFromParam, uiStrings } from "@/lib/i18n";
 
 import { navigation } from "../setup-vitest";
@@ -44,6 +44,48 @@ describe("ConsultingHeader", () => {
   );
 });
 
+describe("ConsultingHeader content per page", () => {
+  const { home, rates } = content("en");
+
+  it("links the landing page's sections and shows where the practice works", () => {
+    inLocale("en", <ConsultingHeader />);
+    const nav = screen.getByRole("navigation", {
+      name: uiStrings("en").mainNav,
+    });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      [home.header.nav.practices, "#practices"],
+      [home.header.nav.engagements, "#services"],
+      [home.header.nav.process, "#process"],
+      [home.header.nav.contact, "#contact"],
+      ["opa.so ↗", "https://opa.so/en"],
+    ]);
+    expect(screen.getByText(home.header.location)).toBeInTheDocument();
+  });
+
+  it("shows the unlisted badge and no section links on the rate card", () => {
+    navigation.pathname = "/es/rates";
+    render(
+      <LocaleProvider initialLocale="es">
+        <ConsultingHeader />
+      </LocaleProvider>,
+    );
+    const nav = screen.getByRole("navigation", {
+      name: uiStrings("es").mainNav,
+    });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["opa.so ↗"]);
+    // English copy on a Spanish page until phase 8, marked as such.
+    expect(screen.getByText(rates.header.badge)).toHaveAttribute("lang", "en");
+  });
+});
+
 describe("ConsultingFooter", () => {
   it.each(["en", "es"] as const)(
     "links to opa.so's policy pages in %s",
@@ -66,22 +108,6 @@ describe("ConsultingFooter", () => {
       }
     },
   );
-});
-
-describe("PlaceholderHeading", () => {
-  it("renders the English heading without a lang override on /en", () => {
-    render(<PlaceholderHeading page="home" locale="en" />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("AI-native engineering, governed.");
-    expect(h1).not.toHaveAttribute("lang");
-  });
-
-  it("marks the English heading lang=en on the Spanish page", () => {
-    render(<PlaceholderHeading page="rates" locale="es" />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("Fixed scope. Fixed price.");
-    expect(h1).toHaveAttribute("lang", "en");
-  });
 });
 
 describe("localeFromParam", () => {

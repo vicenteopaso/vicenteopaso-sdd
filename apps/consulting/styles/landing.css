@@ -1,0 +1,659 @@
+/* consulting.opa.so landing page (PAGE-01 to PAGE-05). Layout follows
+   docs/design-reference/consulting/design-reference-home.html; every colour
+   is a token (spec §5.1), and the reference's dimmer body text maps to
+   --v3-fg. Rows that sit side by side wrap at narrow widths, so nothing
+   scrolls sideways at 360 px (PAGE-04). */
+
+@layer components {
+  .c-landing {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* ── Shared pieces ─────────────────────────────────────────────────────── */
+  .c-section {
+    padding: 64px 0 40px;
+  }
+
+  .c-split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+  }
+
+  .c-split-main {
+    flex: 3 1 520px;
+    min-width: 0;
+  }
+
+  .c-split-side {
+    flex: 2 1 320px;
+    min-width: 0;
+  }
+
+  .c-split-narrow {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+
+  .c-split-wide {
+    flex: 2 1 560px;
+    min-width: 0;
+  }
+
+  .c-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .c-sec-num {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: 12px;
+  }
+
+  .c-h1 {
+    margin: 0;
+    font-size: var(--v3-display-xl);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .c-h2 {
+    margin: 8px 0 24px;
+    font-size: var(--v3-display-md);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .c-section-head .c-h2 {
+    margin-bottom: 0;
+  }
+
+  .c-h3 {
+    margin: 10px 0 12px;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .c-eyebrow,
+  .c-label {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .c-eyebrow {
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: var(--v3-muted);
+  }
+
+  /* Small red text on the inverted panels (labels, §05, the repo link). */
+  .c-accent-inverse {
+    color: var(--v3-accent-inverse-text);
+  }
+
+  .c-muted {
+    color: var(--v3-muted);
+  }
+
+  .c-lede {
+    max-width: 560px;
+    margin: 24px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  .c-body-text {
+    margin: 0;
+  }
+
+  .c-small {
+    margin: 0 0 20px;
+    font-size: 14px;
+  }
+
+  .c-note {
+    max-width: 440px;
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--v3-muted);
+  }
+
+  /* Inverted block: the lead practice and the track-record panel. */
+  .c-inverse {
+    background: var(--v3-fg);
+    color: var(--v3-bg);
+  }
+
+  .c-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .c-btn {
+    padding: 14px 20px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+
+  .c-fallback-email {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--v3-muted);
+  }
+
+  .c-landing a:focus-visible {
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Hero and contents ─────────────────────────────────────────────────── */
+  .c-hero {
+    padding: 16px 0 56px;
+  }
+
+  .c-hero .c-label {
+    margin-bottom: 12px;
+    color: var(--v3-muted);
+  }
+
+  .c-contents {
+    border: 1px solid var(--v3-rule);
+    font-size: 13px;
+  }
+
+  .c-contents li:not(:last-child) {
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-contents-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 14px 16px;
+    color: var(--v3-fg);
+    text-decoration: none;
+  }
+
+  .c-contents-num {
+    font-family: var(--f-mono);
+    color: var(--v3-accent-text);
+  }
+
+  /* ── Key figures ───────────────────────────────────────────────────────── */
+  .c-figures {
+    border-top: 1px solid var(--v3-fg);
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-figures-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .c-figure {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px;
+    border-right: 1px solid var(--v3-rule);
+  }
+
+  .c-figure:last-child {
+    border-right: none;
+  }
+
+  .c-figure-value {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  .c-figure:first-child .c-figure-value {
+    color: var(--v3-accent-text);
+  }
+
+  .c-figure-label {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--v3-muted);
+  }
+
+  /* ── §01 The problem ───────────────────────────────────────────────────── */
+  .c-stats {
+    border-top: 1px solid var(--v3-rule);
+  }
+
+  .c-stat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: baseline;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-stat-value {
+    flex: 0 0 130px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  .c-stat:last-child .c-stat-value {
+    color: var(--v3-accent-text);
+  }
+
+  .c-stat-claim {
+    flex: 1 1 300px;
+  }
+
+  .c-source {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--v3-muted);
+  }
+
+  /* ── §02 Practices ─────────────────────────────────────────────────────── */
+  .c-practices {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--v3-rule);
+  }
+
+  .c-practice {
+    flex: 1 1 340px;
+    min-width: 0;
+    padding: 32px;
+  }
+
+  .c-practice + .c-practice {
+    border-left: 1px solid var(--v3-rule);
+  }
+
+  .c-practice-summary {
+    margin: 0 0 16px;
+  }
+
+  .c-bullets {
+    margin: 0;
+    padding-left: 18px;
+    list-style: square;
+    font-size: 14px;
+  }
+
+  /* ── §03 Engagements ───────────────────────────────────────────────────── */
+  .c-engagements {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--v3-fg);
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .c-engagements th,
+  .c-engagements td {
+    padding: 14px 16px 14px 0;
+    vertical-align: top;
+  }
+
+  .c-engagements thead th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--v3-muted);
+  }
+
+  .c-engagements thead tr,
+  .c-engagements tbody tr:not(.c-group-row) {
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-group-row th {
+    padding: 22px 0 6px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--v3-accent-text);
+  }
+
+  .c-engagement-name {
+    width: 26%;
+    font-weight: 700;
+  }
+
+  .c-outcome {
+    width: 44%;
+  }
+
+  .c-engagements .c-num {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .c-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 6px;
+    background: var(--v3-accent);
+    color: var(--v3-on-accent);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    vertical-align: middle;
+  }
+
+  .c-footnote {
+    max-width: none;
+    margin-top: 16px;
+    font-size: 11px;
+  }
+
+  .c-partner-terms {
+    max-width: none;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  .c-partner-terms summary {
+    cursor: pointer;
+  }
+
+  .c-partner-terms ul {
+    margin: 8px 0 0;
+    list-style: square;
+    padding-left: 18px;
+    line-height: 1.7;
+  }
+
+  /* ── §04 Process ───────────────────────────────────────────────────────── */
+  .c-steps {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--v3-fg);
+  }
+
+  .c-step {
+    display: flex;
+    flex: 1 1 250px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px;
+    border-right: 1px solid var(--v3-rule);
+  }
+
+  .c-step:first-child {
+    padding-left: 0;
+  }
+
+  .c-step:last-child {
+    border-right: none;
+  }
+
+  .c-step-num {
+    font-family: var(--f-mono);
+    font-size: 12px;
+  }
+
+  .c-step-title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .c-step-detail {
+    font-size: 14px;
+  }
+
+  /* ── §05 Track record ──────────────────────────────────────────────────── */
+  .c-proof {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--v3-rule);
+  }
+
+  .c-proof-panel {
+    flex: 1 1 300px;
+    min-width: 0;
+    padding: 32px;
+  }
+
+  .c-proof-panel .c-label {
+    margin-bottom: 8px;
+  }
+
+  .c-chips {
+    margin-bottom: 20px;
+  }
+
+  .c-proof-panel .v3-chip {
+    border-color: var(--v3-bg);
+  }
+
+  .c-repo-link {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .c-credentials {
+    flex: 2 1 560px;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .c-credential {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 18px 24px;
+  }
+
+  .c-credential:not(:last-child) {
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-credential-name {
+    flex: 0 0 150px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+
+  .c-credential dd {
+    flex: 1 1 300px;
+    margin: 0;
+  }
+
+  /* ── §06 FAQ ───────────────────────────────────────────────────────────── */
+  .c-faq {
+    margin: 0;
+    border-top: 1px solid var(--v3-rule);
+    font-size: 14px;
+  }
+
+  .c-faq-item {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-faq dt {
+    font-weight: 700;
+  }
+
+  .c-faq dd {
+    margin: 6px 0 0;
+  }
+
+  /* ── §07 Contact ───────────────────────────────────────────────────────── */
+  .c-contact {
+    align-items: flex-end;
+    padding-bottom: 72px;
+  }
+
+  .c-partner-note a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .c-partner-note {
+    max-width: 520px;
+    margin: 20px 0 0;
+    padding-left: 14px;
+    border-left: 2px solid var(--v3-accent);
+    font-size: 14px;
+  }
+
+  .c-contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    font-family: var(--f-mono);
+    font-size: 13px;
+  }
+
+  .c-contact-links a:not(.v3-btn) {
+    color: var(--v3-fg);
+  }
+
+  .c-contact-links .c-fallback-email {
+    margin-top: 0;
+  }
+
+  /* ── Narrow screens ────────────────────────────────────────────────────── */
+  /* Header: the location line sits under the wordmark, so the section
+     anchors and toggles keep one row; it drops out where space runs short. */
+  .v3-nav-inner {
+    gap: 24px;
+  }
+
+  .v3-nav-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .v3-nav-meta {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .v3-nav-link {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1024px) {
+    .v3-nav-meta {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .v3-nav-inner {
+      gap: 8px;
+    }
+
+    .c-figure {
+      flex-basis: 140px;
+    }
+
+    /* The contents list in the hero does this job on small screens. */
+    .v3-nav-links a[href^="#"] {
+      display: none;
+    }
+
+    .c-practice + .c-practice {
+      border-top: 1px solid var(--v3-rule);
+      border-left: none;
+    }
+
+    .c-step,
+    .c-step:first-child {
+      padding: 20px 0;
+      border-right: none;
+      border-bottom: 1px solid var(--v3-rule);
+    }
+
+    .c-figure {
+      border-right: none;
+      border-bottom: 1px solid var(--v3-rule);
+    }
+
+    .c-figure-value {
+      font-size: 32px;
+    }
+
+    .c-credential {
+      padding: 16px;
+    }
+
+    /* The engagements table becomes one block per row: name and price on
+       the first line, then duration and outcome. Its cells keep their
+       table semantics in the accessibility tree. */
+    .c-engagements thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .c-engagements tbody tr:not(.c-group-row) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 16px;
+      padding: 14px 0;
+    }
+
+    .c-engagements tbody th,
+    .c-engagements tbody td {
+      padding: 0;
+    }
+
+    .c-engagements .c-engagement-name,
+    .c-engagements .c-outcome {
+      width: auto;
+    }
+
+    .c-engagements tbody td:nth-child(2) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .c-engagements .c-outcome {
+      grid-row: 3;
+      grid-column: 1 / -1;
+    }
+
+    .c-engagements .c-price {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+}

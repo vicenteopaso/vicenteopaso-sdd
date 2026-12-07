@@ -9,8 +9,12 @@
 @import "@opaso/ui/styles/nav.css";
 @import "@opaso/ui/styles/footer.css";
 
-/* consulting.opa.so's own layout. Tokens only (PAGE-05); the placeholder
-   pages are replaced in phases 6 and 7. */
+/* The landing page's sections. */
+@import "./landing.css";
+@import "./rates.css";
+
+/* consulting.opa.so's own layout. Tokens only (PAGE-05); the rate card's
+   placeholder is replaced in phase 7. */
 @layer components {
   .c-body {
     display: flex;
@@ -45,7 +49,7 @@
 
   .c-hero-title {
     margin: 0;
-    font-size: clamp(44px, 8vw, 76px);
+    font-size: var(--v3-display-xl);
     font-weight: 800;
     line-height: 0.98;
     letter-spacing: -0.045em;

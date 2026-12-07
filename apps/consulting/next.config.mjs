@@ -9,10 +9,16 @@ const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const isProd = process.env.NODE_ENV === "production";
 
-// Shared security-header base (packages/config, SEC-01). The scaffold loads
-// nothing from another origin, so it adds none; Cal.com is added with the
-// booking link (phase 6, ADR-0009).
-const securityHeaders = buildSecurityHeaders();
+// Shared security-header base (packages/config, SEC-01) plus the Cal.com
+// origin the booking popup needs (BOOK-05, ADR-0009): app.cal.com serves
+// the embed script and the booking page it frames (checked against the live
+// embed, 2026-12-07). The script makes no requests of its own, so
+// connect-src stays 'self'.
+const cspSources = {
+  script: ["https://app.cal.com"],
+  frame: ["https://app.cal.com"],
+};
+const securityHeaders = buildSecurityHeaders(cspSources);
 
 // The rate card is unlisted, not secret (ROUTE-04): the page's robots meta
 // and this header both say noindex, nofollow.

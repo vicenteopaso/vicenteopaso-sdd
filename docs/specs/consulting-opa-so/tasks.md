@@ -55,33 +55,33 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 5: content model
 
-- [ ] T5.1 `content/schema.ts` (zod) and build-time validation (CONT-01)
-- [ ] T5.2 `site.ts` with booking config; build fails on a missing or non-Cal.com URL (CONT-07)
-- [ ] T5.3 `pricing.ts`: every rate card price, tiers, `publicPrice`, validity, `partnerRate` (CONT-02, CONT-03)
-- [ ] T5.4 `en/home.ts`, `en/rates.ts`, word for word from the references
-- [ ] T5.5 Pricing consistency test (CONT-05)
-- [ ] T5.6 Booking resolution test: each locale and page → the right URL (BOOK-01)
-- [ ] T5.7 ADR-0010
+- [x] T5.1 `content/schema.ts` (zod) and build-time validation (CONT-01)
+- [x] T5.2 `site.ts` with booking config; build fails on a missing or non-Cal.com URL (CONT-07)
+- [x] T5.3 `pricing.ts`: every rate card price, tiers, `publicPrice`, validity, `partnerRate` (CONT-02, CONT-03)
+- [x] T5.4 `en/home.ts`, `en/rates.ts`, word for word from the references
+- [x] T5.5 Pricing consistency test (CONT-05)
+- [x] T5.6 Booking resolution test: each locale and page → the right URL (BOOK-01)
+- [x] T5.7 ADR-0010
 
 ## Phase 6: landing page (EN)
 
-- [ ] T6.1 Sections 1–11 in order, semantic HTML, fluid (PAGE-01, PAGE-03, PAGE-04)
-- [ ] T6.2 Booking link component: real link, embed on first click, theme passed, plain link in High Contrast (BOOK-02, BOOK-03)
-- [ ] T6.3 Check Cal.com embed docs for booking tagging and origins; record in the ledger (BOOK-04, BOOK-05, A-05 to A-07)
-- [ ] T6.4 Fallback email beside each booking button (BOOK-06)
-- [ ] T6.5 E2E: anchors, booking `href`, no embed request before click, iframe after click, High Contrast link
-- [ ] T6.6 Visual tests: four modes, 360 px and 1280 px; axe on all of them (D-05, D-06)
-- [ ] T6.7 ADR-0009
+- [x] T6.1 Sections 1–11 in order, semantic HTML, fluid (PAGE-01, PAGE-03, PAGE-04)
+- [x] T6.2 Booking link component: real link, embed on first click, theme passed, plain link in High Contrast (BOOK-02, BOOK-03)
+- [x] T6.3 Check Cal.com embed docs for booking tagging and origins; record in the ledger (BOOK-04, BOOK-05, A-05 to A-07)
+- [x] T6.4 Fallback email beside each booking button (BOOK-06)
+- [x] T6.5 E2E: anchors, booking `href`, no embed request before click, iframe after click, High Contrast link
+- [x] T6.6 Visual tests: four modes, 360 px and 1280 px; axe on all of them (D-05, D-06)
+- [x] T6.7 ADR-0009
 
 ## Phase 7: rate card (EN)
 
-- [ ] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
-- [ ] T7.2 Validity and currency box, terms `<dl>`: Payment, Partner rate, Tier, On-site, Access, IP (D-09)
-- [ ] T7.3 Discovery booking button (BOOK-01)
-- [ ] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
-- [ ] T7.5 Link crawl: no public page on either app links to `/rates`
-- [ ] T7.6 Partner-rate toggle test removes every partner element on both pages (CONT-04)
-- [ ] T7.7 ADR-0008
+- [x] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
+- [x] T7.2 Validity and currency box, terms `<dl>`: Payment, Partner rate, Tier, On-site, Access, IP (D-09)
+- [x] T7.3 Discovery booking button (BOOK-01)
+- [x] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
+- [x] T7.5 Link crawl: no public page on either app links to `/rates`
+- [x] T7.6 Partner-rate toggle test removes every partner element on both pages (CONT-04)
+- [x] T7.7 ADR-0008
 
 ## Phase 8: Spanish, SEO, headers, budgets
 

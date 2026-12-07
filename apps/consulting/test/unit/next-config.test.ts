@@ -17,10 +17,23 @@ afterEach(() => {
 });
 
 describe("next.config.mjs headers", () => {
-  it("sends the shared security-header base unchanged on every path (SEC-01)", async () => {
+  it("sends the shared security-header base on every path, plus only the Cal.com origin (SEC-01, BOOK-05)", async () => {
     const rules = await headerRules("production");
     const all = rules.find((rule) => rule.source === "/(.*)");
-    expect(all?.headers).toEqual(securityHeaders());
+    expect(all?.headers).toEqual(
+      securityHeaders({
+        script: ["https://app.cal.com"],
+        frame: ["https://app.cal.com"],
+      }),
+    );
+    const csp = all?.headers.find(
+      (h) => h.key === "Content-Security-Policy",
+    )?.value;
+    expect(csp).toContain(
+      "script-src 'self' https://app.cal.com 'unsafe-inline'",
+    );
+    expect(csp).toContain("frame-src https://app.cal.com;");
+    expect(csp).toContain("connect-src 'self';");
   });
 
   it("marks only the rate card noindex, nofollow (ROUTE-04)", async () => {

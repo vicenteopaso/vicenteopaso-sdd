@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PlaceholderHeading } from "@/app/components/PlaceholderHeading";
+import { RateCard } from "@/app/components/rates/RateCard";
 import { localeFromParam } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -16,5 +16,5 @@ export async function generateMetadata({
 
 export default async function RatesPage({ params }: PageProps) {
   const locale = localeFromParam((await params).lang);
-  return <PlaceholderHeading page="rates" locale={locale} />;
+  return <RateCard locale={locale} />;
 }
