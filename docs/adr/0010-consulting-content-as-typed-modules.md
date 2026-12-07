@@ -59,7 +59,7 @@ The Spanish files (`content/es/*`) arrive in phase 8. Until then, Spanish pages 
 ### Rules
 
 - **Copy never repeats data.** Prices, dates and the discount are formatted from `pricing.ts` and filled into placeholders (`{price}`, `{discount}`, `{endsOn}`). `fill` throws on a placeholder with no value.
-- **Components never format.** Pages render views from `content/index.ts`: `landingEngagements`, `rateCardGroups`, `partnerRateView`, `bookingUrl`. These format prices in the page's language, apply the `publicPrice` rule and add the partner row.
+- **Components never format.** Pages render views from `content/index.ts`: `landingEngagements`, `rateCardGroups`, `partnerRateView`, `bookingUrl`. These format prices in the page's language, apply the `publicPrice` rule and add the partner rate to its engagement's row.
 - **The partner rate is all or nothing.** When `partnerRate.enabled` is false, `partnerRateView` returns `null`. The tag, the contact note, the terms and the rate card row all come from it, so none of them can render on its own.
 - **Validation on import.** `pricing.ts`, `site.ts` and `index.ts` parse their data when first imported:
   - Engagement ids are unique.

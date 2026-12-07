@@ -288,7 +288,6 @@ export const ratesSchema = z.object({
     free: text,
     partnerRow: z.object({
       tag: text.includes("{discount}"),
-      name: text,
       note: text,
     }),
   }),

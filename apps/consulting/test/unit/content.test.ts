@@ -130,30 +130,39 @@ describe("rate card prices", () => {
   const rows = Array.from(table?.children ?? []);
 
   it("match the reference row for row, cell for cell", () => {
-    const expected = rows
-      .slice(1)
-      .map((row) =>
-        row.children.length === 0 ? [squash(row.textContent)] : cells(row),
-      );
+    // The reference gives the partner rate a row of its own; the page folds
+    // it into its engagement's row (the owner's change, 2026-12-07): the tag
+    // before the name, the note after the scope, the struck-out prices in
+    // place of the plain ones. Fold the reference the same way.
+    const expected: string[][] = [];
+    for (const row of rows.slice(1)) {
+      if (row.children.length === 0) {
+        expected.push([squash(row.textContent)]);
+      } else if (row.querySelector("s")) {
+        const [tag, , note] = Array.from(
+          row.children[0]?.children ?? [],
+          (el) => squash(el.textContent),
+        );
+        const [name = "", ...rest] = expected.pop() ?? [];
+        const [effort, ...prices] = cells(row).slice(1);
+        expect(rest[0]).toBe(effort);
+        expected.push([`${tag} ${name} ${note}`, rest[0] ?? "", ...prices]);
+      } else {
+        expected.push(cells(row));
+      }
+    }
     const actual = rateCardGroups("en").flatMap((group) => [
       [group.label],
-      ...group.rows.map((row) =>
-        row.kind === "engagement"
-          ? [
-              `${row.name} ${row.scope}`,
-              row.effort,
-              row.prices.es,
-              row.prices.eu,
-              row.prices.us,
-            ]
-          : [
-              `${row.tag} ${row.name} ${row.note}`,
-              row.effort,
-              `${row.prices.es.was} ${row.prices.es.now}`,
-              `${row.prices.eu.was} ${row.prices.eu.now}`,
-              `${row.prices.us.was} ${row.prices.us.now}`,
-            ],
-      ),
+      ...group.rows.map((row) => [
+        row.partner
+          ? `${row.partner.tag} ${row.name} ${row.scope} ${row.partner.note}`
+          : `${row.name} ${row.scope}`,
+        row.effort,
+        ...tiers.map((tier) => {
+          const partner = row.partner?.prices[tier];
+          return partner ? `${partner.was} ${partner.now}` : row.prices[tier];
+        }),
+      ]),
     ]);
     // The reference has no space between adjacent elements; compare
     // without it.
@@ -265,18 +274,14 @@ describe("partnerRate.enabled = false", () => {
     ).toBe(true);
     expect(
       rateCardGroups("en", off).flatMap((group) =>
-        group.rows.filter((row) => row.kind === "partner"),
+        group.rows.filter((row) => row.partner !== null),
       ),
     ).toEqual([]);
   });
 
   it("keeps the engagements themselves", () => {
     const ids = (groups: ReturnType<typeof rateCardGroups>) =>
-      groups.flatMap((group) =>
-        group.rows
-          .filter((row) => row.kind === "engagement")
-          .map((row) => row.id),
-      );
+      groups.flatMap((group) => group.rows.map((row) => row.id));
     expect(ids(rateCardGroups("en", off))).toEqual(ids(rateCardGroups("en")));
   });
 });
