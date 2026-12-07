@@ -27,6 +27,21 @@ apps:
     domain: opa.so
     description: Personal site and CV.
     deploy: "Vercel project with Root Directory apps/opa-so; CI-driven via .github/workflows/vercel.yml"
+  consulting:
+    path: apps/consulting
+    domain: consulting.opa.so
+    description: Consulting landing page and unlisted rate card (scaffold with placeholder pages).
+    deploy: "Vercel project with Root Directory apps/consulting; CI-driven via the consulting jobs in .github/workflows/vercel.yml"
+
+# Suites that span more than one app.
+tests:
+  cross-site:
+    path: tests/cross-site
+    description: >
+      Both production builds on opa.test and consulting.opa.test: a theme,
+      High Contrast or language chosen on one site renders on the other
+      (PREF-01). Runs in CI (Build & Verify) when either app or a package
+      they share changes.
 
 packages:
   config:

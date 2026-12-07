@@ -44,14 +44,14 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 4: consulting scaffold
 
-- [ ] T4.1 `apps/consulting` with `app/[lang]/layout.tsx`, header and footer from `packages/ui`
-- [ ] T4.2 `proxy.ts`: 307 redirects with query kept, via `packages/i18n` (ROUTE-01, ROUTE-02)
-- [ ] T4.3 `X-Robots-Tag: noindex, nofollow` on `/(en|es)/rates` (ROUTE-04)
-- [ ] T4.4 Security headers from the shared base (SEC-01)
-- [ ] T4.5 `.env.example` stating no variables (SEC-02)
-- [ ] T4.6 CI: lint, typecheck, unit, build, E2E (redirects, routes, header), axe, Lighthouse
-- [ ] T4.7 `vercel.yml` `consulting` job; you create the Vercel project (plan §5)
-- [ ] T4.8 Cross-site test on `opa.test` and `consulting.opa.test`: light, dark and system, High Contrast and language set on each site render on the other (PREF-01, D-04)
+- [x] T4.1 `apps/consulting` with `app/[lang]/layout.tsx`, header and footer from `packages/ui`
+- [x] T4.2 `proxy.ts`: 307 redirects with query kept, via `packages/i18n` (ROUTE-01, ROUTE-02)
+- [x] T4.3 `X-Robots-Tag: noindex, nofollow` on `/(en|es)/rates` (ROUTE-04)
+- [x] T4.4 Security headers from the shared base (SEC-01)
+- [x] T4.5 `.env.example` stating no variables (SEC-02)
+- [x] T4.6 CI: lint, typecheck, unit, build, E2E (redirects, routes, header), axe, Lighthouse
+- [x] T4.7 `vercel.yml` `consulting` job; you create the Vercel project (plan §5)
+- [x] T4.8 Cross-site test on `opa.test` and `consulting.opa.test`: light, dark and system, High Contrast and language set on each site render on the other (PREF-01, D-04)
 
 ## Phase 5: content model
 
