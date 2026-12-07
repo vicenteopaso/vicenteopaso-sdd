@@ -38,7 +38,8 @@ The repository is a pnpm workspace run by Turborepo ([ADR-0005](./adr/0005-monor
 
 ```
 apps/
-└── opa-so/            # opa.so: everything described in the rest of this document
+├── opa-so/            # opa.so: everything described in the rest of this document
+└── consulting/        # consulting.opa.so: landing page and unlisted rate card (placeholders)
 packages/
 ├── config/            # @opaso/config: ESLint (incl. workspace-boundaries and no-colour-literals
 │                      # rules), TypeScript, Vitest, Playwright, Lighthouse and security-header
@@ -50,12 +51,14 @@ packages/
 ├── preferences/       # @opaso/preferences: shared theme, contrast and language cookies,
 │                      # migration and the before-paint script (ADR-0006)
 └── identity/          # @opaso/identity: name, email, profile and site URLs
+tests/
+└── cross-site/        # both apps on opa.test and consulting.opa.test: shared preferences (PREF-01)
 scripts/               # repository scripts: secret scan, version sync, PR test check
 turbo.json             # task graph, cache inputs/outputs, env per task
 pnpm-workspace.yaml    # workspaces, overrides, allowed build scripts
 ```
 
-`apps/consulting` arrives in a later phase of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md). `@opaso/ui` may import `tokens`, `i18n` and `preferences`; the other packages import no other package.
+`apps/consulting` is the scaffold from phase 4 of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md); its pages come in later phases. `@opaso/ui` may import `tokens`, `i18n` and `preferences`; the other packages import no other package.
 
 **Dependency rules** (enforced by the `opaso/workspace-boundaries` ESLint rule in every workspace):
 

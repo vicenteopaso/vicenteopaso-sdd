@@ -106,4 +106,21 @@ describe("createLighthouseConfig", () => {
       "http://localhost:3000/es",
     ]);
   });
+
+  it("serves opa.so through the root start script by default", () => {
+    const { ci } = createLighthouseConfig({ appDir: "/nonexistent" });
+    expect(ci.collect.startServerCommand).toBe("pnpm start --port 3000");
+  });
+
+  it("serves another app with its own start command and port", () => {
+    const { ci } = createLighthouseConfig({
+      appDir: "/nonexistent",
+      port: 3200,
+      startCommand: "pnpm --filter consulting start",
+    });
+    expect(ci.collect.startServerCommand).toBe(
+      "pnpm --filter consulting start --port 3200",
+    );
+    expect(ci.collect.url[0]).toMatch(/^http:\/\/localhost:3200\//);
+  });
 });

@@ -14,5 +14,14 @@
         "scripts/check-function-traces.d.mts",
       ],
     },
+    "apps/consulting": {
+      // Read by treosh/lighthouse-ci-action (lighthouse-ci.yml).
+      "ignore": ["lighthouserc.js"],
+    },
+    "tests/cross-site": {
+      // Not imported: they make Turborepo build both apps first and run the
+      // suite whenever either app or a package they share changes.
+      "ignoreDependencies": ["consulting", "opa-so"],
+    },
   },
 }

@@ -100,13 +100,16 @@ function urlPattern(origin, list) {
 }
 
 /**
- * @param {{ appDir: string, port?: number, fallbackRoutes?: string[], locales?: string[] }} options
+ * @param {{ appDir: string, port?: number, fallbackRoutes?: string[], locales?: string[], startCommand?: string }} options
+ *   startCommand: how to serve the built app from the repository root,
+ *   where Lighthouse CI runs. Defaults to the root `pnpm start` (opa.so).
  */
 function createLighthouseConfig({
   appDir,
   port = 3000,
   fallbackRoutes = ["/"],
   locales = [],
+  startCommand = "pnpm start",
 }) {
   const preset =
     process.env.LIGHTHOUSE_DEVICE === "mobile" ? "mobile" : "desktop";
@@ -176,7 +179,7 @@ function createLighthouseConfig({
     ci: {
       collect: {
         // CI builds in its own step first; this only serves that build.
-        startServerCommand: `pnpm start --port ${port}`,
+        startServerCommand: `${startCommand} --port ${port}`,
         startServerReadyPattern: "Ready",
         startServerReadyTimeout: 60000,
         // Lighthouse CI audits the URLs in this order, warm-up first.
