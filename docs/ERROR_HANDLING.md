@@ -1,6 +1,6 @@
 # Error Handling & Observability
 
-This document describes how runtime errors are handled and monitored in this application.
+This document describes how runtime errors are handled and monitored in opa.so (`apps/opa-so`; paths below are relative to it). consulting.opa.so has no Sentry: its server code logs to Vercel's function logs only.
 
 ## Table of Contents
 
@@ -595,7 +595,7 @@ Consider adding **Sentry** (or similar) if:
 
 ## Related Documentation
 
-- [Privacy Policy](../content/privacy-policy.md) - Mentions Vercel logs and performance monitoring
+- [Privacy Policy](../apps/opa-so/content/en/privacy-policy.md) - Mentions Vercel logs and performance monitoring
 - [Architecture](./ARCHITECTURE.md) - Overall system design
 - [Security](./SECURITY_POLICY.md) - Security headers, CSP, and defense-in-depth
 

@@ -1,6 +1,6 @@
 # ADR-0009: Cal.com Booking as a Click-Loaded Popup
 
-**Status**: Proposed
+**Status**: Accepted
 
 **Date**: 2026-12-07
 

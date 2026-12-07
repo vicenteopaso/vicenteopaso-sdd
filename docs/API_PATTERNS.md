@@ -1,6 +1,6 @@
 # API Patterns
 
-This document covers patterns for API routes in this Next.js application.
+This document covers patterns for API routes in opa.so (`apps/opa-so`; paths below are relative to it). consulting.opa.so's only route handler is `/llms.txt`.
 
 ## Route Handler Structure
 

@@ -1,6 +1,6 @@
 # ADR-0010: Consulting Content as Typed Modules
 
-**Status**: Proposed
+**Status**: Accepted
 
 **Date**: 2026-12-07
 

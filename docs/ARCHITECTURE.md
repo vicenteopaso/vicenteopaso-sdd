@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This document describes the technical architecture of the `vicenteopaso-vibecode` site, including system components, key flows, and deployment model.
+This document describes the technical architecture of the `vicenteopaso-vibecode` monorepo and its two sites, opa.so and consulting.opa.so, including system components, key flows, and deployment model.
 
 ## Goals
 
@@ -9,7 +9,7 @@ This document describes the technical architecture of the `vicenteopaso-vibecode
 > Specification (SDD) for this repository lives in `../sdd.yaml`. This document
 > provides the narrative architecture overview that complements the SDD.
 
-- Future-proof, SEO-first personal site
+- Future-proof, SEO-first personal site (opa.so) and consulting site (consulting.opa.so) on shared packages
 - Minimal client-side JavaScript
 - Accessible by default (WCAG-aware)
 - Easy to extend with new content and sections
@@ -24,13 +24,13 @@ This document describes the technical architecture of the `vicenteopaso-vibecode
 ## Stack
 
 - **Repository**: pnpm workspaces + Turborepo monorepo ([ADR-0005](./adr/0005-monorepo-pnpm-workspaces-turborepo.md))
-- **Runtime**: Node.js (LTS)
+- **Runtime**: Node.js 24 (LTS)
 - **Framework**: Next.js 16 (App Router, RSC)
-- **Content**: Markdown + JSON CV, read directly from the filesystem at build time (`fs` + `gray-matter`) and validated against a Zod schema in `lib/content.ts`
-- **Styling**: Tailwind CSS v4 + Radix UI primitives
-- **Deployment**: Vercel
+- **Content**: opa.so: Markdown + JSON CV, read directly from the filesystem at build time (`fs` + `gray-matter`) and validated against a Zod schema in `lib/content.ts`. consulting.opa.so: zod-validated TypeScript modules ([ADR-0010](./adr/0010-consulting-content-as-typed-modules.md))
+- **Styling**: Tailwind CSS v4 on `@opaso/tokens`; hand-built components on native elements (no widget library)
+- **Deployment**: Vercel, one project per app, deployed from GitHub Actions
 - **Testing**: Unit (Vitest) + E2E (Playwright)
-- **Observability**: Vercel Analytics/Speed Insights + Sentry (sampled traces, replay, alerts)
+- **Observability**: opa.so: Vercel Analytics/Speed Insights + Sentry (sampled traces, replay, alerts). consulting.opa.so: Speed Insights only, no Sentry and no environment variables
 
 ## Monorepo Layout
 
@@ -39,7 +39,7 @@ The repository is a pnpm workspace run by Turborepo ([ADR-0005](./adr/0005-monor
 ```
 apps/
 ├── opa-so/            # opa.so: everything described in the rest of this document
-└── consulting/        # consulting.opa.so: landing page and unlisted rate card (placeholders)
+└── consulting/        # consulting.opa.so: landing page and unlisted rate card (see below)
 packages/
 ├── config/            # @opaso/config: ESLint (incl. workspace-boundaries and no-colour-literals
 │                      # rules), TypeScript, Vitest, Playwright, Lighthouse and security-header
@@ -58,13 +58,31 @@ turbo.json             # task graph, cache inputs/outputs, env per task
 pnpm-workspace.yaml    # workspaces, overrides, allowed build scripts
 ```
 
-`apps/consulting` is the scaffold from phase 4 of the [consulting.opa.so plan](./specs/consulting-opa-so/plan.md); its pages come in later phases. `@opaso/ui` may import `tokens`, `i18n` and `preferences`; the other packages import no other package.
+`@opaso/ui` may import `tokens`, `i18n` and `preferences`; the other packages import no other package.
 
 **Dependency rules** (enforced by the `opaso/workspace-boundaries` ESLint rule in every workspace):
 
 - Apps import packages by their `@opaso/*` name, never by relative path.
 - A package imports only the packages in its allow list; never an app or an app's `@/` alias.
 - Apps never import each other.
+
+## consulting.opa.so
+
+`apps/consulting` is built to the [consulting.opa.so spec](./specs/consulting-opa-so/spec.md) and [plan](./specs/consulting-opa-so/plan.md). Paths in this section are relative to `apps/consulting/`.
+
+| Route                         | What it is                                                                                                                                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | `proxy.ts` redirects to `/en` or `/es`: the shared language cookie first, then `Accept-Language` (`@opaso/i18n`)                                                                             |
+| `/en`, `/es`                  | Landing page: practices, engagements with "from" prices, track record, FAQ, booking                                                                                                          |
+| `/en/rates`, `/es/rates`      | Rate card: unlisted, not secret. `noindex, nofollow` in the page's robots meta and an `X-Robots-Tag` header; not in the sitemap ([ADR-0008](./adr/0008-rate-card-is-unlisted-not-secret.md)) |
+| `/llms.txt`                   | Agent summary built from the landing content (`lib/llms.ts`)                                                                                                                                 |
+| `/sitemap.xml`, `/robots.txt` | Landing page only, with hreflang alternates                                                                                                                                                  |
+
+- **Content** ([ADR-0010](./adr/0010-consulting-content-as-typed-modules.md)): `content/pricing.ts` holds every price, once; `content/{en,es}/*.ts` hold the copy; `content/index.ts` validates both with zod on import and builds the views pages render. Components never format prices. Turning off `partnerRate.enabled` removes every partner element.
+- **Booking** ([ADR-0009](./adr/0009-cal-com-booking-as-click-loaded-popup.md)): each booking button is a real link to the Cal.com page (new tab without JavaScript, on a modified click and in High Contrast mode); a plain click opens Cal.com's popup, loading the embed on that first click.
+- **Shared shell**: header, footer, theme, High Contrast and language toggles from `@opaso/ui`; preferences shared with opa.so through `@opaso/preferences` cookies ([ADR-0006](./adr/0006-shared-preference-cookies-next-themes-bridge.md)).
+- **Security**: the shared header base from `@opaso/config/security-headers`, widened only for `https://app.cal.com` (script and frame). No environment variables, secrets, forms or third-party scripts apart from Cal.com on click and Speed Insights.
+- **Links from opa.so**: the opa.so nav, footer and home page link here, and opa.so redirects its old `/consulting` paths permanently (`apps/opa-so/lib/consulting-redirects.mjs`).
 
 **Unless stated otherwise, the paths in the rest of this document are relative to `apps/opa-so/`.**
 
@@ -222,53 +240,48 @@ Return HTML to client
 
 ## Contact Flow
 
-The contact form implements defense-in-depth with multiple validation layers:
+opa.so's contact form implements defense-in-depth with multiple validation layers. consulting.opa.so has no form. See [CONTACT_FLOW.md](./CONTACT_FLOW.md) for details.
 
 **Contact Form Submission Flow:**
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Dialog as ContactDialog<br/>(Client Component)
+    participant Form as V3ContactForm<br/>(Client Component)
     participant Turnstile as Cloudflare<br/>Turnstile
     participant API as /api/contact<br/>(API Route)
     participant RateLimit as Rate Limiter
     participant Formspree
-    participant Client
 
-    User->>Dialog: Open contact dialog
-    Dialog->>Turnstile: Load Turnstile widget
-    Turnstile-->>Dialog: Widget loaded
-    User->>Dialog: Fill form (email, message, phone?)
+    User->>Form: Focus the form (#contact)
+    Form->>Turnstile: Load Turnstile widget
+    Turnstile-->>Form: Widget loaded
+    User->>Form: Fill form
     User->>Turnstile: Complete challenge
-    Turnstile-->>Dialog: Token received
-    Dialog->>API: POST with form data + token
+    Turnstile-->>Form: Token received
+    Form->>API: POST with form data + token
 
-    API->>API: Validate request origin
-    API->>API: Check honeypot field
-    API->>RateLimit: Check rate limit (per-IP)
+    API->>API: Validate schema (Zod)
 
-    alt Rate limit exceeded
-        RateLimit-->>API: 429 Too Many Requests
-        API-->>Client: Error: Too many requests
-    else Rate limit OK
-        RateLimit-->>API: OK
-        API->>Turnstile: Verify token
-
-        alt Token invalid
-            Turnstile-->>API: Invalid
-            API-->>Client: 400 Bad Request
-        else Token valid
-            Turnstile-->>API: Valid
-            API->>API: Validate schema (Zod)
-
-            alt Schema invalid
-                API-->>Client: 400 Validation Error
-            else Schema valid
+    alt Schema invalid
+        API-->>Form: 400 Validation Error
+    else Honeypot filled
+        API-->>Form: 200 (silently dropped)
+    else
+        API->>RateLimit: Check rate limit (per-IP)
+        alt Rate limit exceeded
+            RateLimit-->>API: Limit reached
+            API-->>Form: 429 Too Many Requests
+        else Rate limit OK
+            API->>Turnstile: Verify token
+            alt Token invalid
+                Turnstile-->>API: Invalid
+                API-->>Form: 400 Bad Request
+            else Token valid
                 API->>Formspree: Forward form data
                 Formspree-->>API: Success/Error
-                API-->>Client: Return success/error
-                Client-->>User: Show confirmation or error
+                API-->>Form: Return success/error
+                Form-->>User: Show confirmation or error
             end
         end
     end
@@ -277,22 +290,19 @@ sequenceDiagram
 **Text representation:**
 
 ```
-User opens contact dialog
+User focuses the contact form (#contact on the home page)
   ↓
-ContactDialog component loads Cloudflare Turnstile
+V3ContactForm loads Cloudflare Turnstile
   ↓
-User fills form (email, message, optional phone)
-  ↓
-Turnstile challenge completes → token received
+User fills the form; Turnstile challenge completes → token received
   ↓
 Client POSTs to /api/contact
   ↓
-API route validates:
-  - Request origin (domain check)
+API route checks, in order:
+  - Form data schema (Zod)
   - Honeypot field (spam filter)
   - Rate limiting (per-IP)
   - Turnstile token verification
-  - Form data schema (Zod)
   ↓
 If valid: forward to Formspree
   ↓
@@ -303,15 +313,16 @@ Client shows confirmation or error message
 
 **Key files:**
 
-- `app/components/ContactDialog.tsx` - client component with Turnstile integration
+- `app/components/V3ContactForm.tsx` - client component with Turnstile integration
+- `lib/turnstile.ts` - loads Turnstile on first interaction with the form
 - `app/api/contact/route.ts` - API route handler with validation
 - `lib/rate-limit.ts` - in-memory rate limiting (best-effort, per-instance)
 
 **Security measures:**
 
+- Zod schema validation of every field
 - Cloudflare Turnstile verification (CAPTCHA alternative)
 - Honeypot field to catch simple bots
-- Origin/domain validation
 - Rate limiting by client IP
 - Content Security Policy (CSP) headers
 
@@ -320,47 +331,20 @@ Client shows confirmation or error message
 ```mermaid
 graph LR
     User([User Browser])
-    Dialog[ContactDialog<br/>Component]
+    Form[V3ContactForm<br/>Component]
     Turnstile[Cloudflare<br/>Turnstile]
     API[/api/contact<br/>Route]
     Verify[Token<br/>Verification]
     Formspree[Formspree<br/>Email API]
 
-    User -->|Opens dialog| Dialog
-    Dialog <-->|Challenge/Token| Turnstile
-    Dialog -->|POST form data| API
+    User -->|Focuses form| Form
+    Form <-->|Challenge/Token| Turnstile
+    Form -->|POST form data| API
     API -->|Verify token| Verify
     Verify -->|Valid| API
     API -->|Forward email| Formspree
     Formspree -->|Confirmation| API
     API -->|Success/Error| User
-
-    style User fill:#e1f5ff
-    style Dialog fill:#fff4e6
-    style Turnstile fill:#ffe6f0
-    style API fill:#fff4e6
-    style Formspree fill:#e6ffe6
-```
-
-**Text representation:**
-
-```
-┌──────────┐      ┌──────────────┐      ┌─────────────┐
-│  User    │─────▶│ ContactDialog│─────▶│ Cloudflare  │
-│  Browser │      │  Component   │      │ Turnstile   │
-└──────────┘      └──────────────┘      └─────────────┘
-     ▲                    │                     │
-     │                    ▼                     ▼
-     │            ┌──────────────┐      ┌─────────────┐
-     │            │  /api/contact│◀─────│   Token     │
-     │            │  Route       │      │ Verification│
-     │            └──────────────┘      └─────────────┘
-     │                    │
-     │                    ▼
-     │            ┌──────────────┐
-     └────────────│  Formspree   │
-                  │  Email API   │
-                  └──────────────┘
 ```
 
 ## SEO & Metadata
@@ -402,7 +386,7 @@ graph LR
 - Code changes in `app/` or `lib/` must include corresponding test changes (enforced by `scripts/check-pr-tests.mjs` in CI).
 - PRs labeled `architecture-change` must link to an ADR in `docs/adr/` (enforced by PR template validation).
 - All PRs must complete quality checkboxes: accessibility, SEO, security, error handling.
-- See [ADR-0001](./adr/0001-implement-ai-guardrails.md) for rationale and [TESTING.md](./TESTING.md) for details.
+- See [ADR-0001](./adr/0002-implement-ai-guardrails.md) for rationale and [TESTING.md](./TESTING.md) for details.
 
 **Test Commands:**
 
@@ -440,7 +424,7 @@ Browser enforces policies
 
 1. **Network Layer**: Vercel edge network with DDoS protection, CDN caching, HTTPS enforcement
 2. **Application Layer**: CSP, CORS restrictions, input validation (Zod), output sanitization
-3. **API Layer**: Rate limiting, honeypot filter, Turnstile verification, origin checks
+3. **API Layer**: Schema validation, honeypot filter, rate limiting, Turnstile verification
 4. **Monitoring**: Sentry error tracking, Vercel logs, structured logging
 
 **CSP Configuration** (from `next.config.mjs`):
@@ -479,16 +463,16 @@ See **[ERROR_HANDLING.md](./ERROR_HANDLING.md)** for full error handling pattern
 Run from the repository root. Each command runs the Turborepo task in every workspace that has it.
 
 ```bash
-pnpm dev              # Start dev servers (opa.so on port 3000)
+pnpm dev              # Start dev servers (opa.so on 3000, consulting.opa.so on 3200)
 pnpm lint             # ESLint in every workspace, then the root
 pnpm format           # Run Prettier
 pnpm typecheck        # TypeScript compilation check
 pnpm test             # Run Vitest unit tests
 pnpm test:e2e         # Run Playwright E2E tests
-pnpm --filter opa-so <script>   # Run one app's script only
+pnpm --filter opa-so <script>   # Run one app's script only (or --filter consulting)
 ```
 
-Each app reads its environment from its own folder (`apps/opa-so/.env.local`).
+Each app reads its environment from its own folder (`apps/opa-so/.env.local`); consulting.opa.so reads none.
 
 ### Build Process
 
@@ -512,25 +496,26 @@ Pull request
   ├─ Changes job: documentation only? ──yes──▶ heavy jobs skip (skipped = passing)
   │                                    (if the Changes job fails, the jobs run)
   ├─ Build & Verify       lint, typecheck, knip, secret scan, links, coverage, build,
-  │                       Playwright E2E, visual and a11y (turbo --affected)
+  │                       Playwright E2E, visual and a11y (turbo --affected);
+  │                       cross-site suite when either app or a shared package changed
   ├─ AI Guardrails        code changes need test changes (scripts/check-pr-tests.mjs)
   ├─ Coverage Report      unit coverage, PR comment
-  ├─ Performance Audit    Lighthouse CI, desktop and mobile in parallel (PRs: /en, 1 run)
+  ├─ Performance Audit    Lighthouse CI per app and device in parallel (PRs: English pages, 1 run)
   ├─ A11y Audit           axe audit (turbo --affected)
   ├─ CodeQL               always runs (the required CodeQL check needs an upload)
-  └─ Vercel preview       only if the app is affected (turbo ls --affected)
+  └─ Vercel previews      one per app, each only if that app is affected (turbo ls --affected)
 
 Push to main
   ├─ The same checks, every workspace
-  └─ Vercel production    only if the app is affected since the previous main commit
-                          (deploys anyway if that check fails)
+  └─ Vercel production    one job per app, each only if that app is affected since the
+                          previous main commit (deploys anyway if that check fails)
   ↓
-Live at opa.so
+Live at opa.so and consulting.opa.so
 ```
 
 **Turborepo affected runs.** On PRs, Turborepo tasks run with `--affected` against `origin/main`: the changed workspaces and everything that depends on them. On `main`, every task runs. Remote Cache is on Vercel, through `TURBO_TOKEN` and `TURBO_TEAM`.
 
-**Environment variables (Vercel):**
+**Environment variables (Vercel, opa.so only; consulting.opa.so has none):**
 
 - `NEXT_PUBLIC_FORMSPREE_KEY` - Formspree form ID
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` - Cloudflare Turnstile site key

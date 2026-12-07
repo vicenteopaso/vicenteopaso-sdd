@@ -1,6 +1,6 @@
 # Release Process
 
-This project uses a lightweight release process suitable for a personal site.
+This project uses a lightweight release process for its two sites, opa.so and consulting.opa.so. Both are released from `main` and share one version and changelog.
 
 ## Branching
 
@@ -18,7 +18,7 @@ This project uses a lightweight release process suitable for a personal site.
    - `pnpm coverage`
    - Accessibility and security checks (CodeQL) run in GitHub Actions.
 3. Merge into `main` once approvals/checks are green.
-4. Vercel automatically deploys `main`.
+4. GitHub Actions deploys `main` to each app's Vercel project (`vercel.yml`), for each app the merge affected. See [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Versioning & Release Notes
 

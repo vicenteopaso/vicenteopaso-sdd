@@ -72,7 +72,7 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 - [ ] Turnstile verification present where required (`/api/contact`)
 - [ ] Rate limiting maintained on API routes
 - [ ] Honeypot check not bypassed
-- [ ] Domain origin check not removed
+- [ ] Zod input validation not removed
 - [ ] No authentication logic weakened
 
 ### Data Sanitization
@@ -261,6 +261,8 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 ### Boundaries
 
 - [ ] Respects architecture boundaries (no cross-layer imports)
+- [ ] Apps import packages by `@opaso/*` name only; no app imports another app; packages import only their allowed packages (`opaso/workspace-boundaries`)
+- [ ] Code shared by both apps lives in a package; code one app needs stays in that app
 - [ ] Components in `app/components/` are UI-only
 - [ ] API routes in `app/api/` handle side effects only
 - [ ] Business logic in `lib/` where appropriate
@@ -296,8 +298,10 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 
 ### Content Changes
 
+Paths are relative to `apps/opa-so/`; consulting.opa.so's checks follow below.
+
 - [ ] English content (`content/en/`) updated
-- [ ] Spanish translations generated (`pnpm translate` or wait for CI)
+- [ ] Spanish translations generated (`pnpm translate`, or the manual DeepL Translation workflow)
 - [ ] Markdown syntax correct
 - [ ] Links work and use proper relative/absolute paths
 - [ ] Images referenced correctly
@@ -314,6 +318,15 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 - [ ] UI strings in `i18n/en/ui.json` updated
 - [ ] Translations generated or marked for translation
 - [ ] Consistent terminology
+
+### consulting.opa.so (`apps/consulting/`)
+
+- [ ] Prices changed in `content/pricing.ts` only; copy holds placeholders, never prices ([ADR-0010](./adr/0010-consulting-content-as-typed-modules.md))
+- [ ] Copy matches the design references in `docs/design-reference/consulting/` word for word; new copy is marked in the PR for the owner's approval
+- [ ] English and Spanish both updated (`content/en/`, `content/es/`; Spanish is written by hand)
+- [ ] The rate card stays unlisted: not linked from the landing page, sitemap or `llms.txt` ([ADR-0008](./adr/0008-rate-card-is-unlisted-not-secret.md))
+- [ ] Booking links are Cal.com links in `content/site.ts`; no new third-party origin without a CSP review
+- [ ] No environment variables or secrets added
 
 ---
 
@@ -483,7 +496,6 @@ This checklist helps reviewers consistently evaluate AI-authored and human-autho
 - [ ] **Honeypot check**: Honeypot field (`honeypot`) is checked. If filled, the route returns success without forwarding.
 - [ ] **Rate limiting**: `checkRateLimitForKey()` is called with the client IP. Requests return 429 if rate limit exceeded.
   - Rate limit config in `lib/rate-limit.ts` is unchanged or improvements are justified.
-- [ ] **Origin checks**: API routes validate request origin/referer where applicable (e.g., contact route checks domain).
 - [ ] **No secrets in client code**: API keys, tokens, and secrets are never hardcoded in client components or public environment variables.
   - Client uses `NEXT_PUBLIC_*` env vars only for public values (Formspree key, Turnstile site key).
   - Server uses private env vars for secrets (Turnstile secret, Sentry DSN).
@@ -721,7 +733,7 @@ This checklist helps reviewers consistently evaluate AI-authored and human-autho
 | ------------------------------------ | --------------------------- | --------------------------------------------------------------------------- |
 | Type imports not using `import type` | Linting fails               | Change `import { X }` to `import type { X }` when X is only used as a type  |
 | CV page crashes on invalid JSON      | Error handling missing      | Ensure CV parsing has try/catch and fallback UI                             |
-| Contact form bypasses security       | Security weakened           | Verify Turnstile, honeypot, rate limit, and origin checks are intact        |
+| Contact form bypasses security       | Security weakened           | Verify Turnstile, honeypot, rate limit, and Zod validation are intact       |
 | Accessibility violations             | Lighthouse or ESLint errors | Fix semantic HTML, add alt text, ensure keyboard nav, check contrast        |
 | Visual test failures                 | Screenshot diffs            | Use shared utilities, mask dynamic content, update baselines if intentional |
 | Test coverage below 90%              | Coverage report             | Add unit tests for new code                                                 |

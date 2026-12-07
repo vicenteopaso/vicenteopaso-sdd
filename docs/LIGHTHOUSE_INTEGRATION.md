@@ -4,9 +4,10 @@
 
 The project currently uses:
 
-- **GitHub Actions** workflow (`lighthouse-ci.yml`) to run Lighthouse audits on PRs (English pages, 1 run) and on `main` (every page, 3 runs), desktop and mobile in parallel
+- **GitHub Actions** workflow (`lighthouse-ci.yml`) to run Lighthouse audits on PRs (English pages, 1 run) and on `main` (every page, 3 runs), one job per app (`opa-so`, `consulting`) and device (desktop, mobile), in parallel. An app the PR does not affect is skipped
+- **One config per app** (`apps/opa-so/lighthouserc.js`, `apps/consulting/lighthouserc.js`) on the shared base `packages/config/lighthouse.cjs`; consulting.opa.so sets stricter minimum scores (performance 95, accessibility 100, best practices 95)
 - **Temporary public storage** for detailed HTML reports (via `temporaryPublicStorage: true`)
-- **GitHub Actions artifacts** for raw JSON results (artifacts `lighthouse-results-desktop` and `lighthouse-results-mobile`)
+- **GitHub Actions artifacts** for raw JSON results (artifacts `lighthouse-results-<app>-<device>`, e.g. `lighthouse-results-consulting-mobile`)
 - **PR comments** with compact score summaries
 
 ## Alternative Integration Options
@@ -191,7 +192,7 @@ Export Lighthouse results to GCS bucket, then load into BigQuery for analysis.
 
 **GitHub Actions artifacts:**
 
-- Artifact names: `lighthouse-results-desktop`, `lighthouse-results-mobile`
+- Artifact names: `lighthouse-results-<app>-<device>` (`opa-so` or `consulting`; `desktop` or `mobile`)
 - Available from PR checks tab → Lighthouse CI workflow → Artifacts
 - Retention: 90 days (GitHub default)
 - Contains: JSON results + HTML reports
