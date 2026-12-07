@@ -226,6 +226,22 @@
       padding: 0;
     }
 
+    /* At 320px the 24px targets (2.5.8) leave no room for the Spanish
+       labels: tighten further. 24px targets need no extra spacing. */
+    @media (max-width: 359px) {
+      .v3-nav-links {
+        gap: 8px;
+      }
+
+      .v3-nav-controls {
+        gap: 4px;
+      }
+
+      .v3-contrast-toggle {
+        margin-inline-start: 0;
+      }
+    }
+
     .v3-contrast-toggle-label {
       position: absolute;
       width: 1px;
