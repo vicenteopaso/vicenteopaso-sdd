@@ -201,3 +201,152 @@ jobs:
           url="$(vercel deploy --prebuilt --prod --no-wait --token="$VERCEL_TOKEN")"
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "Production: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # consulting.opa.so: its own Vercel project, Root Directory apps/consulting
+  # (plan §5). Same flow as opa.so's jobs above; deploys only when the app or
+  # a package it depends on changed (D-07).
+  preview-consulting:
+    name: Preview (consulting)
+    needs: changes
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.code != 'false' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CONSULTING }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Skip, with a warning, until the Vercel project exists and its id is
+      # stored as VERCEL_PROJECT_ID_CONSULTING (plan §5). Production fails
+      # instead, so a missing secret can never silently skip a release.
+      - name: Check whether consulting is affected and configured
+        id: affected
+        env:
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
+        run: |
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::VERCEL_PROJECT_ID_CONSULTING is not set; skipping the consulting preview."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif ! list="$(pnpm exec turbo ls --affected --output=json)"; then
+            echo "Could not compute affected packages; deploying."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif echo "$list" | jq -e '.packages.items[] | select(.name == "consulting")' >/dev/null; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "consulting is not affected; skipping the deployment." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Vercel CLI
+        if: steps.affected.outputs.deploy != 'false'
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel preview environment
+        if: steps.affected.outputs.deploy != 'false'
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+
+      - name: Lint, typecheck and test
+        if: steps.affected.outputs.deploy != 'false'
+        run: pnpm turbo run lint typecheck test --filter=consulting
+
+      - name: Build preview
+        if: steps.affected.outputs.deploy != 'false'
+        run: vercel build --token="$VERCEL_TOKEN"
+
+      - name: Deploy preview
+        if: steps.affected.outputs.deploy != 'false'
+        id: deploy
+        run: |
+          url="$(vercel deploy --prebuilt --no-wait --token="$VERCEL_TOKEN")"
+          echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview (consulting): $url" >> "$GITHUB_STEP_SUMMARY"
+
+  production-consulting:
+    name: Production (consulting)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CONSULTING }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check whether consulting is affected
+        id: affected
+        env:
+          TURBO_SCM_BASE: ${{ github.event.before }}
+        run: |
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_PROJECT_ID_CONSULTING is not set in the production environment (plan §5)."
+            exit 1
+          elif ! list="$(pnpm exec turbo ls --affected --output=json)"; then
+            echo "Could not compute affected packages; deploying."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif echo "$list" | jq -e '.packages.items[] | select(.name == "consulting")' >/dev/null; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "consulting is not affected; skipping the deployment." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Vercel CLI
+        if: steps.affected.outputs.deploy != 'false'
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel production environment
+        if: steps.affected.outputs.deploy != 'false'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Lint, typecheck and test
+        if: steps.affected.outputs.deploy != 'false'
+        run: pnpm turbo run lint typecheck test --filter=consulting
+
+      - name: Build production
+        if: steps.affected.outputs.deploy != 'false'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy production
+        if: steps.affected.outputs.deploy != 'false'
+        id: deploy
+        run: |
+          url="$(vercel deploy --prebuilt --prod --no-wait --token="$VERCEL_TOKEN")"
+          echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Production (consulting): $url" >> "$GITHUB_STEP_SUMMARY"
