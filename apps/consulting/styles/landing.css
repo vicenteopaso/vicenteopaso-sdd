@@ -515,6 +515,14 @@
     line-height: 1;
   }
 
+  /* At 360 px the wordmark and the 24 px nav buttons leave under 10 px
+     spare, and wider fonts (Linux) overflow it (PAGE-04). */
+  @media (max-width: 369px) {
+    .v3-nav-brand .c-wordmark {
+      font-size: 18px;
+    }
+  }
+
   .v3-nav-meta {
     font-size: 10px;
     line-height: 1.4;
