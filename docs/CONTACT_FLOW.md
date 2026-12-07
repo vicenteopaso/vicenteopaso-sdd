@@ -1,23 +1,22 @@
 # Contact Flow Architecture
 
-This document consolidates all contact form implementation details.
+This document consolidates opa.so's contact form implementation details. Paths are relative to `apps/opa-so/`. consulting.opa.so has no contact form: visitors book through Cal.com or email.
 
 ## Overview
 
 The contact form implements defense-in-depth with multiple validation layers:
 
 1. Client-side Turnstile challenge
-2. Honeypot spam detection
-3. Domain origin verification
+2. Zod schema validation
+3. Honeypot spam detection
 4. Server-side rate limiting
 5. Turnstile token verification
-6. Zod schema validation
-7. Formspree submission
+6. Formspree submission
 
 ## Flow Diagram
 
 ```
-User opens contact dialog
+User reaches the contact section (`#contact` on the home page)
   ↓
 User focuses the form → Cloudflare Turnstile script loads and widget renders
   ↓
@@ -27,12 +26,11 @@ Turnstile challenge completes → token received
   ↓
 Client POSTs to /api/contact
   ↓
-API validates:
-  - Request origin (domain check)
+API checks, in order:
+  - Form schema (Zod)
   - Honeypot field (spam filter)
   - Rate limiting (per-IP)
   - Turnstile token (server verification)
-  - Form schema (Zod)
   ↓
 If valid → forward to Formspree
   ↓
@@ -41,11 +39,12 @@ Return success/error to client
 
 ## Key Files
 
-| File                               | Purpose                      |
-| ---------------------------------- | ---------------------------- |
-| `app/components/ContactDialog.tsx` | Client dialog with Turnstile |
-| `app/api/contact/route.ts`         | API route with validation    |
-| `lib/rate-limit.ts`                | In-memory rate limiting      |
+| File                               | Purpose                              |
+| ---------------------------------- | ------------------------------------ |
+| `app/components/V3ContactForm.tsx` | Inline form on the home page         |
+| `lib/turnstile.ts`                 | Loads Turnstile on first interaction |
+| `app/api/contact/route.ts`         | API route with validation            |
+| `lib/rate-limit.ts`                | In-memory rate limiting              |
 
 ## Security Layers
 
@@ -54,7 +53,7 @@ Return success/error to client
 **Client-side:**
 
 - Script loaded on demand by `lib/turnstile.ts` (`loadTurnstile()`), the first time a visitor focuses the form, so pages where nobody uses the form never download Turnstile or receive its `_cfuvid` cookie
-- Widget rendered in `V3ContactForm` (home page) and ContactDialog
+- Widget rendered in `V3ContactForm` (home page)
 - Token passed via `window.onTurnstileSuccess`
 
 **Server-side:**
@@ -69,14 +68,7 @@ Hidden `website` field that bots typically fill:
 - If non-empty → silently accept (no Formspree forward)
 - Returns `{ ok: true }` to avoid bot detection
 
-### 3. Domain Origin Check
-
-Validates `domain` field matches `ALLOWED_DOMAIN`:
-
-- Expected: `https://opa.so`
-- Mismatches return `400` error
-
-### 4. Rate Limiting
+### 3. Rate Limiting
 
 In-memory per-IP rate limiting (`lib/rate-limit.ts`):
 
@@ -84,7 +76,7 @@ In-memory per-IP rate limiting (`lib/rate-limit.ts`):
 - Returns `429` when exceeded
 - Note: Per-instance, resets on deploy
 
-### 5. Schema Validation
+### 4. Schema Validation
 
 Zod schema validates all input:
 
@@ -110,7 +102,6 @@ Formspree endpoint is configured in `app/api/contact/route.ts`.
 | Missing Turnstile token  | 400          |
 | Invalid Turnstile token  | 400          |
 | Honeypot triggered       | 200 (silent) |
-| Domain mismatch          | 400          |
 | Rate limit exceeded      | 429          |
 | Schema validation failed | 400          |
 | Formspree error          | 502          |
@@ -122,7 +113,7 @@ All errors are logged via `lib/error-logging.ts`. Stack traces are never exposed
 
 - **Unit tests**: Schema validation, rate limiting
 - **E2E tests**: Full form submission flow
-- **Visual tests**: Dialog appearance
+- **Visual tests**: The home page, contact section included
 
 ## Forbidden Changes
 
@@ -131,7 +122,6 @@ Never bypass or remove:
 - Turnstile verification
 - Honeypot protection
 - Rate limiting
-- Domain origin check
 - Zod input validation (`contactSchema`)
 - Error logging
 

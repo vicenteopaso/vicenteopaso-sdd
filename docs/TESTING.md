@@ -16,6 +16,8 @@ Comprehensive testing documentation for the portfolio site.
 
 ## Overview
 
+Each workspace owns its tests: `apps/opa-so/test/`, `apps/consulting/test/` and `packages/*/test/`, each with `unit/` (Vitest) and, in the apps, `e2e/`, `visual/` and `a11y/` (Playwright). `tests/cross-site/` runs both apps' production builds together and checks that a theme, High Contrast mode or language chosen on one site renders on the other. Root scripts run the Turborepo task in every workspace; `pnpm --filter <workspace> <script>` runs one. Paths below are relative to the workspace unless they say otherwise.
+
 The project uses a multi-layered testing approach:
 
 - **Unit Tests**: Vitest + React Testing Library
@@ -81,9 +83,9 @@ The PR template includes mandatory checkboxes for:
 
 ### Architecture Changes
 
-PRs labeled `architecture-change` **must** link to an Architecture Decision Record (ADR) in `docs/adr/`. See [ADR Documentation](../adr/README.md) for guidelines.
+PRs labeled `architecture-change` **must** link to an Architecture Decision Record (ADR) in `docs/adr/`. See [ADR Documentation](./adr/README.md) for guidelines.
 
-**Example ADR**: [ADR-0001: Implement AI Guardrails](../adr/0001-implement-ai-guardrails.md)
+**Example ADR**: [ADR-0001: Implement AI Guardrails](./adr/0002-implement-ai-guardrails.md)
 
 ## Testing Philosophy
 
@@ -351,26 +353,30 @@ See [Visual Regression Testing Guide](./VISUAL_REGRESSION_TESTING.md) for detail
 ### Quick Reference
 
 ```bash
-# Unit & integration tests
+# Unit & integration tests (every workspace)
 pnpm test                    # Run once
-pnpm test:watch              # Watch mode
 pnpm coverage                # With coverage report
+pnpm --filter opa-so test:watch   # Watch mode, one app
 
-# E2E tests
-pnpm test:e2e                # Run all E2E tests
-pnpm test:e2e:ui             # Interactive UI mode
-pnpm test:e2e -- --headed    # Headed mode (see browser)
+# E2E tests (each app builds and serves itself: opa.so 3100, consulting.opa.so 3200)
+pnpm test:e2e                # Every app's E2E tests, one app at a time
+pnpm --filter consulting test:e2e   # One app
+pnpm --filter opa-so test:e2e:ui    # Interactive UI mode (opa.so)
 
-# Visual regression tests
+# Visual regression and accessibility
 pnpm test:visual             # Run visual tests
-pnpm test:visual:update      # Update baselines
+pnpm test:visual:update      # Update baselines (macOS; CI's are Linux, see below)
+pnpm test:a11y               # axe, every theme and contrast mode
+
+# Cross-site suite (tests/cross-site)
+pnpm turbo run test:cross-site
 
 # Type checking
 pnpm typecheck               # Run TypeScript compiler
 
 # All quality checks
-pnpm partial:local           # Build, lint, format, validate:links, coverage, test:e2e, test:visual, typecheck, audit:a11y, audit:security:fix
-pnpm full:local              # Clean install + all checks
+pnpm verify                  # Install, lint, format, typecheck, deadcode, secrets, links, test, build, e2e, a11y, coverage
+pnpm reset                   # Clean install and rebuild
 ```
 
 ### Detailed Commands
@@ -382,19 +388,19 @@ pnpm full:local              # Clean install + all checks
 pnpm test
 
 # Watch mode (re-run on file changes)
-pnpm test:watch
+pnpm --filter opa-so test:watch
 
 # Run specific test file
-pnpm test test/unit/profile-card.test.tsx
+pnpm --filter opa-so test test/unit/profile-card.test.tsx
 
 # Run tests matching pattern
-pnpm test -- --grep "ProfileCard"
+pnpm --filter opa-so test -t "ProfileCard"
 
 # Generate coverage report
 pnpm coverage
 
 # View coverage report
-open coverage/unit/lcov-report/index.html
+open apps/opa-so/coverage/lcov-report/index.html
 ```
 
 #### E2E Tests
@@ -404,19 +410,19 @@ open coverage/unit/lcov-report/index.html
 pnpm test:e2e
 
 # Run with UI (interactive mode)
-pnpm test:e2e:ui
+pnpm --filter opa-so test:e2e:ui
 
 # Run specific test
-pnpm test:e2e test/e2e/contact-flow.spec.ts
+pnpm --filter opa-so test:e2e test/e2e/contact-and-cv.spec.ts
 
 # Run in headed mode (see browser)
-pnpm test:e2e -- --headed
+pnpm --filter opa-so test:e2e --headed
 
 # Debug mode
-pnpm test:e2e -- --debug
+pnpm --filter opa-so test:e2e --debug
 
 # View HTML report
-pnpm playwright show-report
+pnpm --filter opa-so exec playwright show-report
 ```
 
 #### Visual Regression Tests
@@ -429,20 +435,20 @@ pnpm test:visual
 pnpm test:visual:update
 
 # Update specific baseline
-pnpm test:visual -- test/visual/pages/home.visual.spec.ts --update-snapshots
+pnpm --filter opa-so test:visual test/visual/pages/home.visual.spec.ts --update-snapshots
 
 # View diff report
-pnpm playwright show-report
+pnpm --filter opa-so exec playwright show-report
 ```
 
 #### Combined Checks
 
 ```bash
-# Build + all checks (fast)
-pnpm partial:local
+# Everything CI runs, locally
+pnpm verify
 
-# Clean install + all checks (comprehensive)
-pnpm full:local
+# Clean install and rebuild first
+pnpm reset && pnpm verify
 ```
 
 ## Writing Tests
@@ -470,7 +476,7 @@ touch test/unit/feature-card.test.tsx
 touch test/visual/components/feature-card.visual.spec.ts
 
 # 4. Run tests locally
-pnpm test test/unit/feature-card.test.tsx
+pnpm --filter opa-so test test/unit/feature-card.test.tsx
 pnpm coverage  # Verify coverage thresholds
 pnpm test:visual test/visual/components/feature-card.visual.spec.ts
 ```
@@ -599,16 +605,16 @@ test.describe("Component Visual Regression", () => {
 
 #### Enforced Thresholds
 
-The minimum coverage thresholds in `vitest.config.ts` are a **ratchet**:
+Each workspace's `vitest.config.ts` holds its own minimum coverage thresholds, a **ratchet**:
 they're set at current coverage, rounded down to a whole percent, and they
-never drop below 90%.
+never drop below 90% (the floor in `packages/config/vitest.mjs`).
 
-| Category   | Floor | Ratchet at time of writing |
-| ---------- | ----- | -------------------------- |
-| Lines      | 90%   | 98%                        |
-| Statements | 90%   | 98%                        |
-| Branches   | 90%   | 92%                        |
-| Functions  | 90%   | 98%                        |
+| Category   | Floor | opa.so (at time of writing) | consulting.opa.so |
+| ---------- | ----- | --------------------------- | ----------------- |
+| Lines      | 90%   | 98%                         | 100%              |
+| Statements | 90%   | 98%                         | 99%               |
+| Branches   | 90%   | 93%                         | 100%              |
+| Functions  | 90%   | 98%                         | 99%               |
 
 - Any change that lowers coverage below the current minimum fails CI.
 - When a full `pnpm coverage` run beats a minimum, Vitest's
@@ -649,7 +655,7 @@ Check current coverage and detailed reports:
 
 ```bash
 pnpm coverage                                # Run tests with coverage
-open coverage/unit/lcov-report/index.html   # View HTML report
+open apps/opa-so/coverage/lcov-report/index.html   # View HTML report
 ```
 
 ### Increasing Coverage
@@ -658,7 +664,7 @@ open coverage/unit/lcov-report/index.html   # View HTML report
 
    ```bash
    pnpm coverage
-   # Review coverage/unit/lcov-report/index.html
+   # Review apps/opa-so/coverage/lcov-report/index.html
    # Red lines = uncovered
    ```
 
@@ -810,7 +816,7 @@ pnpm test:visual:update
 ```bash
 # Check which files have low coverage
 pnpm coverage
-open coverage/unit/lcov-report/index.html
+open apps/opa-so/coverage/lcov-report/index.html
 
 # Add tests for red (uncovered) lines
 ```
@@ -848,10 +854,10 @@ pnpm test -- --reporter=verbose test/unit/my-test.test.ts
 
 ```bash
 # Debug mode (step through test)
-pnpm test:e2e -- --debug
+pnpm --filter opa-so test:e2e --debug
 
 # Headed mode (see browser)
-pnpm test:e2e -- --headed
+pnpm --filter opa-so test:e2e --headed
 
 # Slow motion
 pnpm test:e2e -- --headed --slow-mo=1000

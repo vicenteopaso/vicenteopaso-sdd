@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document outlines the visual regression testing strategy for the portfolio site. Since this project uses **markdown-based component documentation** instead of Storybook, we implement visual regression testing using **Playwright's built-in screenshot comparison** capabilities.
+This document outlines the visual regression testing strategy for both apps: opa.so (`apps/opa-so/test/visual/`) and consulting.opa.so (`apps/consulting/test/visual/pages.visual.spec.ts`). Paths below are relative to the app. Since this project uses **markdown-based component documentation** instead of Storybook, we implement visual regression testing using **Playwright's built-in screenshot comparison** capabilities.
 
 ## Decision: Playwright Visual Comparisons
 
@@ -96,18 +96,13 @@ test/visual/*.visual.spec.ts-snapshots/
 
 Visual tests run in CI and fail on mismatches:
 
-```yaml
-# .github/workflows/visual-regression.yml
-- name: Run visual regression tests
-  run: pnpm test:visual
+They run in the **Build & Verify** job of `.github/workflows/ci.yml`, for every affected app, one app at a time:
 
-- name: Upload visual diff artifacts
-  if: failure()
-  uses: actions/upload-artifact@v3
-  with:
-    name: visual-diffs
-    path: test-results/
+```yaml
+run: pnpm turbo run test:visual --concurrency=1 $AFFECTED
 ```
+
+Playwright artifacts (diffs included) are uploaded when the job fails. Baselines in the repository are Linux screenshots (`*-linux.png`) from CI.
 
 ## Usage
 
@@ -118,13 +113,13 @@ Visual tests run in CI and fail on mismatches:
 pnpm test:visual
 
 # Run specific visual test
-pnpm test:visual -- test/visual/pages/home.visual.spec.ts
+pnpm --filter opa-so test:visual test/visual/pages/home.visual.spec.ts
 
 # Update baselines after intentional changes
 pnpm test:visual:update
 
 # View HTML report with diffs
-pnpm playwright show-report
+pnpm --filter opa-so exec playwright show-report
 ```
 
 ### Writing Visual Tests
@@ -404,7 +399,7 @@ await page.waitForTimeout(1000); // DON'T DO THIS
 
 When visual tests fail locally:
 
-1. Run `pnpm playwright show-report`
+1. Run `pnpm --filter opa-so exec playwright show-report`
 2. Click on failed test
 3. View side-by-side comparison: Expected vs. Actual vs. Diff
 4. Determine if change is intentional or a regression
@@ -427,16 +422,17 @@ When visual tests fail in CI:
 
 ### Playwright Configuration
 
-In `playwright.config.ts`:
+Both apps' `playwright.config.ts` call `createPlaywrightConfig` from `packages/config/playwright.mjs`, which sets the screenshot defaults:
 
 ```typescript
 export default defineConfig({
   expect: {
     toHaveScreenshot: {
       // Maximum allowed pixel difference
-      maxDiffPixels: 100,
+      maxDiffPixels: 200,
       // Threshold for pixel comparison (0-1, lower is stricter)
-      threshold: 0.2,
+      threshold: 0.5,
+      animations: "disabled",
     },
   },
   // Generate HTML report with visual diffs
@@ -456,7 +452,7 @@ Visual tests require deterministic screenshots without third-party overlays or i
 
 #### Vercel Speed Insights Suppression
 
-The `AnalyticsWrapper` component (`app/components/AnalyticsWrapper.tsx`) conditionally renders analytics based on environment detection:
+opa.so's `AnalyticsWrapper` (`app/components/AnalyticsWrapper.tsx`) and consulting.opa.so's `SpeedInsightsWrapper` (`app/components/SpeedInsightsWrapper.tsx`) render analytics only outside tests:
 
 ```typescript
 // Runtime detection prevents Speed Insights indicator in visual tests
@@ -476,7 +472,7 @@ The `__PLAYWRIGHT__` flag is set by test utilities (`test/visual/utils.ts`) in `
 The Vercel Toolbar (separate from Speed Insights) is suppressed via HTTP header:
 
 ```typescript
-// playwright.config.ts
+// packages/config/playwright.mjs
 use: {
   extraHTTPHeaders: {
     "x-vercel-skip-toolbar": "1",
@@ -552,7 +548,7 @@ Update baselines when:
 This repo includes a manual workflow for updating committed Playwright baselines:
 
 - Workflow: `.github/workflows/update-visual-snapshots.yml` ("Update Playwright Visual Snapshots")
-- What it does: checks out the selected branch, runs `pnpm test:visual:update`, commits snapshot changes, and pushes back to the same branch.
+- What it does: checks out the selected branch, runs `pnpm test:visual:update` (both apps), commits snapshot changes, and pushes back to the same branch.
 
 When you manually trigger it via the GitHub Actions UI:
 
@@ -620,7 +616,7 @@ For now, Playwright's built-in visual comparison provides excellent coverage wit
 
 - [Playwright Visual Comparisons Docs](https://playwright.dev/docs/test-snapshots)
 - [Testing Guide](./TESTING.md)
-- [E2E Testing](../test/e2e/README.md)
+- [opa.so visual test helpers](../apps/opa-so/test/visual/README.md)
 - [Component Documentation](./components/README.md)
 
 ## Questions & Answers

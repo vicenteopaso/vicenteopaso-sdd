@@ -1,6 +1,6 @@
 # Contributing
 
-This project uses **pnpm** for package management.
+This repository is a pnpm + Turborepo monorepo with two apps, `apps/opa-so` (opa.so) and `apps/consulting` (consulting.opa.so), and shared packages in `packages/`. Run every command from the repository root; root scripts run in every workspace, and `pnpm --filter <app> <script>` runs one app's.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ This project uses **pnpm** for package management.
 
 ```bash
 pnpm install          # Install dependencies
-pnpm dev              # Start dev server (port 3000)
+pnpm dev              # Start dev servers (opa.so on 3000, consulting.opa.so on 3200)
 pnpm verify           # Full local verification (mirrors CI)
 ```
 
@@ -19,11 +19,13 @@ pnpm verify           # Full local verification (mirrors CI)
 
 | Command            | Purpose              |
 | ------------------ | -------------------- |
-| `pnpm dev`         | Start dev server     |
+| `pnpm dev`         | Start dev servers    |
 | `pnpm build`       | Production build     |
 | `pnpm test`        | Unit tests           |
 | `pnpm test:e2e`    | E2E tests            |
 | `pnpm test:visual` | Visual regression    |
+| `pnpm test:a11y`   | Accessibility (axe)  |
+| `pnpm deadcode`    | Unused code (knip)   |
 | `pnpm lint`        | ESLint               |
 | `pnpm typecheck`   | TypeScript check     |
 | `pnpm coverage`    | Coverage report      |
@@ -81,10 +83,10 @@ pnpm test:visual:update  # Update baselines
 
 PRs must satisfy automated quality checks:
 
-1. **Test coverage**: Changes to `app/`/`lib/` require test changes
+1. **Test coverage**: Changes to an app's `app/` or `lib/`, or a package's `src/`, require test changes
 2. **PR template**: Complete all checklist items
 3. **ADRs**: Architecture changes require ADR link
-4. **CI gates**: lint, typecheck, test, e2e, visual
+4. **CI gates**: lint, typecheck, knip, test with coverage, e2e, visual, a11y, cross-site, Lighthouse
 
 ## Issues
 

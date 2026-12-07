@@ -261,6 +261,8 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 ### Boundaries
 
 - [ ] Respects architecture boundaries (no cross-layer imports)
+- [ ] Apps import packages by `@opaso/*` name only; no app imports another app; packages import only their allowed packages (`opaso/workspace-boundaries`)
+- [ ] Code shared by both apps lives in a package; code one app needs stays in that app
 - [ ] Components in `app/components/` are UI-only
 - [ ] API routes in `app/api/` handle side effects only
 - [ ] Business logic in `lib/` where appropriate
@@ -296,8 +298,10 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 
 ### Content Changes
 
+Paths are relative to `apps/opa-so/`; consulting.opa.so's checks follow below.
+
 - [ ] English content (`content/en/`) updated
-- [ ] Spanish translations generated (`pnpm translate` or wait for CI)
+- [ ] Spanish translations generated (`pnpm translate`, or the manual DeepL Translation workflow)
 - [ ] Markdown syntax correct
 - [ ] Links work and use proper relative/absolute paths
 - [ ] Images referenced correctly
@@ -314,6 +318,15 @@ Every PR should be reviewed against this checklist before merging. Some items ar
 - [ ] UI strings in `i18n/en/ui.json` updated
 - [ ] Translations generated or marked for translation
 - [ ] Consistent terminology
+
+### consulting.opa.so (`apps/consulting/`)
+
+- [ ] Prices changed in `content/pricing.ts` only; copy holds placeholders, never prices ([ADR-0010](./adr/0010-consulting-content-as-typed-modules.md))
+- [ ] Copy matches the design references in `docs/design-reference/consulting/` word for word; new copy is marked in the PR for the owner's approval
+- [ ] English and Spanish both updated (`content/en/`, `content/es/`; Spanish is written by hand)
+- [ ] The rate card stays unlisted: not linked from the landing page, sitemap or `llms.txt` ([ADR-0008](./adr/0008-rate-card-is-unlisted-not-secret.md))
+- [ ] Booking links are Cal.com links in `content/site.ts`; no new third-party origin without a CSP review
+- [ ] No environment variables or secrets added
 
 ---
 

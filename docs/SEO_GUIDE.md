@@ -10,6 +10,8 @@ SEO is treated as an engineering concern: every rule below is enforced by code a
 - Structured data (JSON-LD) is server-rendered in the HTML and derived from `content/<locale>/cv.json`.
 - `sitemap.xml` and `robots.txt` are generated at build time from code.
 
+The core practices apply to both apps. The implementation sections below describe opa.so (`apps/opa-so`); consulting.opa.so's is summarized in [consulting.opa.so](#consultingopaso).
+
 ## Implementation
 
 ### `lib/seo.ts`: single source of truth
@@ -61,6 +63,18 @@ SEO is treated as an engineering concern: every rule below is enforced by code a
 ### 404s
 
 Unmatched URLs render `app/global-not-found.tsx`. It returns HTTP 404 with `noindex`, a localized message, and `<html lang>` from the `x-opaso-locale` header set by `proxy.ts` (see ADR-0004).
+
+## consulting.opa.so
+
+Paths relative to `apps/consulting/`:
+
+- **Metadata**: `lib/metadata.ts` `pageMetadata(page, locale)` gives every page its canonical URL, hreflang alternates and Open Graph tags. The rate card gets `noindex, nofollow` and no alternates.
+- **Rate card**: unlisted, not secret ([ADR-0008](./adr/0008-rate-card-is-unlisted-not-secret.md)): `noindex, nofollow` in its robots meta and an `X-Robots-Tag` header (`next.config.mjs`), and never in the sitemap or `llms.txt`.
+- **Structured data**: `lib/json-ld.ts` renders a `ProfessionalService` node, with the provider as a `Person`, on the landing page.
+- **Sitemap and robots**: `app/sitemap.ts` lists `/en` and `/es` with their alternates only.
+- **Agents**: `/llms.txt` (`lib/llms.ts`) summarizes the landing page; opa.so's `llms.txt` links to it.
+- **OG images**: `app/[lang]/opengraph-image.tsx` and `app/[lang]/rates/opengraph-image.tsx`, per locale.
+- **Lighthouse**: SEO ≥ 95, like opa.so.
 
 ## Checklist: adding a page
 
