@@ -111,10 +111,13 @@ describe("proxy matcher", () => {
     expect(matcher.test(p)).toBe(true);
   });
 
-  it.each(["/_next/static/chunk.js", "/favicon.ico", "/robots.txt"])(
-    "skips the static file %s",
-    (p) => {
-      expect(matcher.test(p)).toBe(false);
-    },
-  );
+  it.each([
+    "/_next/static/chunk.js",
+    "/favicon.ico",
+    "/robots.txt",
+    "/en/opengraph-image",
+    "/es/rates/opengraph-image",
+  ])("skips the static file %s", (p) => {
+    expect(matcher.test(p)).toBe(false);
+  });
 });

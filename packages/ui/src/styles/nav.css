@@ -84,6 +84,12 @@
   }
 
   .v3-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* WCAG 2.2 target size (2.5.8), as on the repository link */
+    min-width: 24px;
+    min-height: 24px;
     padding: 0;
     border: none;
     background: transparent;

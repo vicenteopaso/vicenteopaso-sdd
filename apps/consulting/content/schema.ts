@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+// No JIT: zod's eval probe (`new Function`) breaks the strict CSP, which
+// browsers report as an issue even though zod catches the error. Parsing
+// runs once per locale at import, so the faster path is not needed.
+z.config({ jitless: true });
+
 /**
  * zod schemas for everything in content/ (CONT-01, ADR-0010). Each content
  * module parses its own data with these when it is first imported, so a

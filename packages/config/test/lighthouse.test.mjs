@@ -112,6 +112,36 @@ describe("createLighthouseConfig", () => {
     expect(ci.collect.startServerCommand).toBe("pnpm start --port 3000");
   });
 
+  it("asserts the shared category floor by default", () => {
+    const { ci } = createLighthouseConfig({ appDir: "/nonexistent" });
+    const [{ assertions }] = ci.assert.assertMatrix;
+    expect(assertions["categories:performance"][1]).toEqual({ minScore: 0.9 });
+    expect(assertions["categories:accessibility"][1]).toEqual({
+      minScore: 0.9,
+    });
+  });
+
+  it("lets an app raise its minimums, never lower them", () => {
+    process.env.LIGHTHOUSE_DEVICE = "desktop";
+    const { ci } = createLighthouseConfig({
+      appDir: "/nonexistent",
+      minScores: { performance: 0.95, accessibility: 1, bestPractices: 0.5 },
+    });
+    const [{ assertions }] = ci.assert.assertMatrix;
+    expect(assertions["categories:performance"]).toEqual([
+      "error",
+      { minScore: 0.95 },
+    ]);
+    expect(assertions["categories:accessibility"]).toEqual([
+      "error",
+      { minScore: 1 },
+    ]);
+    expect(assertions["categories:best-practices"]).toEqual([
+      "error",
+      { minScore: 0.9 },
+    ]);
+  });
+
   it("serves another app with its own start command and port", () => {
     const { ci } = createLighthouseConfig({
       appDir: "/nonexistent",

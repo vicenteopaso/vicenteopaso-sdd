@@ -1,9 +1,10 @@
 import "../../styles/globals.css";
 
+import { identity } from "@opaso/identity";
 import { preferencesInitScript } from "@opaso/preferences";
 import { themeColor } from "@opaso/tokens";
 import { LocaleProvider, ThemeProvider } from "@opaso/ui";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type React from "react";
 
@@ -33,6 +34,11 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
+
+// Absolute URLs for the Open Graph images, which the layout level resolves.
+export const metadata: Metadata = {
+  metadataBase: new URL(identity.sites.consulting),
+};
 
 export const viewport: Viewport = {
   themeColor: [

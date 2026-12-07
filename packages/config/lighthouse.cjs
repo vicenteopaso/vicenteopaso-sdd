@@ -99,10 +99,19 @@ function urlPattern(origin, list) {
   return `^${escape(origin)}(${list.map((p) => escape(p.route)).join("|")})$`;
 }
 
+/** Category minimums every app gets unless it asks for stricter ones. */
+const DEFAULT_MIN_SCORES = {
+  performance: 0.9,
+  accessibility: 0.9,
+  bestPractices: 0.9,
+};
+
 /**
- * @param {{ appDir: string, port?: number, fallbackRoutes?: string[], locales?: string[], startCommand?: string }} options
+ * @param {{ appDir: string, port?: number, fallbackRoutes?: string[], locales?: string[], startCommand?: string, minScores?: Partial<typeof DEFAULT_MIN_SCORES> }} options
  *   startCommand: how to serve the built app from the repository root,
  *   where Lighthouse CI runs. Defaults to the root `pnpm start` (opa.so).
+ *   minScores: stricter category minimums for this app. A value below the
+ *   default is ignored, so no app can weaken the shared floor.
  */
 function createLighthouseConfig({
   appDir,
@@ -110,7 +119,14 @@ function createLighthouseConfig({
   fallbackRoutes = ["/"],
   locales = [],
   startCommand = "pnpm start",
+  minScores = {},
 }) {
+  const min = Object.fromEntries(
+    Object.entries(DEFAULT_MIN_SCORES).map(([category, floor]) => [
+      category,
+      Math.max(floor, minScores[category] ?? floor),
+    ]),
+  );
   const preset =
     process.env.LIGHTHOUSE_DEVICE === "mobile" ? "mobile" : "desktop";
   const origin = `http://localhost:${port}`;
@@ -148,9 +164,9 @@ function createLighthouseConfig({
   const mobileGap = preset === "mobile" ? "warn" : "error";
 
   const commonAssertions = {
-    "categories:performance": [mobileGap, { minScore: 0.9 }],
-    "categories:accessibility": ["error", { minScore: 0.9 }],
-    "categories:best-practices": ["error", { minScore: 0.9 }],
+    "categories:performance": [mobileGap, { minScore: min.performance }],
+    "categories:accessibility": ["error", { minScore: min.accessibility }],
+    "categories:best-practices": ["error", { minScore: min.bestPractices }],
     "first-contentful-paint": ["error", { maxNumericValue: budgets.fcp }],
     "largest-contentful-paint": [mobileGap, { maxNumericValue: budgets.lcp }],
     "cumulative-layout-shift": ["error", { maxNumericValue: budgets.cls }],
