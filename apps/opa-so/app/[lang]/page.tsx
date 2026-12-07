@@ -7,8 +7,10 @@ import ReactMarkdown from "react-markdown";
 
 import { JsonLd } from "@/app/components/JsonLd";
 import { V3ContactForm } from "@/app/components/V3ContactForm";
+import { consultingUrl } from "@/lib/consulting";
 import type { CvSkillGroup, CvWorkEntry } from "@/lib/cv";
 import { loadCv } from "@/lib/cv";
+import type { Locale } from "@/lib/i18n";
 import { getLocaleFromParams, getTranslations } from "@/lib/i18n";
 import { getPersonJsonLd, ogCacheVersion, pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site-data";
@@ -154,9 +156,11 @@ function TlDrSection({
 function FocusStrip({
   t,
   focus,
+  locale,
 }: {
   t: T;
   focus: Array<{ h: string; b: string }>;
+  locale: Locale;
 }) {
   return (
     <section id="what-i-do" className="v3-section">
@@ -170,6 +174,13 @@ function FocusStrip({
           </div>
         ))}
       </div>
+      {/* One sentence under the grid, not a seventh tile (OPA-02, D-12). */}
+      <p className="v3-focus-more">
+        {t("focus.consulting")}{" "}
+        <a href={consultingUrl(locale, "section")} className="v3-accent-text">
+          {t("focus.consultingLink")}
+        </a>
+      </p>
     </section>
   );
 }
@@ -439,7 +450,7 @@ export default async function HomePage({ params }: PageProps) {
         tldr={siteData.tldr}
         tldrLabels={siteData.tldrLabels}
       />
-      <FocusStrip t={t} focus={siteData.focus} />
+      <FocusStrip t={t} focus={siteData.focus} locale={locale} />
       <ExperienceTable work={work} locale={locale} t={t} />
       {siteData.whatIBuild && (
         <WhatIBuildSection t={t} data={siteData.whatIBuild} />

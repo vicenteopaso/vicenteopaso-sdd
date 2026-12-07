@@ -2,7 +2,7 @@
 name: Cookie Policy
 title: Cookie Policy
 slug: cookie-policy
-description: "Cookie Policy for opa.so: which cookies and local storage the site uses, why, and how to manage them under the GDPR."
+description: "Cookie Policy for opa.so and consulting.opa.so: which cookies and local storage the sites use, why, and how to manage them under the GDPR."
 ---
 
 ## What Are Cookies?
@@ -11,7 +11,7 @@ Cookies are small text files stored on your device. Some are essential for secur
 
 ## Cookies Used on This Site
 
-opa.so uses **four cookies**: one for security and three to remember your display and language preferences. None is used for tracking.
+This policy covers both opa.so and consulting.opa.so. Together they use **four cookies**: one for security (on opa.so's contact form only) and three to remember your display and language preferences. None is used for tracking.
 
 ### 1. Strictly Necessary Security Cookie (Cloudflare Turnstile)
 
@@ -24,7 +24,7 @@ opa.so uses **four cookies**: one for security and three to remember your displa
 
 ### 2. Functional Cookies (Display and Language Preferences)
 
-These three cookies are shared by opa.so and its subdomains, so a choice made on one opa.so site also applies on the others.
+These three cookies are set on the opa.so domain and shared by opa.so and consulting.opa.so, so a choice made on one site also applies on the other.
 
 | Name             | Purpose                                                                                         | Values                    |
 | ---------------- | ----------------------------------------------------------------------------------------------- | ------------------------- |
@@ -39,9 +39,13 @@ These three cookies are shared by opa.so and its subdomains, so a choice made on
 
 Earlier versions of the site used a `preferred-locale` cookie for the language. On your next visit its value moves to `opaso-locale` and the old cookie is deleted.
 
+### 3. Booking a Call on consulting.opa.so (Cal.com)
+
+The booking buttons on consulting.opa.so open Cal.com, our scheduling provider. Nothing loads from Cal.com until you click one. Cal.com's booking page is then served by Cal.com, in a popup or a new tab, and any cookies it sets are Cal.com's, under Cal.com's own policies.
+
 ### No Analytics, Marketing, or Tracking Cookies
 
-We do not use Google Analytics, marketing trackers, or any third-party advertising cookies. Our page-view and performance measurement (Vercel Web Analytics and Speed Insights) does not use cookies.
+We do not use Google Analytics, marketing trackers, or any third-party advertising cookies. Our page-view and performance measurement (Vercel Web Analytics on opa.so, Speed Insights on both sites) does not use cookies.
 
 ## Local Storage and Session Storage
 
@@ -62,6 +66,7 @@ You can delete the preference cookies and the storage entries above at any time 
 
 Cloudflare Cookies: https://www.cloudflare.com/cookies/  
 Cloudflare Privacy: https://www.cloudflare.com/privacypolicy/  
-Formspree Security: https://formspree.io/security/
+Formspree Security: https://formspree.io/security/  
+Cal.com Privacy: https://cal.com/privacy
 
 _Last updated: December 7, 2026_

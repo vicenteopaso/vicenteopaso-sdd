@@ -6,6 +6,8 @@ export interface HeaderLink {
   label: string;
   href: string;
   current?: boolean;
+  /** Extra class, e.g. `v3-nav-link--wide` for a link only wide screens show. */
+  className?: string;
 }
 
 interface SiteHeaderProps {
@@ -34,7 +36,9 @@ export function SiteHeader({
             <Link
               key={l.label}
               href={l.href as Route}
-              className="v3-nav-link"
+              className={
+                l.className ? `v3-nav-link ${l.className}` : "v3-nav-link"
+              }
               aria-current={l.current ? "page" : undefined}
             >
               {l.label}

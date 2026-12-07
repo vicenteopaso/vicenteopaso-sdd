@@ -156,5 +156,9 @@
   "nav.sourceCode": "Código fuente en GitHub (se abre en una pestaña nueva)",
   "notFound.text": "Página no encontrada.",
   "notFound.home": "Ir al inicio",
-  "meta.siteDescription": "Arquitecto Frontend y Líder Técnico especializado en ingeniería nativa en IA, Composable Platforms, Design Systems y Developer Experience (DevEx). Consulta el CV y los datos de contacto de Vicente Opaso."
+  "meta.siteDescription": "Arquitecto Frontend y Líder Técnico especializado en ingeniería nativa en IA, Composable Platforms, Design Systems y Developer Experience (DevEx). Consulta el CV y los datos de contacto de Vicente Opaso.",
+  "nav.consulting": "CONSULTORÍA ↗",
+  "footer.consulting": "Consultoría",
+  "focus.consulting": "También ofrezco consultoría de alcance cerrado: ingeniería nativa en IA para equipos que quieren código generado con IA que puedan revisar y fusionar con seguridad.",
+  "focus.consultingLink": "consulting.opa.so"
 }

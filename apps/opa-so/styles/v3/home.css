@@ -122,6 +122,21 @@
     color: var(--v3-muted);
   }
 
+  /* The consulting sentence under the grid (OPA-02, D-12). */
+  .v3-focus-more {
+    max-width: 720px;
+    margin: 16px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--v3-muted);
+  }
+
+  .v3-focus-more a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   /* ── Experience table ──────────────────────────────────────────────────── */
   .v3-exp-table {
     margin-top: 24px;

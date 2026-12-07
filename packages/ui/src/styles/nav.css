@@ -191,6 +191,14 @@
   }
 
   /* ── Responsive ────────────────────────────────────────────────────────── */
+  /* A link only wide screens have room for (HeaderLink.className): below
+     1024px the Spanish header has no room left for it. */
+  @media (max-width: 1023px) {
+    .v3-nav-link--wide {
+      display: none;
+    }
+  }
+
   @media (max-width: 768px) {
     .v3-nav-inner {
       padding: 12px 16px;

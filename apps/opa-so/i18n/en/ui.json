@@ -156,5 +156,9 @@
   "nav.sourceCode": "Source code on GitHub (opens in a new tab)",
   "notFound.text": "Page not found.",
   "notFound.home": "Go home",
-  "meta.siteDescription": "Frontend Architect & Technical Leader specializing in AI-native engineering, Composable Platforms, Design Systems and Developer Experience (DevEx). View the CV and contact details for Vicente Opaso."
+  "meta.siteDescription": "Frontend Architect & Technical Leader specializing in AI-native engineering, Composable Platforms, Design Systems and Developer Experience (DevEx). View the CV and contact details for Vicente Opaso.",
+  "nav.consulting": "CONSULTING ↗",
+  "footer.consulting": "Consulting",
+  "focus.consulting": "I also take on fixed-scope consulting: AI-native engineering for teams that want AI-generated code they can review and merge safely.",
+  "focus.consultingLink": "consulting.opa.so"
 }

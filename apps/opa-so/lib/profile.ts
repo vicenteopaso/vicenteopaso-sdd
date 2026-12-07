@@ -87,6 +87,8 @@ const profileSchema = z.object({
     website: z.string().url(),
     linkedin: z.string().url(),
     github: z.string().url(),
+    // The consulting site (OPA-03).
+    consulting: z.string().url(),
   }),
 });
 

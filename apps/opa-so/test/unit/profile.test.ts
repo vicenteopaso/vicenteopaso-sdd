@@ -102,6 +102,7 @@ describe("lib/profile", () => {
             website: "https://opa.so/",
             linkedin: "https://www.linkedin.com/in/vicenteopaso",
             github: "https://github.com/vicenteopaso",
+            consulting: "https://consulting.opa.so",
           },
         });
       }
@@ -215,6 +216,7 @@ describe("lib/profile", () => {
             website: "https://opa.so/",
             linkedin: "https://www.linkedin.com/in/vicenteopaso",
             github: "https://github.com/vicenteopaso",
+            consulting: "https://consulting.opa.so",
           },
         });
       }

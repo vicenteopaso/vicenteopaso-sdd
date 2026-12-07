@@ -2,7 +2,7 @@
 name: Política de cookies
 title: Política de cookies
 slug: cookie-policy
-description: "Política de cookies de opa.so: qué cookies y almacenamiento local utiliza el sitio, para qué y cómo gestionarlos conforme al RGPD."
+description: "Política de cookies de opa.so y consulting.opa.so: qué cookies y almacenamiento local utilizan los sitios, para qué y cómo gestionarlos conforme al RGPD."
 ---
 
 ## ¿Qué son las cookies?
@@ -11,7 +11,7 @@ Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo. 
 
 ## Cookies utilizadas en este sitio web
 
-opa.so utiliza **cuatro cookies**: una de seguridad y tres para recordar tus preferencias de visualización e idioma. Ninguna se utiliza para hacer seguimiento.
+Esta política cubre opa.so y consulting.opa.so. Entre los dos utilizan **cuatro cookies**: una de seguridad (solo en el formulario de contacto de opa.so) y tres para recordar tus preferencias de visualización e idioma. Ninguna se utiliza para hacer seguimiento.
 
 ### 1. Cookie de seguridad estrictamente necesaria (Cloudflare Turnstile)
 
@@ -24,7 +24,7 @@ opa.so utiliza **cuatro cookies**: una de seguridad y tres para recordar tus pre
 
 ### 2. Cookies funcionales (preferencias de visualización e idioma)
 
-Estas tres cookies las comparten opa.so y sus subdominios, de modo que una elección hecha en un sitio de opa.so también se aplica en los demás.
+Estas tres cookies se establecen en el dominio opa.so y las comparten opa.so y consulting.opa.so, de modo que una elección hecha en un sitio también se aplica en el otro.
 
 | Nombre           | Finalidad                                                                                               | Valores                   |
 | ---------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -39,9 +39,13 @@ Estas tres cookies las comparten opa.so y sus subdominios, de modo que una elecc
 
 Las versiones anteriores del sitio usaban la cookie `preferred-locale` para el idioma. En tu próxima visita, su valor pasa a `opaso-locale` y la cookie antigua se elimina.
 
+### 3. Reservar una llamada en consulting.opa.so (Cal.com)
+
+Los botones de reserva de consulting.opa.so abren Cal.com, nuestro proveedor de agenda. No se carga nada de Cal.com hasta que pulsas uno. La página de reserva la sirve entonces Cal.com, en una ventana emergente o en una pestaña nueva, y las cookies que establezca son de Cal.com y se rigen por sus propias políticas.
+
 ### Sin cookies de análisis, marketing ni seguimiento
 
-No utilizamos Google Analytics, rastreadores de marketing ni cookies publicitarias de terceros. La medición de visitas y rendimiento (Vercel Web Analytics y Speed Insights) no utiliza cookies.
+No utilizamos Google Analytics, rastreadores de marketing ni cookies publicitarias de terceros. La medición de visitas y rendimiento (Vercel Web Analytics en opa.so y Speed Insights en ambos sitios) no utiliza cookies.
 
 ## Almacenamiento local y de sesión
 
@@ -62,6 +66,7 @@ Puedes eliminar en cualquier momento las cookies de preferencias y las entradas 
 
 Cookies de Cloudflare: https://www.cloudflare.com/cookies/  
 Política de privacidad de Cloudflare: https://www.cloudflare.com/privacypolicy/  
-Seguridad de Formspree: https://formspree.io/security/
+Seguridad de Formspree: https://formspree.io/security/  
+Privacidad de Cal.com: https://cal.com/privacy
 
 _Última actualización: 7 de diciembre de 2026_

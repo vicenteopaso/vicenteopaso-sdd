@@ -3,7 +3,7 @@
 <!-- 
   MAINTENANCE NOTE: This file provides comprehensive AI agent context.
   Keep in sync with README.md, cv.json, and site content.
-  Last updated: 2026-11-21
+  Last updated: 2026-12-07
 -->
 
 > Frontend Architect & Technical Leader | AI-Native Engineering, Composable Platforms, Design Systems & DevEx
@@ -62,6 +62,7 @@
 ## Contact
 
 - Website: https://opa.so
+- Consulting: https://consulting.opa.so (fixed-scope AI-native engineering consulting; agent context at https://consulting.opa.so/llms.txt)
 - LinkedIn: linkedin.com/in/vicenteopaso
 - GitHub: github.com/vicenteopaso
 

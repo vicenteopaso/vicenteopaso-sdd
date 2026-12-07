@@ -2,12 +2,12 @@
 name: Privacy Policy
 title: Privacy Policy
 slug: privacy-policy
-description: "Privacy Policy for opa.so: what personal data is collected, how it is used and protected, and your rights under the GDPR."
+description: "Privacy Policy for opa.so and consulting.opa.so: what personal data is collected, how it is used and protected, and your rights under the GDPR."
 ---
 
 ## Introduction
 
-This Privacy Policy explains how opa.so ("we", "us", or "our") collects, uses, discloses, and protects your personal data when you visit https://opa.so/. We comply with the EU GDPR, the Spanish AEPD (“Agencia Española de Protección de Datos”), and applicable data-protection regulations.
+This Privacy Policy explains how opa.so ("we", "us", or "our") collects, uses, discloses, and protects your personal data when you visit https://opa.so/ or https://consulting.opa.so/ (together, "the sites"); this one policy covers both. We comply with the EU GDPR, the Spanish AEPD (“Agencia Española de Protección de Datos”), and applicable data-protection regulations.
 
 ## Information We Collect
 
@@ -36,7 +36,7 @@ Cloudflare acts as an independent controller for this processing.
 
 ### 3. Hosting, Logs & Traffic Data (Vercel)
 
-Because the site is deployed on Vercel, standard hosting logs are automatically collected. These may include:
+Because both sites are deployed on Vercel, standard hosting logs are automatically collected. These may include:
 
 - IP address
 - Timestamp of the request
@@ -57,7 +57,7 @@ Learn more: https://vercel.com/legal/privacy-policy
 
 ### 4. Aggregate Analytics (Vercel Web Analytics & Speed Insights)
 
-We use Vercel Web Analytics and Vercel Speed Insights to count page views and measure page performance (Core Web Vitals). They:
+We use Vercel Web Analytics (on opa.so) and Vercel Speed Insights (on both sites) to count page views and measure page performance (Core Web Vitals). They:
 
 - Do not use cookies
 - Do not build profiles or follow you across other websites
@@ -68,7 +68,7 @@ Learn more: https://vercel.com/docs/analytics/privacy-policy
 
 ### 5. Error Monitoring (Sentry)
 
-To diagnose bugs and improve reliability, Sentry may process:
+To diagnose bugs and improve reliability on opa.so, Sentry may process:
 
 - Stack traces and error messages (no personally identifiable data unless included in a form submission)
 - Browser type, OS, and URL of the page where the error occurred
@@ -89,7 +89,18 @@ The unlisted Found Luggage page (`/found-luggage`) exists so that whoever finds 
 
 Your IP address itself is not included in the notification. No other page sends this notification.
 
-### 7. No Tracking or Advertising Cookies
+### 7. Booking a Call (Cal.com, consulting.opa.so)
+
+When you book a call through a booking button on consulting.opa.so, Cal.com, our scheduling provider, collects the details you enter to schedule it:
+
+- Your name and email address
+- The time you choose
+- Any answers or notes you add to the booking
+
+Nothing loads from Cal.com until you click a booking button. Cal.com processes this booking data on our behalf.  
+https://cal.com/privacy
+
+### 8. No Tracking or Advertising Cookies
 
 We do **not** use analytics tools that track identifiable behavior, nor do we use advertising cookies.
 
@@ -99,6 +110,7 @@ We do **not** use analytics tools that track identifiable behavior, nor do we us
 - **Cloudflare and Vercel data** is used for security, abuse prevention, and website performance.
 - **Sentry data** is used only to find and fix errors.
 - **Found Luggage notifications** are used only to learn that someone may have found a lost bag.
+- **Booking data** is used only to schedule and hold the call you booked, and to follow up on it.
 - We do not sell or share your data for marketing or advertising purposes.
 
 ## Lawful Basis for Processing (GDPR)
@@ -107,6 +119,7 @@ We rely on:
 
 - **Legitimate Interest:** Responding to inquiries, ensuring website security and stability, measuring aggregate site usage and performance, and recovering lost luggage.
 - **Consent:** Provided explicitly when you submit the contact form. You may withdraw your consent at any time.
+- **Steps before a contract (Article 6(1)(b) GDPR):** Scheduling and holding a call you book.
 
 ## Third-Party Data Processors
 
@@ -115,6 +128,8 @@ We rely on:
   https://sentry.io/privacy/
 - **Formspree** — processes contact form submissions and Found Luggage notifications.  
   https://formspree.io/security/
+- **Cal.com** — processes booking data to schedule calls booked on consulting.opa.so.  
+  https://cal.com/privacy
 - **Telegram** — delivers Found Luggage notifications to the site owner.  
   https://telegram.org/privacy
 - **Cloudflare** — processes security and anti-abuse data as an independent controller.  
@@ -124,7 +139,7 @@ We rely on:
 
 ## Data Transfers
 
-Formspree, Vercel, Sentry, Cloudflare, and Telegram may process data in the United States or other jurisdictions outside the European Economic Area.  
+Formspree, Vercel, Sentry, Cloudflare, Cal.com, and Telegram may process data in the United States or other jurisdictions outside the European Economic Area.  
 Transfers are protected using Standard Contractual Clauses (SCCs) and other GDPR-compliant safeguards.
 
 ## Data Retention
@@ -132,6 +147,7 @@ Transfers are protected using Standard Contractual Clauses (SCCs) and other GDPR
 - Contact form submissions are retained only as long as needed to respond to you.
 - Hosting logs and analytics (Vercel), anti-abuse data (Cloudflare), and error reports (Sentry) follow each provider’s retention policies.
 - Found Luggage notifications are kept only until the luggage matter is resolved.
+- Booking data is kept only as long as needed for the call and any engagement that follows it.
 - We do not maintain local or persistent databases of visitor information.
 
 ## Your Rights
@@ -155,4 +171,4 @@ https://www.aepd.es/
 For privacy matters, contact us at:  
 **contact@opa.so**
 
-_Last updated: November 6, 2026_
+_Last updated: December 7, 2026_
