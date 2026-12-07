@@ -117,3 +117,28 @@ test.describe("headers", () => {
     }
   });
 });
+
+test.describe("icons", () => {
+  test("the favicon is served, so browsers log no 404 for it", async ({
+    request,
+  }) => {
+    const response = await request.get("/favicon.ico");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/");
+  });
+
+  test("every page links its icons", async ({ page, request }) => {
+    for (const path of ["/en", "/es/rates"]) {
+      await page.goto(path);
+      for (const rel of ["icon", "apple-touch-icon"]) {
+        const links = page.locator(`link[rel="${rel}"]`);
+        expect(await links.count()).toBeGreaterThan(0);
+        for (const href of await links.evaluateAll((all) =>
+          all.map((link) => link.getAttribute("href") ?? ""),
+        )) {
+          expect((await request.get(href)).status()).toBe(200);
+        }
+      }
+    }
+  });
+});
