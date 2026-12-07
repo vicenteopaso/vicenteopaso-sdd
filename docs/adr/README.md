@@ -93,6 +93,7 @@ Create an ADR when making decisions about:
 | [0005](./0005-monorepo-pnpm-workspaces-turborepo.md)           | Monorepo with pnpm Workspaces and Turborepo         | Proposed | 2026-12-06 |
 | [0006](./0006-shared-preference-cookies-next-themes-bridge.md) | Shared Preference Cookies with a next-themes Bridge | Proposed | 2026-12-06 |
 | [0007](./0007-one-token-source-no-colour-literals.md)          | One Token Source and No Colour Literals Outside It  | Proposed | 2026-12-07 |
+| [0010](./0010-consulting-content-as-typed-modules.md)          | Consulting Content as Typed Modules                 | Proposed | 2026-12-07 |
 
 ## Process Integration
 

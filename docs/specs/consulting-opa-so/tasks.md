@@ -55,13 +55,13 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 5: content model
 
-- [ ] T5.1 `content/schema.ts` (zod) and build-time validation (CONT-01)
-- [ ] T5.2 `site.ts` with booking config; build fails on a missing or non-Cal.com URL (CONT-07)
-- [ ] T5.3 `pricing.ts`: every rate card price, tiers, `publicPrice`, validity, `partnerRate` (CONT-02, CONT-03)
-- [ ] T5.4 `en/home.ts`, `en/rates.ts`, word for word from the references
-- [ ] T5.5 Pricing consistency test (CONT-05)
-- [ ] T5.6 Booking resolution test: each locale and page → the right URL (BOOK-01)
-- [ ] T5.7 ADR-0010
+- [x] T5.1 `content/schema.ts` (zod) and build-time validation (CONT-01)
+- [x] T5.2 `site.ts` with booking config; build fails on a missing or non-Cal.com URL (CONT-07)
+- [x] T5.3 `pricing.ts`: every rate card price, tiers, `publicPrice`, validity, `partnerRate` (CONT-02, CONT-03)
+- [x] T5.4 `en/home.ts`, `en/rates.ts`, word for word from the references
+- [x] T5.5 Pricing consistency test (CONT-05)
+- [x] T5.6 Booking resolution test: each locale and page → the right URL (BOOK-01)
+- [x] T5.7 ADR-0010
 
 ## Phase 6: landing page (EN)
 
