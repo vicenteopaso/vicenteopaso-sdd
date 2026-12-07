@@ -41,7 +41,7 @@ cp apps/opa-so/.env.example apps/opa-so/.env.local
 | `CV_PDF_FILE_EN` | Server   | No       | File name of the English CV PDF in `public/`; a default otherwise |
 | `CV_PDF_FILE_ES` | Server   | No       | File name of the Spanish CV PDF in `public/`; a default otherwise |
 
-These two are read by `app/config/cv.server.ts` but are not yet in `apps/opa-so/.env.example`.
+Both are read by `app/config/cv.server.ts`. An invalid value (a path rather than a bare file name) falls back to the default.
 
 ### Error Tracking (Sentry)
 
