@@ -2,6 +2,7 @@
 
 import {
   ContrastToggle,
+  type HeaderLink,
   LanguageSwitch,
   SiteHeader,
   ThemeToggle,
@@ -12,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { consultingUrl } from "@/lib/consulting";
 import { logWarning } from "@/lib/error-logging";
 import { useTranslations } from "@/lib/i18n";
 
@@ -41,11 +43,19 @@ export function BrutalistNav() {
     return pathname.startsWith(href);
   };
 
-  const navLinks = [
+  const navLinks: HeaderLink[] = [
     { label: t("nav.about"), href: `/${locale}` },
     { label: t("nav.cv"), href: `/${locale}/cv` },
     { label: t("nav.contact"), href: `/${locale}#contact` },
   ].map((link) => ({ ...link, current: isActive(link.href) }));
+  // The consulting site (OPA-02): wide screens only, as the narrow header
+  // has no room; the footer and What I do link to it there.
+  navLinks.push({
+    label: t("nav.consulting"),
+    href: consultingUrl(locale, "nav"),
+    current: false,
+    className: "v3-nav-link--wide",
+  });
 
   const brand = (
     <>

@@ -99,13 +99,13 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 9: domain and opa.so changes
 
-- [ ] T9.1 You add `consulting.opa.so` and the Cloudflare CNAME (plan §5), before this PR merges
-- [ ] T9.2 opa.so 308 redirects, query kept (OPA-01); E2E for each
-- [ ] T9.3 Nav, What I do and footer links with UTM parameters (OPA-02, D-12); E2E
-- [ ] T9.4 `llms.txt` and Profile API entries (OPA-03)
-- [ ] T9.5 Proposed EN and ES copy for every new string, in the PR (OPA-04)
-- [ ] T9.6 Cookie and privacy policy changes, marked for legal review (OPA-05)
-- [ ] T9.7 Update `proxy-matcher` literal and its test for the new paths
+- [x] T9.1 You add `consulting.opa.so` and the Cloudflare CNAME (plan §5), before this PR merges
+- [x] T9.2 opa.so 308 redirects, query kept (OPA-01); E2E for each
+- [x] T9.3 Nav, What I do and footer links with UTM parameters (OPA-02, D-12); E2E. The nav item shows from 1024 px: below that the Spanish header has no room
+- [x] T9.4 `llms.txt` and Profile API entries (OPA-03)
+- [x] T9.5 Proposed EN and ES copy for every new string, in the PR (OPA-04)
+- [x] T9.6 Cookie and privacy policy changes, marked for legal review (OPA-05)
+- [x] T9.7 Update `proxy-matcher` literal and its test for the new paths: no change needed, as the redirects are `next.config.mjs` redirects, which run before the proxy; a unit test records this
 
 ## Phase 10: public MCP server
 

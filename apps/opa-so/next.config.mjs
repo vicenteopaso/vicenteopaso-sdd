@@ -3,6 +3,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 
+import { consultingRedirects } from "./lib/consulting-redirects.mjs";
+
 // The monorepo root: pnpm keeps dependencies (next included) in the root
 // node_modules, so Turbopack and output file tracing must see the whole
 // workspace, not just this app (ADR-0005).
@@ -99,6 +101,9 @@ const nextConfig = {
         // Omit 'search' to allow any query string (e.g., ?v=1 for cache busting)
       },
     ],
+  },
+  async redirects() {
+    return consultingRedirects;
   },
   async headers() {
     if (!isProd) {

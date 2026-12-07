@@ -1,3 +1,4 @@
+import { identity } from "@opaso/identity";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 async function createGetHandler() {
@@ -41,7 +42,7 @@ describe("app/api/profile/[lang] GET", () => {
         cloud_and_infra: string[];
         languages: Array<{ name: string; level: string }>;
       };
-      links: { website: string; cv_url: string };
+      links: { website: string; cv_url: string; consulting: string };
     };
 
     expect(json.meta.name).toBe("Vicente Opaso");
@@ -61,6 +62,8 @@ describe("app/api/profile/[lang] GET", () => {
     );
     expect(json.links.website).toBe("https://opa.so/");
     expect(json.links.cv_url).toBe("https://opa.so/en/cv");
+    // The consulting site (OPA-03).
+    expect(json.links.consulting).toBe(identity.sites.consulting);
   });
 
   it("returns 500 when canonical profile loading fails", async () => {

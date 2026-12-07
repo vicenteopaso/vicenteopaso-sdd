@@ -2,12 +2,12 @@
 name: Política de privacidad
 title: Política de privacidad
 slug: privacy-policy
-description: "Política de privacidad de opa.so: qué datos personales se recogen, cómo se usan y protegen, y tus derechos conforme al RGPD."
+description: "Política de privacidad de opa.so y consulting.opa.so: qué datos personales se recogen, cómo se usan y protegen, y tus derechos conforme al RGPD."
 ---
 
 ## Introducción
 
-La presente Política de privacidad explica cómo opa.so («nosotros», «nos» o «nuestro») recopila, utiliza, divulga y protege tus datos personales cuando visitas https://opa.so/. Cumplimos con el RGPD de la UE, la AEPD (Agencia Española de Protección de Datos) y la normativa aplicable en materia de protección de datos.
+La presente Política de privacidad explica cómo opa.so («nosotros», «nos» o «nuestro») recopila, utiliza, divulga y protege tus datos personales cuando visitas https://opa.so/ o https://consulting.opa.so/ (en conjunto, «los sitios»); esta política cubre ambos. Cumplimos con el RGPD de la UE, la AEPD (Agencia Española de Protección de Datos) y la normativa aplicable en materia de protección de datos.
 
 ## Información que recopilamos
 
@@ -36,7 +36,7 @@ Cloudflare actúa como responsable del tratamiento independiente para este proce
 
 ### 3. Alojamiento, registros y datos de tráfico (Vercel)
 
-Dado que el sitio está alojado en Vercel, se recopilan automáticamente los registros estándar de alojamiento. Estos pueden incluir:
+Dado que ambos sitios están alojados en Vercel, se recopilan automáticamente los registros estándar de alojamiento. Estos pueden incluir:
 
 - Dirección IP
 - Marca de tiempo de la solicitud
@@ -57,7 +57,7 @@ Más información: https://vercel.com/legal/privacy-policy
 
 ### 4. Análisis agregados (Vercel Web Analytics y Speed Insights)
 
-Utilizamos Vercel Web Analytics y Vercel Speed Insights para contar las visitas a las páginas y medir su rendimiento (Core Web Vitals). Estas herramientas:
+Utilizamos Vercel Web Analytics (en opa.so) y Vercel Speed Insights (en ambos sitios) para contar las visitas a las páginas y medir su rendimiento (Core Web Vitals). Estas herramientas:
 
 - No utilizan cookies
 - No crean perfiles ni te siguen por otros sitios web
@@ -68,7 +68,7 @@ Más información: https://vercel.com/docs/analytics/privacy-policy
 
 ### 5. Supervisión de errores (Sentry)
 
-Para diagnosticar errores y mejorar la fiabilidad, Sentry puede tratar:
+Para diagnosticar errores y mejorar la fiabilidad de opa.so, Sentry puede tratar:
 
 - Trazas de pila y mensajes de error (sin datos de carácter personal, salvo que se incluyan en el envío de un formulario)
 - Tipo de navegador, sistema operativo y URL de la página en la que se produjo el error
@@ -89,7 +89,18 @@ La página no listada de equipaje encontrado (`/found-luggage`) existe para que 
 
 El aviso no incluye tu dirección IP. Ninguna otra página envía este aviso.
 
-### 7. Sin cookies de seguimiento ni publicitarias
+### 7. Reservar una llamada (Cal.com, consulting.opa.so)
+
+Cuando reservas una llamada con un botón de reserva de consulting.opa.so, Cal.com, nuestro proveedor de agenda, recoge los datos que introduces para programarla:
+
+- Tu nombre y tu dirección de correo electrónico
+- La hora que eliges
+- Las respuestas o notas que añadas a la reserva
+
+No se carga nada de Cal.com hasta que pulsas un botón de reserva. Cal.com trata estos datos de reserva por cuenta nuestra.  
+https://cal.com/privacy
+
+### 8. Sin cookies de seguimiento ni publicitarias
 
 **No** utilizamos herramientas de análisis que rastreen comportamientos identificables, ni utilizamos cookies publicitarias.
 
@@ -99,6 +110,7 @@ El aviso no incluye tu dirección IP. Ninguna otra página envía este aviso.
 - **Los datos de Cloudflare y Vercel** se utilizan con fines de seguridad, prevención de abusos y rendimiento del sitio web.
 - **Los datos de Sentry** se utilizan únicamente para encontrar y corregir errores.
 - **Los avisos de equipaje encontrado** se utilizan únicamente para saber que alguien puede haber encontrado una maleta perdida.
+- **Los datos de reserva** se utilizan únicamente para programar y mantener la llamada que reservaste, y para hacer su seguimiento.
 - No vendemos ni compartimos tus datos con fines de marketing o publicidad.
 
 ## Base legal para el tratamiento (RGPD)
@@ -107,6 +119,7 @@ Nos basamos en:
 
 - **Interés legítimo:** responder a las consultas, garantizar la seguridad y la estabilidad del sitio web, medir el uso y el rendimiento agregados del sitio y recuperar equipaje perdido.
 - **Consentimiento:** otorgado de forma explícita al enviar el formulario de contacto. Puedes retirar tu consentimiento en cualquier momento.
+- **Medidas precontractuales (artículo 6, apartado 1, letra b, del RGPD):** programar y mantener una llamada que reserves.
 
 ## Encargados del tratamiento de datos externos
 
@@ -115,6 +128,8 @@ Nos basamos en:
   https://sentry.io/privacy/
 - **Formspree**: procesa los envíos del formulario de contacto y los avisos de equipaje encontrado.  
   https://formspree.io/security/
+- **Cal.com**: trata los datos de reserva para programar las llamadas reservadas en consulting.opa.so.  
+  https://cal.com/privacy
 - **Telegram**: entrega al propietario del sitio los avisos de equipaje encontrado.  
   https://telegram.org/privacy
 - **Cloudflare**: trata datos de seguridad y contra el uso indebido como responsable del tratamiento independiente.  
@@ -124,7 +139,7 @@ Nos basamos en:
 
 ## Transferencias de datos
 
-Formspree, Vercel, Sentry, Cloudflare y Telegram pueden tratar datos en Estados Unidos u otras jurisdicciones fuera del Espacio Económico Europeo.  
+Formspree, Vercel, Sentry, Cloudflare, Cal.com y Telegram pueden tratar datos en Estados Unidos u otras jurisdicciones fuera del Espacio Económico Europeo.  
 Las transferencias están protegidas mediante cláusulas contractuales tipo (SCC) y otras garantías conformes al RGPD.
 
 ## Conservación de datos
@@ -132,6 +147,7 @@ Las transferencias están protegidas mediante cláusulas contractuales tipo (SCC
 - Los envíos a través del formulario de contacto se conservan únicamente durante el tiempo necesario para responderte.
 - Los registros de alojamiento y los análisis (Vercel), los datos contra el uso indebido (Cloudflare) y los informes de errores (Sentry) se rigen por las políticas de conservación de cada proveedor.
 - Los avisos de equipaje encontrado se conservan solo hasta que se resuelve el asunto del equipaje.
+- Los datos de reserva se conservan solo durante el tiempo necesario para la llamada y cualquier encargo que surja de ella.
 - No mantenemos bases de datos locales ni persistentes con información de los visitantes.
 
 ## Tus derechos
@@ -155,4 +171,4 @@ https://www.aepd.es/
 Para cuestiones relacionadas con la privacidad, póngase en contacto con nosotros en:  
 **contact@opa.so**
 
-_Última actualización: 6 de noviembre de 2026_
+_Última actualización: 7 de diciembre de 2026_
