@@ -85,14 +85,17 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 8: Spanish, SEO, headers, budgets
 
-- [ ] T8.1 `es/home.ts`, `es/rates.ts` (ES-01 to ES-04); PR labelled `needs-native-review`
-- [ ] T8.2 EN/ES parity test (CONT-06); `translate.mjs` scope test (ES-05)
-- [ ] T8.3 Metadata, canonical and hreflang per route and locale (SEO-01, SEO-03, ROUTE-03)
-- [ ] T8.4 OG images with `next/og` from shared tokens and fonts (SEO-01)
-- [ ] T8.5 JSON-LD `ProfessionalService`, not on the rate card (SEO-02)
-- [ ] T8.6 Final CSP with only the Cal.com origins needed (BOOK-05)
-- [ ] T8.7 `sitemap.xml`, `robots.txt`, `llms.txt` (ROUTE-05)
-- [ ] T8.8 Lighthouse budgets on `/en`, `/es`, `/en/rates` (spec §7.2)
+- [x] T8.1 `es/home.ts`, `es/rates.ts` (ES-01 to ES-04); PR labelled `needs-native-review`
+- [x] T8.2 EN/ES parity test (CONT-06); `translate.mjs` scope test (ES-05)
+- [x] T8.3 Metadata, canonical and hreflang per route and locale (SEO-01, SEO-03, ROUTE-03)
+- [x] T8.4 OG images with `next/og` from shared tokens and fonts (SEO-01)
+- [x] T8.5 JSON-LD `ProfessionalService`, not on the rate card (SEO-02)
+- [x] T8.6 Final CSP with only the Cal.com origins needed (BOOK-05)
+- [x] T8.7 `sitemap.xml`, `robots.txt`, `llms.txt` (ROUTE-05)
+- [x] T8.8 Lighthouse budgets on `/en`, `/es`, `/en/rates` (spec §7.2)
+- [x] T8.9 Rate card heading: "Fixed scope." and "Fixed price." on two lines (owner request, 2026-12-07)
+- [x] T8.10 Landing page engagements on mobile: one clearly bounded block per engagement, name and price, then duration, then outcome (owner request)
+- [x] T8.11 opa.so and consulting.opa.so match above the fold: nav height, hero positions, type and treatment of eyebrow, heading, lede, buttons, contents box and figures strip (owner request; either site may be the reference per element)
 
 ## Phase 9: domain and opa.so changes
 

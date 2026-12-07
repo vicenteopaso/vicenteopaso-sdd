@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { LandingPage } from "@/app/components/landing/LandingPage";
 import { localeFromParam } from "@/lib/i18n";
+import { professionalServiceJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/metadata";
 
 interface PageProps {
@@ -15,5 +16,17 @@ export async function generateMetadata({
 }
 
 export default async function HomePage({ params }: PageProps) {
-  return <LandingPage locale={localeFromParam((await params).lang)} />;
+  const locale = localeFromParam((await params).lang);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        // Serialized from our own constants, with "<" escaped (lib/json-ld.ts).
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(professionalServiceJsonLd(locale)),
+        }}
+      />
+      <LandingPage locale={locale} />
+    </>
+  );
 }

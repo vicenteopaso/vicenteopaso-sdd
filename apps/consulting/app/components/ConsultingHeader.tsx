@@ -26,7 +26,6 @@ export function ConsultingHeader() {
   const t = uiStrings(locale);
   const copy = content(locale);
   const onRateCard = usePathname().endsWith("/rates");
-  const lang = copy.lang === locale ? undefined : copy.lang;
 
   // The landing page shows where the practice works; the rate card says it
   // is unlisted (both from the design references).
@@ -35,7 +34,7 @@ export function ConsultingHeader() {
       <Link href={`/${locale}` as Route} className="c-wordmark">
         <span className="c-wordmark-sub">consulting.</span>opa.so
       </Link>
-      <span className="v3-nav-meta" lang={lang}>
+      <span className="v3-nav-meta">
         {onRateCard ? copy.rates.header.badge : copy.home.header.location}
       </span>
     </>

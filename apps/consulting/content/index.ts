@@ -6,6 +6,12 @@ import {
   engagementNames as enEngagementNames,
   partnerTerms as enPartnerTerms,
 } from "./en/shared";
+import { home as esHome } from "./es/home";
+import { rates as esRates } from "./es/rates";
+import {
+  engagementNames as esEngagementNames,
+  partnerTerms as esPartnerTerms,
+} from "./es/shared";
 import { currencyByTier, pricing as sitePricing, tiers } from "./pricing";
 import {
   type Effort,
@@ -29,8 +35,6 @@ import { booking } from "./site";
  */
 
 interface LocaleContent {
-  /** The language the copy is written in. */
-  lang: Locale;
   home: HomeContent;
   rates: RatesContent;
   engagementNames: Record<string, string>;
@@ -59,7 +63,6 @@ export function parseLocale(
   },
 ): LocaleContent {
   const content = {
-    lang,
     home: homeSchema.parse(raw.home),
     rates: ratesSchema.parse(raw.rates),
     engagementNames: engagementNamesSchema.parse(raw.engagementNames),
@@ -83,13 +86,18 @@ const en = parseLocale("en", {
   partnerTerms: enPartnerTerms,
 });
 
-/**
- * Copy for a locale. There is no Spanish copy until phase 8 (ES-01), so
- * Spanish pages get the English copy, with `lang: "en"` so the page can mark
- * it for screen readers.
- */
-export function content(_locale: Locale): LocaleContent {
-  return en;
+const es = parseLocale("es", {
+  home: esHome,
+  rates: esRates,
+  engagementNames: esEngagementNames,
+  partnerTerms: esPartnerTerms,
+});
+
+const byLocale: Record<Locale, LocaleContent> = { en, es };
+
+/** Copy for a locale (ES-01). */
+export function content(locale: Locale): LocaleContent {
+  return byLocale[locale];
 }
 
 // ── Formatting ──────────────────────────────────────────────────────────

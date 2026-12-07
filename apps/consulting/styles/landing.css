@@ -56,14 +56,6 @@
     font-size: 12px;
   }
 
-  .c-h1 {
-    margin: 0;
-    font-size: var(--v3-display-xl);
-    font-weight: 800;
-    line-height: 0.98;
-    letter-spacing: -0.045em;
-  }
-
   .c-h2 {
     margin: 8px 0 24px;
     font-size: var(--v3-display-md);
@@ -84,18 +76,11 @@
     letter-spacing: -0.03em;
   }
 
-  .c-eyebrow,
   .c-label {
     margin: 0;
     font-family: var(--f-mono);
     font-size: 11px;
     letter-spacing: 0.1em;
-  }
-
-  .c-eyebrow {
-    margin-bottom: 20px;
-    font-size: 12px;
-    color: var(--v3-muted);
   }
 
   /* Small red text on the inverted panels (labels, §05, the repo link). */
@@ -163,77 +148,41 @@
     outline-offset: 2px;
   }
 
-  /* ── Hero and contents ─────────────────────────────────────────────────── */
-  .c-hero {
-    padding: 16px 0 56px;
+  /* ── Hero, contents and key figures ─────────────────────────────────────
+     The shared hero, contents and impact-strip styles (@opaso/ui), as on
+     opa.so's home page (T8.11). Inside .c-main's padding, the hero and the
+     strip reach out to the full content width, so their rules line up with
+     opa.so's. */
+  .c-main .v3-hero-section {
+    margin: 0 -32px;
+    padding: 0 32px 32px;
+    border-bottom: 2px solid var(--v3-fg);
   }
 
-  .c-hero .c-label {
-    margin-bottom: 12px;
-    color: var(--v3-muted);
+  .c-main .c-hero-plain {
+    border-bottom: none;
   }
 
-  .c-contents {
-    border: 1px solid var(--v3-rule);
-    font-size: 13px;
+  /* The heading's accent on its own line (T8.9). */
+  .c-heading-accent {
+    display: block;
   }
 
-  .c-contents li:not(:last-child) {
-    border-bottom: 1px solid var(--v3-rule);
-  }
-
-  .c-contents-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    padding: 14px 16px;
-    color: var(--v3-fg);
-    text-decoration: none;
-  }
-
-  .c-contents-num {
-    font-family: var(--f-mono);
-    color: var(--v3-accent-text);
-  }
-
-  /* ── Key figures ───────────────────────────────────────────────────────── */
-  .c-figures {
-    border-top: 1px solid var(--v3-fg);
-    border-bottom: 1px solid var(--v3-rule);
-  }
-
-  .c-figures-grid {
-    display: flex;
+  .c-hero-ctas {
     flex-wrap: wrap;
   }
 
-  .c-figure {
-    display: flex;
-    flex: 1 1 240px;
-    flex-direction: column;
-    gap: 4px;
-    padding: 24px;
-    border-right: 1px solid var(--v3-rule);
+  .c-toc li:not(:last-child) {
+    border-bottom: 1px solid var(--v3-rule);
   }
 
-  .c-figure:last-child {
-    border-right: none;
+  .c-impact {
+    margin: 0 -32px;
   }
 
-  .c-figure-value {
-    font-size: 44px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-  }
-
-  .c-figure:first-child .c-figure-value {
-    color: var(--v3-accent-text);
-  }
-
-  .c-figure-label {
-    font-family: var(--f-mono);
-    font-size: 11px;
-    color: var(--v3-muted);
+  .c-impact .v3-impact-stat,
+  .c-impact .v3-impact-caption {
+    display: block;
   }
 
   /* ── §01 The problem ───────────────────────────────────────────────────── */
@@ -552,14 +501,31 @@
     gap: 24px;
   }
 
+  /* Wordmark over the location line, in the 40 px box opa.so's logo takes,
+     so both headers are the same height (T8.11). */
   .v3-nav-brand {
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    justify-content: center;
+    gap: 4px;
+    height: 40px;
+  }
+
+  .v3-nav-brand .c-wordmark {
+    line-height: 1;
+  }
+
+  /* At 360 px the wordmark and the 24 px nav buttons leave under 10 px
+     spare, and wider fonts (Linux) overflow it (PAGE-04). */
+  @media (max-width: 369px) {
+    .v3-nav-brand .c-wordmark {
+      font-size: 18px;
+    }
   }
 
   .v3-nav-meta {
     font-size: 10px;
+    line-height: 1.4;
     white-space: nowrap;
   }
 
@@ -578,8 +544,13 @@
       gap: 8px;
     }
 
-    .c-figure {
-      flex-basis: 140px;
+    .c-main .v3-hero-section {
+      margin: 0 -16px;
+      padding: 0 16px 16px;
+    }
+
+    .c-impact {
+      margin: 0 -16px;
     }
 
     /* The contents list in the hero does this job on small screens. */
@@ -599,22 +570,15 @@
       border-bottom: 1px solid var(--v3-rule);
     }
 
-    .c-figure {
-      border-right: none;
-      border-bottom: 1px solid var(--v3-rule);
-    }
-
-    .c-figure-value {
-      font-size: 32px;
-    }
-
     .c-credential {
       padding: 16px;
     }
 
-    /* The engagements table becomes one block per row: name and price on
-       the first line, then duration and outcome. Its cells keep their
-       table semantics in the accessibility tree. */
+    /* The engagements table becomes one card per engagement (T8.10): name
+       and price on the first line, the duration as a label under it, then
+       what you get. Each card has its own border and space around it, so
+       one engagement never runs into the next. The cells keep their table
+       semantics in the accessibility tree. */
     .c-engagements thead {
       position: absolute;
       width: 1px;
@@ -624,11 +588,34 @@
       white-space: nowrap;
     }
 
+    .c-engagements,
+    .c-engagements tbody {
+      display: block;
+    }
+
+    .c-engagements {
+      border-top: none;
+    }
+
+    .c-engagements .c-group-row,
+    .c-engagements .c-group-row th {
+      display: block;
+    }
+
+    .c-engagements .c-group-row th {
+      padding: 24px 0 10px;
+      border-bottom: 1px solid var(--v3-fg);
+      margin-bottom: 12px;
+    }
+
     .c-engagements tbody tr:not(.c-group-row) {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 4px 16px;
-      padding: 14px 0;
+      gap: 6px 16px;
+      margin-bottom: 10px;
+      padding: 16px;
+      border: 1px solid var(--v3-rule);
+      background: var(--v3-bg-soft);
     }
 
     .c-engagements tbody th,
@@ -641,19 +628,38 @@
       width: auto;
     }
 
+    .c-engagements .c-engagement-name {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .c-engagements .c-badge {
+      display: table;
+      margin: 8px 0 0;
+    }
+
     .c-engagements tbody td:nth-child(2) {
       grid-row: 2;
       grid-column: 1 / -1;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
 
     .c-engagements .c-outcome {
       grid-row: 3;
       grid-column: 1 / -1;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--v3-rule);
+      line-height: 1.5;
     }
 
     .c-engagements .c-price {
       grid-row: 1;
       grid-column: 2;
+      font-weight: 700;
     }
   }
 }

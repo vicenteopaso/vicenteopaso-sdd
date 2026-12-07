@@ -113,9 +113,11 @@ describe("English copy", () => {
     expect(conditions).toEqual(listed(ratesRef, "dd"));
   });
 
-  it("serves the English copy on Spanish pages until phase 8, marked as English", () => {
-    expect(content("es").lang).toBe("en");
-    expect(content("es")).toBe(content("en"));
+  it("serves each locale its own copy (ES-01)", () => {
+    expect(content("es")).not.toBe(content("en"));
+    expect(content("es").engagementNames["health-check"]).toBe(
+      "Diagnóstico de ingeniería con IA",
+    );
   });
 });
 

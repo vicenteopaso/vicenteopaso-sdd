@@ -38,9 +38,10 @@ export const config = {
     // Everything except Next internals, static assets and the known
     // localized pages (those are static; matching them would run the proxy
     // as a function on every view just to set the locale header). Unknown
-    // paths under a locale still match, so the 404 is localized. Must be a
+    // paths under a locale still match, so the 404 is localized. The pages'
+    // Open Graph images are static too. Must be a
     // literal (Next reads it at build time); test/unit/proxy.test.ts fails if
     // a page is added without listing it here.
-    "/((?!_next/static|_next/image|(?:en|es)(?:/rates)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
+    "/((?!_next/static|_next/image|(?:en|es)(?:/rates)?(?:/opengraph-image)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
   ],
 };

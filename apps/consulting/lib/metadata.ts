@@ -1,4 +1,4 @@
-import { type Locale, localizedAlternates } from "@opaso/i18n";
+import { type Locale, localizedAlternates, localizedPath } from "@opaso/i18n";
 import { identity } from "@opaso/identity";
 import type { Metadata } from "next";
 
@@ -7,6 +7,8 @@ import { content } from "@/content";
 type Page = "home" | "rates";
 
 const paths: Record<Page, string> = { home: "", rates: "/rates" };
+
+const ogLocale: Record<Locale, string> = { en: "en_GB", es: "es_ES" };
 
 /**
  * Title, description and hreflang alternates for a page (ROUTE-03). The
@@ -19,6 +21,16 @@ export function pageMetadata(page: Page, locale: Locale): Metadata {
     metadataBase: new URL(identity.sites.consulting),
     title,
     description,
+    // The image comes from the route's opengraph-image.tsx (SEO-01).
+    openGraph: {
+      type: "website",
+      siteName: "consulting.opa.so",
+      locale: ogLocale[locale],
+      url: localizedPath(locale, paths[page]),
+      title,
+      description,
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
   if (page === "rates") {
     return { ...base, robots: { index: false, follow: false } };

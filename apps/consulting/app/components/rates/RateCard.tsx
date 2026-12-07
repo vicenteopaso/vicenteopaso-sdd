@@ -16,13 +16,8 @@ import { site } from "@/content/site";
  * ADR-0008): the page's metadata and response header say noindex.
  */
 export function RateCard({ locale }: { locale: Locale }) {
-  const copy = content(locale);
   return (
-    // Spanish pages carry the English copy until phase 8: mark its language.
-    <div
-      className="c-landing c-rates"
-      lang={copy.lang === locale ? undefined : copy.lang}
-    >
+    <div className="c-landing c-rates">
       <Hero locale={locale} />
       <PriceTable locale={locale} />
       <Terms locale={locale} />
@@ -33,25 +28,34 @@ export function RateCard({ locale }: { locale: Locale }) {
 function Hero({ locale }: { locale: Locale }) {
   const { hero } = content(locale).rates;
   return (
-    <section className="c-hero c-split" aria-labelledby="hero-heading">
-      <div className="c-split-main">
-        <p className="c-eyebrow">{hero.eyebrow}</p>
-        <h1 id="hero-heading" className="c-h1">
-          {hero.heading.lead}
-          <span className="v3-accent-text">{hero.heading.accent}</span>
-        </h1>
-        <p className="c-lede">{hero.intro}</p>
+    // The shared hero (@opaso/ui), as on the landing page and opa.so (T8.11);
+    // "Fixed price." on its own line (T8.9).
+    <section
+      className="v3-hero-section c-hero-plain"
+      aria-labelledby="hero-heading"
+    >
+      <div className="v3-hero-grid">
+        <div>
+          <p className="v3-hero-label">{hero.eyebrow}</p>
+          <h1 id="hero-heading" className="v3-hero-h1">
+            {hero.heading.lead}
+            <span className="v3-accent-text c-heading-accent">
+              {hero.heading.accent}
+            </span>
+          </h1>
+          <p className="v3-hero-sub">{hero.intro}</p>
+        </div>
+        <dl className="c-facts">
+          <div className="c-fact">
+            <dt>{hero.validUntil}</dt>
+            <dd>{rateCardValidUntil(locale)}</dd>
+          </div>
+          <div className="c-fact">
+            <dt>{hero.currency.label}</dt>
+            <dd>{hero.currency.value}</dd>
+          </div>
+        </dl>
       </div>
-      <dl className="c-split-side c-facts">
-        <div className="c-fact">
-          <dt>{hero.validUntil}</dt>
-          <dd>{rateCardValidUntil(locale)}</dd>
-        </div>
-        <div className="c-fact">
-          <dt>{hero.currency.label}</dt>
-          <dd>{hero.currency.value}</dd>
-        </div>
-      </dl>
     </section>
   );
 }

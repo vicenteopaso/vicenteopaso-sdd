@@ -1,7 +1,13 @@
+/**
+ * @vitest-environment-options {"url": "https://consulting.opa.so/en"}
+ */
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SpeedInsightsWrapper } from "@/app/components/SpeedInsightsWrapper";
+import {
+  isLocalHost,
+  SpeedInsightsWrapper,
+} from "@/app/components/SpeedInsightsWrapper";
 
 vi.mock("@vercel/speed-insights/next", () => ({
   SpeedInsights: () => <div data-testid="speed-insights" />,
@@ -34,6 +40,12 @@ describe("SpeedInsightsWrapper", () => {
     browser(userAgent, webdriver);
     render(<SpeedInsightsWrapper />);
     expect(screen.queryByTestId("speed-insights")).not.toBeInTheDocument();
+  });
+
+  it("treats a local server as no place to load it", () => {
+    expect(isLocalHost("localhost")).toBe(true);
+    expect(isLocalHost("127.0.0.1")).toBe(true);
+    expect(isLocalHost("consulting.opa.so")).toBe(false);
   });
 
   it("renders nothing when Playwright marks the window", () => {

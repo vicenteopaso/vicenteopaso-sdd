@@ -79,12 +79,13 @@ test.describe("landing page structure", () => {
     expect(overflow).toBe(0);
   });
 
-  test("Spanish pages mark the English copy with its language", async ({
-    page,
-  }) => {
+  test("the Spanish page is in Spanish (ES-01)", async ({ page }) => {
     await page.goto("/es");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.locator(".c-landing")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveText(
+      "Ingeniería nativa de IA, gobernada.",
+    );
+    await expect(page.locator("[lang]")).toHaveCount(1);
   });
 });
 

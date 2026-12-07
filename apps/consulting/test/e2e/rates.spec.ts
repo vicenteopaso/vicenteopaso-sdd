@@ -62,12 +62,12 @@ test.describe("rate card structure", () => {
       .toBeGreaterThan(0);
   });
 
-  test("Spanish pages mark the English copy with its language", async ({
-    page,
-  }) => {
+  test("the Spanish rate card is in Spanish (ES-01)", async ({ page }) => {
     await page.goto("/es/rates");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.locator(".c-rates")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveText(
+      "Alcance cerrado. Precio cerrado.",
+    );
   });
 });
 
@@ -107,25 +107,30 @@ test.describe("discovery booking", () => {
 });
 
 test.describe("unlisted, not secret (ADR-0008)", () => {
+  test("no JSON-LD and no llms.txt entry for the rate card (SEO-02)", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/en/rates");
+    await expect(
+      page.locator('script[type="application/ld+json"]'),
+    ).toHaveCount(0);
+    const llms = await request.get("/llms.txt");
+    expect(await llms.text()).not.toMatch(/\/rates\b/);
+  });
+
   test("no sitemap lists the rate card", async ({ request }) => {
     const response = await request.get("/sitemap.xml");
-    // There is no sitemap until phase 8; once there is, it leaves /rates out.
-    if (response.ok()) {
-      expect(await response.text()).not.toMatch(/\/rates\b/);
-    } else {
-      expect(response.status()).toBe(404);
-    }
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).not.toMatch(/\/rates\b/);
   });
 
   test("robots.txt does not block it, so crawlers can read noindex", async ({
     request,
   }) => {
     const response = await request.get("/robots.txt");
-    if (response.ok()) {
-      expect(await response.text()).not.toMatch(/Disallow:.*\/rates/);
-    } else {
-      expect(response.status()).toBe(404);
-    }
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).not.toMatch(/Disallow:.*\/rates/);
   });
 
   test("the public pages have no link to the rate card", async ({ page }) => {
