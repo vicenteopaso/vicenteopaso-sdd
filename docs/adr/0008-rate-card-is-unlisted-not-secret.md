@@ -1,6 +1,6 @@
 # ADR-0008: Rate Card Is Unlisted, Not Secret
 
-**Status**: Proposed
+**Status**: Accepted
 
 **Date**: 2026-12-07
 

@@ -96,6 +96,7 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 - [x] T8.9 Rate card heading: "Fixed scope." and "Fixed price." on two lines (owner request, 2026-12-07)
 - [x] T8.10 Landing page engagements on mobile: one clearly bounded block per engagement, name and price, then duration, then outcome (owner request)
 - [x] T8.11 opa.so and consulting.opa.so match above the fold: nav height, hero positions, type and treatment of eyebrow, heading, lede, buttons, contents box and figures strip (owner request; either site may be the reference per element)
+- [x] T8.12 Native Spanish review of all ES copy (ES-05): done and approved by the owner, 2026-12-07
 
 ## Phase 9: domain and opa.so changes
 
