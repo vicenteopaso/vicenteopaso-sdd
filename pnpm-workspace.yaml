@@ -7,6 +7,10 @@ packages:
 # runtime Vercel deploys with; .nvmrc pins the same major for CI and local).
 engineStrict: true
 allowBuilds:
+  # Its postinstall only installs its own clients in a source checkout and
+  # exits early as a dependency (scripts/install-clients.mjs), so it never
+  # needs to run here.
+  "@modelcontextprotocol/inspector": false
   "@sentry/cli": true
   esbuild: true
   protobufjs: true

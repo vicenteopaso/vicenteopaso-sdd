@@ -17,6 +17,7 @@
     "test:visual:update": "playwright test test/visual --update-snapshots"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@opaso/i18n": "workspace:*",
     "@opaso/identity": "workspace:*",
     "@opaso/preferences": "workspace:*",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/inspector": "2.18.0",
     "@opaso/config": "workspace:*",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",

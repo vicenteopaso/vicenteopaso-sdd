@@ -161,6 +161,13 @@ describe("llms.txt (ROUTE-05)", () => {
     expect(text).toContain(`Email: ${identity.email}`);
   });
 
+  it("lists the MCP server and its tools (MCP-05)", () => {
+    expect(text).toContain("https://consulting.opa.so/mcp");
+    for (const tool of ["list_practices", "get_booking_link"]) {
+      expect(text).toContain(tool);
+    }
+  });
+
   it("never points at the rate card (ROUTE-04)", () => {
     expect(text).not.toMatch(/\/rates\b/);
   });

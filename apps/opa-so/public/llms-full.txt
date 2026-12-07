@@ -63,6 +63,7 @@
 
 - Website: https://opa.so
 - Consulting: https://consulting.opa.so (fixed-scope AI-native engineering consulting; agent context at https://consulting.opa.so/llms.txt)
+- Consulting MCP server: https://consulting.opa.so/mcp (read-only Streamable HTTP; tools list_practices, list_engagements, get_engagement, get_credentials, get_faq, get_booking_link)
 - LinkedIn: linkedin.com/in/vicenteopaso
 - GitHub: github.com/vicenteopaso
 
