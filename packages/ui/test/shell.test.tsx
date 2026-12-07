@@ -84,6 +84,32 @@ describe("SiteHeader", () => {
       screen.getByRole("button", { name: "control" }).parentElement,
     ).toHaveClass("v3-nav-controls");
   });
+
+  it("adds a link's own class, e.g. for a wide-screens-only link", () => {
+    render(
+      <SiteHeader
+        brand={null}
+        navLabel="Main"
+        links={[
+          { label: "About", href: "/en" },
+          {
+            label: "Consulting",
+            href: "https://consulting.opa.so/en",
+            className: "v3-nav-link--wide",
+          },
+        ]}
+        controls={null}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Consulting" })).toHaveClass(
+      "v3-nav-link",
+      "v3-nav-link--wide",
+    );
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
+      "class",
+      "v3-nav-link",
+    );
+  });
 });
 
 describe("SiteFooter", () => {

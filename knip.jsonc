@@ -12,6 +12,7 @@
         "lighthouserc.js",
         "lib/png-optimize.d.mts",
         "scripts/check-function-traces.d.mts",
+        "lib/consulting-redirects.d.mts",
       ],
     },
     "apps/consulting": {
