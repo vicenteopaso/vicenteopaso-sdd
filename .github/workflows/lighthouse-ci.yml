@@ -142,9 +142,12 @@ jobs:
                 core.warning(`Could not parse the ${label} Lighthouse manifest: ${error}`);
               }
               if (manifest.length === 0) return `### ${label}\n\nNo results.\n\n`;
-              // One row per page, from its representative (median) run.
+              // One row per page, from its representative (median) run. The
+              // warm-up audit (lhci-warmup, packages/config/lighthouse.cjs)
+              // is not a result.
               const rows = manifest
                 .filter((result) => result.isRepresentativeRun)
+                .filter((result) => !new URL(result.url).searchParams.has('lhci-warmup'))
                 .map((result) => ({ page: new URL(result.url).pathname, summary: result.summary }))
                 .sort((a, b) => a.page.localeCompare(b.page));
               let out = `### ${label}\n\n| Page | Perf | A11y | Best | SEO |\n|------|------|------|------|-----|\n`;

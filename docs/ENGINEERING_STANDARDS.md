@@ -236,6 +236,7 @@ See [Testing Guide](./TESTING.md) and [Visual Regression Testing](./VISUAL_REGRE
 - **Enforced in CI**: The `lighthouse-ci.yml` workflow runs Lighthouse audits on every push and PR.
   - **Every prerendered page.** The list comes from the build's prerender manifest, so new pages are audited automatically. Redirect stubs are skipped.
   - **Scope by event.** On `main`, every page in both locales, median of 3 runs. On PRs, the English pages only, 1 run each: the Spanish pages share their templates, and this keeps the required check at about 5 minutes instead of 24. Set by `LIGHTHOUSE_LOCALES` and `LIGHTHOUSE_RUNS` (`packages/config/lighthouse.cjs`).
+  - **Warm-up audit on PRs.** The first audit of a job runs on a cold Chrome and a cold server, and its mobile Total Blocking Time was up to 1.4 s where later runs of the same page measured under 0.1 s. With 1 run per page, the first page is audited once more before the rest, under `?lhci-warmup`; no assertion matches that URL and the PR summary leaves it out. On `main`, assertions use the best of the 3 runs (Lighthouse CI's default), so no warm-up is added.
   - **Desktop and mobile**, in two parallel jobs. The "Performance Audit" job (a required check) passes only if both pass. Mobile uses Lighthouse's default mobile profile: emulated phone, simulated slow 4G, 4x CPU slowdown.
   - The build fails when any category score drops below its minimum on any page or device.
   - `noindex` pages (detected from their HTML) skip the SEO category and `is-crawlable`, which can't pass by design.

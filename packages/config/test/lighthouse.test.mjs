@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import lighthouse from "../lighthouse.cjs";
 
-const { createLighthouseConfig, pagesForLocales, runsPerPage } = lighthouse;
+const { WARMUP_QUERY, createLighthouseConfig, pagesForLocales, runsPerPage } =
+  lighthouse;
 
 const pages = [
   { route: "/en" },
@@ -67,7 +68,27 @@ describe("createLighthouseConfig", () => {
       locales: ["en", "es"],
     });
     expect(ci.collect.numberOfRuns).toBe(1);
-    expect(ci.collect.url).toEqual(["http://localhost:3000/en"]);
+    expect(ci.collect.url).toEqual([
+      `http://localhost:3000/en?${WARMUP_QUERY}`,
+      "http://localhost:3000/en",
+    ]);
+  });
+
+  it("never asserts the warm-up audit", () => {
+    process.env.LIGHTHOUSE_RUNS = "1";
+    const { ci } = createLighthouseConfig({
+      appDir: "/nonexistent",
+      port: 3000,
+      fallbackRoutes: ["/en", "/en/cv"],
+    });
+    const [warmup, ...pages] = ci.collect.url;
+    const patterns = ci.assert.assertMatrix.map(
+      (entry) => new RegExp(entry.matchingUrlPattern),
+    );
+    expect(patterns.some((pattern) => pattern.test(warmup))).toBe(false);
+    for (const url of pages) {
+      expect(patterns.some((pattern) => pattern.test(url))).toBe(true);
+    }
   });
 
   it("audits every page three times by default", () => {
@@ -79,6 +100,10 @@ describe("createLighthouseConfig", () => {
       locales: ["en", "es"],
     });
     expect(ci.collect.numberOfRuns).toBe(3);
-    expect(ci.collect.url).toHaveLength(2);
+    // Best of three is asserted, so no warm-up audit is added.
+    expect(ci.collect.url).toEqual([
+      "http://localhost:3000/en",
+      "http://localhost:3000/es",
+    ]);
   });
 });
