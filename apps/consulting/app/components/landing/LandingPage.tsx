@@ -62,61 +62,75 @@ function FallbackEmail() {
   );
 }
 
+/**
+ * The hero, on the shared hero and contents styles (@opaso/ui), so it lines
+ * up with opa.so's home page (T8.11). The heading's accent sits on its own
+ * line, as on the rate card.
+ */
 function Hero({ locale }: { locale: Locale }) {
   const { hero, contents } = content(locale).home;
   return (
-    <section className="c-hero c-split" aria-labelledby="hero-heading">
-      <div className="c-split-main">
-        <p className="c-eyebrow">{hero.eyebrow}</p>
-        <h1 id="hero-heading" className="c-h1">
-          {hero.heading.lead}
-          <span className="v3-accent-text">{hero.heading.accent}</span>
-        </h1>
-        <p className="c-lede">{hero.intro}</p>
-        <div className="c-actions">
-          <BookingLink
-            page="home"
-            locale={locale}
-            className="v3-btn v3-btn-primary c-btn"
-          >
-            {hero.primaryCta}
-          </BookingLink>
-          <a
-            href={`#${ids.engagements}`}
-            className="v3-btn v3-btn-outline c-btn"
-          >
-            {hero.secondaryCta}
-          </a>
+    <section className="v3-hero-section" aria-labelledby="hero-heading">
+      <div className="v3-hero-grid">
+        <div>
+          <p className="v3-hero-label">{hero.eyebrow}</p>
+          <h1 id="hero-heading" className="v3-hero-h1">
+            {hero.heading.lead}
+            <span className="v3-accent-text c-heading-accent">
+              {hero.heading.accent}
+            </span>
+          </h1>
+          <p className="v3-hero-sub">{hero.intro}</p>
+          <div className="v3-hero-ctas c-hero-ctas">
+            <BookingLink
+              page="home"
+              locale={locale}
+              className="v3-btn v3-btn-primary"
+            >
+              {hero.primaryCta}
+            </BookingLink>
+            <a href={`#${ids.engagements}`} className="v3-btn v3-btn-outline">
+              {hero.secondaryCta}
+            </a>
+          </div>
+          <FallbackEmail />
         </div>
-        <FallbackEmail />
+        <nav aria-label={contents.navLabel}>
+          <p className="v3-toc-title">{contents.label}</p>
+          <ol className="v3-list-reset v3-toc c-toc">
+            {contents.items.map((item, i) => (
+              <li key={item.number}>
+                <a href={`#${contentsOrder[i]}`} className="v3-cv-toc-row">
+                  <span className="v3-toc-num">{item.number}</span>
+                  <span>
+                    <span className="v3-cv-toc-label">{item.title}</span>
+                    <span className="v3-cv-toc-sub v3-toc-sub-strong">
+                      {item.summary}
+                    </span>
+                  </span>
+                  <span className="v3-toc-arrow" aria-hidden="true">
+                    ↓
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </div>
-      <nav aria-label={contents.navLabel} className="c-split-side">
-        <p className="c-label">{contents.label}</p>
-        <ol className="v3-list-reset c-contents">
-          {contents.items.map((item, i) => (
-            <li key={item.number}>
-              <a href={`#${contentsOrder[i]}`} className="c-contents-row">
-                <span className="c-contents-num">{item.number}</span>
-                <strong>{item.title}</strong>
-                <span className="c-muted">{item.summary}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
     </section>
   );
 }
 
+/** The key figures, on the shared impact-strip styles (as on opa.so). */
 function KeyFigures({ locale }: { locale: Locale }) {
   const { figures } = content(locale).home;
   return (
-    <section aria-label={figures.label} className="c-figures">
-      <ul className="v3-list-reset c-figures-grid">
+    <section aria-label={figures.label} className="v3-impact c-impact">
+      <ul className="v3-list-reset v3-impact-grid">
         {figures.items.map((item) => (
-          <li key={item.value} className="c-figure">
-            <span className="c-figure-value">{item.value}</span>
-            <span className="c-figure-label">{item.label}</span>
+          <li key={item.value} className="v3-impact-cell">
+            <span className="v3-impact-stat">{item.value}</span>
+            <span className="v3-impact-caption">{item.label}</span>
           </li>
         ))}
       </ul>
