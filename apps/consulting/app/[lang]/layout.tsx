@@ -9,6 +9,7 @@ import type React from "react";
 
 import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
+import { SpeedInsightsWrapper } from "@/app/components/SpeedInsightsWrapper";
 import { localeFromParam, locales, uiStrings } from "@/lib/i18n";
 
 const inter = Inter({
@@ -79,6 +80,7 @@ export default async function RootLayout({
             <ConsultingFooter />
           </LocaleProvider>
         </ThemeProvider>
+        <SpeedInsightsWrapper />
       </body>
     </html>
   );
