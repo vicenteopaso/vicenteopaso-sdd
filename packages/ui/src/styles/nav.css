@@ -76,6 +76,13 @@
     font-weight: 600;
   }
 
+  /* The section being read: the same underline, without the bolder weight,
+     so the links beside it do not shift as it moves. */
+  .v3-nav-link[aria-current="location"] {
+    border-bottom: 2px solid var(--v3-accent);
+    color: var(--v3-fg);
+  }
+
   .v3-nav-controls {
     display: flex;
     align-items: center;

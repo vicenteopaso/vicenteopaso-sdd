@@ -65,6 +65,7 @@ describe("SiteHeader", () => {
         links={[
           { label: "About", href: "/en" },
           { label: "CV", href: "/en/cv", current: true },
+          { label: "Practices", href: "#practices", current: "location" },
         ]}
         controls={<button type="button">control</button>}
       />,
@@ -79,6 +80,10 @@ describe("SiteHeader", () => {
     );
     expect(screen.getByRole("link", { name: "About" })).not.toHaveAttribute(
       "aria-current",
+    );
+    expect(screen.getByRole("link", { name: "Practices" })).toHaveAttribute(
+      "aria-current",
+      "location",
     );
     expect(
       screen.getByRole("button", { name: "control" }).parentElement,

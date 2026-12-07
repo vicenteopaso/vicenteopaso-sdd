@@ -18,6 +18,9 @@
     "apps/consulting": {
       // Read by treosh/lighthouse-ci-action (lighthouse-ci.yml).
       "ignore": ["lighthouserc.js"],
+      // Run as a binary from test/e2e/mcp.spec.ts (node_modules/.bin), not
+      // imported, so knip can't see it.
+      "ignoreDependencies": ["@modelcontextprotocol/inspector"],
     },
     "tests/cross-site": {
       // Not imported: they make Turborepo build both apps first and run the

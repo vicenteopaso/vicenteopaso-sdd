@@ -120,4 +120,9 @@ describe("proxy matcher", () => {
   ])("skips the static file %s", (p) => {
     expect(matcher.test(p)).toBe(false);
   });
+
+  it("skips the MCP endpoint, which has no locale (MCP-01)", () => {
+    expect(matcher.test("/mcp")).toBe(false);
+    expect(matcher.test("/mcpx")).toBe(true);
+  });
 });

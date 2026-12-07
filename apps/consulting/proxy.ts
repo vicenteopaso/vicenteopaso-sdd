@@ -39,9 +39,10 @@ export const config = {
     // localized pages (those are static; matching them would run the proxy
     // as a function on every view just to set the locale header). Unknown
     // paths under a locale still match, so the 404 is localized. The pages'
-    // Open Graph images are static too. Must be a
+    // Open Graph images are static too, and /mcp is an API route with no
+    // locale (MCP-01). Must be a
     // literal (Next reads it at build time); test/unit/proxy.test.ts fails if
     // a page is added without listing it here.
-    "/((?!_next/static|_next/image|(?:en|es)(?:/rates)?(?:/opengraph-image)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
+    "/((?!_next/static|_next/image|mcp$|(?:en|es)(?:/rates)?(?:/opengraph-image)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
   ],
 };

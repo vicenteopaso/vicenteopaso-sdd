@@ -110,13 +110,13 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 10: public MCP server
 
-- [ ] T10.1 `/mcp` Streamable HTTP route (MCP-01)
-- [ ] T10.2 Tools and resources (MCP-02), reading the landing content only (MCP-03)
-- [ ] T10.3 Per-IP rate limiting, no argument logging, narrow CORS and CSP (MCP-04)
-- [ ] T10.4 Contract tests per tool; leak test in both locales; partner-rate toggle test
-- [ ] T10.5 MCP Inspector CLI test in CI
-- [ ] T10.6 List in both `llms.txt` files (MCP-05)
-- [ ] T10.7 ADR-0011
+- [x] T10.1 `/mcp` Streamable HTTP route (MCP-01)
+- [x] T10.2 Tools and resources (MCP-02), reading the landing content only (MCP-03)
+- [x] T10.3 Per-IP rate limiting, no argument logging, narrow CORS and CSP (MCP-04)
+- [x] T10.4 Contract tests per tool; leak test in both locales; partner-rate toggle test
+- [x] T10.5 MCP Inspector CLI test in CI
+- [x] T10.6 List in both `llms.txt` files (MCP-05)
+- [x] T10.7 ADR-0011
 
 ## Definition of done (whole project)
 

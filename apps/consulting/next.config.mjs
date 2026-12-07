@@ -47,6 +47,17 @@ const nextConfig = {
   },
   outputFileTracingRoot: workspaceRoot,
   async headers() {
+    // The MCP endpoint serves JSON only: nothing to load, frame or run
+    // (MCP-04). Later rules win, so this replaces the pages' CSP there.
+    const mcp = {
+      source: "/mcp",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'none'; frame-ancestors 'none'",
+        },
+      ],
+    };
     const robots = {
       source: "/:lang(en|es)/rates",
       headers: [rateCardRobots],
@@ -56,7 +67,7 @@ const nextConfig = {
       // tooling works; the robots header still applies.
       return [robots];
     }
-    return [{ source: "/(.*)", headers: securityHeaders }, robots];
+    return [{ source: "/(.*)", headers: securityHeaders }, robots, mcp];
   },
 };
 

@@ -1,8 +1,8 @@
 /**
  * Landing page copy (Spanish), translated from en/home.ts (ES-01 to ES-04):
  * neutral, professional Spanish with "usted"; company and product names in
- * English; key terms once with the English in brackets. Needs native review
- * (ES-05). Placeholders: {price}, {discount}.
+ * English; key terms once with the English in brackets. Native review done
+ * and approved by the owner (ES-05, 2026-12-07). Placeholders: {price}, {discount}.
  */
 export const home = {
   meta: {

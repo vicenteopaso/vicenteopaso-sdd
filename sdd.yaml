@@ -1,9 +1,10 @@
 version: 1.0
 name: vicenteopaso-vibecode
 description: >
-  Personal site and CV built with Next.js App Router, Tailwind v4,
-  and markdown/JSON content, with strong SEO, accessibility, and testing
-  governance.
+  Two Next.js App Router sites in one pnpm + Turborepo monorepo: opa.so
+  (personal site and CV, markdown/JSON content) and consulting.opa.so
+  (consulting landing page and unlisted rate card, typed content), on
+  shared packages, with strong SEO, accessibility, and testing governance.
 
 principles:
   - clean-code
@@ -14,8 +15,9 @@ principles:
   - test-driven-changes
   - tool-agnostic-governance
 
-# Monorepo (ADR-0005). Paths under standards.architecture.boundaries are
-# relative to the app they describe; today that is apps/opa-so.
+# Monorepo (ADR-0005). Paths under standards.architecture.boundaries.app,
+# lib and content are relative to apps/opa-so; consulting.opa.so's own
+# rules are under apps.consulting.
 workspace:
   manager: pnpm-workspaces
   task-runner: turborepo
@@ -30,8 +32,18 @@ apps:
   consulting:
     path: apps/consulting
     domain: consulting.opa.so
-    description: Consulting landing page and unlisted rate card (scaffold with placeholder pages).
+    description: >
+      Consulting landing page, unlisted rate card and read-only public MCP
+      server (/mcp), in English and Spanish. Spec:
+      docs/specs/consulting-opa-so/spec.md.
     deploy: "Vercel project with Root Directory apps/consulting; CI-driven via the consulting jobs in .github/workflows/vercel.yml"
+    environment-variables: none
+    rules:
+      content: "Typed, zod-validated modules in content/; every price once, in content/pricing.ts (ADR-0010)."
+      rate-card: "Unlisted, not secret: noindex, never in the sitemap, llms.txt or the MCP server (ADR-0008, ADR-0011)."
+      booking: "Cal.com links in content/site.ts; the embed loads only on click (ADR-0009)."
+      mcp: "Stateless, read-only, landing-page data only; per-IP rate limit; no argument logging (ADR-0011)."
+      coverage: "Thresholds in apps/consulting/vitest.config.ts (100% lines and branches)."
 
 # Suites that span more than one app.
 tests:
@@ -170,11 +182,12 @@ performance:
     lighthouse-performance: 90
 
 security:
-  headers: apps/opa-so/next.config.mjs
+  headers: "packages/config/security-headers.mjs (shared base), extended in apps/opa-so/next.config.mjs and apps/consulting/next.config.mjs"
   external-services:
-    - cloudflare-turnstile
-    - formspree
-    - sentry
+    - cloudflare-turnstile (opa.so)
+    - formspree (opa.so)
+    - sentry (opa.so)
+    - cal-com (consulting.opa.so, on click)
   secrets-management:
     - "No secrets checked into the repo; always use environment variables."
     - "Automated secrets scanning in CI via pnpm audit:secrets"
@@ -212,7 +225,7 @@ devex:
       branches: 90
       functions: 90
       enforcement: fail-on-violation
-      config-file: apps/opa-so/vitest.config.ts
+      config-file: "<app>/vitest.config.ts (per workspace, ratcheted above these floors)"
     ai-guardrails:
       test-coverage-check: "Verifies code changes in apps/*/app/, apps/*/lib/ or packages/*/src/ have corresponding tests"
       pr-template-check: "Validates PR template compliance and ADR links for architecture changes"

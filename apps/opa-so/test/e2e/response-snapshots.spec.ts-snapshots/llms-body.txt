@@ -22,6 +22,7 @@ Personal site with CV, technical governance, and contact details.
 ## Consulting
 
 - [consulting.opa.so](https://consulting.opa.so/en) — fixed-scope AI-native engineering consulting: practices, engagements and booking. Spanish: [consulting.opa.so/es](https://consulting.opa.so/es). Agent context: [llms.txt](https://consulting.opa.so/llms.txt)
+- [Consulting MCP server](https://consulting.opa.so/mcp) — read-only Streamable HTTP endpoint: practices, engagements, credentials, FAQ and booking link, in English and Spanish
 
 ## AI & MCP
 

@@ -507,8 +507,16 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     height: 40px;
+  }
+
+  /* Where the location line shows, the wordmark is larger: 24 px, 2 px and
+     the 14 px line fill the 40 px box exactly. */
+  @media (min-width: 1025px) {
+    .v3-nav-brand .c-wordmark {
+      font-size: 24px;
+    }
   }
 
   .v3-nav-brand .c-wordmark {
@@ -529,7 +537,10 @@
     white-space: nowrap;
   }
 
+  /* Every link keeps room for the underline, so marking the section being
+     read moves nothing. */
   .v3-nav-link {
+    border-bottom: 2px solid transparent;
     white-space: nowrap;
   }
 

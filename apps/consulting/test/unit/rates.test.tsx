@@ -17,7 +17,7 @@ afterEach(() => {
 function partnerRateOff() {
   const groups = contentModule.rateCardGroups("en").map((group) => ({
     ...group,
-    rows: group.rows.filter((row) => row.kind === "engagement"),
+    rows: group.rows.map((row) => ({ ...row, partner: null })),
   }));
   const rows = contentModule
     .landingEngagements("en")
@@ -68,8 +68,8 @@ describe("RateCard", () => {
         (th) => th.textContent,
       ),
     ).toEqual(Object.values(rates.table.groups));
-    // 11 engagements plus the partner row.
-    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(12);
+    // 11 engagements, the partner rate inside the AX Audit row.
+    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(11);
   });
 
   it("marks the free Health Check", () => {
@@ -84,16 +84,27 @@ describe("RateCard", () => {
     ]);
   });
 
-  it("shows the partner row with struck-out original prices", () => {
+  it("shows the partner rate in the AX Audit row, original prices struck out", () => {
     const { container } = render(<RateCard locale="en" />);
-    const row = container.querySelector("[data-partner-row]");
-    expect(row?.previousElementSibling).toHaveAttribute(
-      "data-engagement",
-      "ax-audit",
-    );
+    const rows = container.querySelectorAll("[data-partner-row]");
+    expect(rows).toHaveLength(1);
+    const row = rows[0];
+    expect(row).toHaveAttribute("data-engagement", "ax-audit");
     expect(row).toHaveTextContent("PARTNER RATE −35%");
-    expect(row).toHaveTextContent("AX Audit, partner rate");
-    expect(row?.querySelectorAll("s")).toHaveLength(3);
+    expect(row).toHaveTextContent("Agent-Readiness (AX) Audit");
+    expect(row).toHaveTextContent("1 team, up to 3 repos, 2 weeks");
+    expect(row).toHaveTextContent("Limited places each quarter. See terms.");
+    expect(row).not.toHaveTextContent("AX Audit, partner rate");
+    expect(
+      [...(row?.querySelectorAll("s") ?? [])].map((s) => s.textContent),
+    ).toEqual(["€3,900", "€6,000", "$8,000"]);
+    expect(
+      [...(row?.querySelectorAll(".c-now") ?? [])].map((s) => s.textContent),
+    ).toEqual(["€2,500", "€3,900", "$5,200"]);
+    // One row per engagement: no separate partner row.
+    expect(
+      container.querySelectorAll('[data-engagement="ax-audit"]'),
+    ).toHaveLength(1);
   });
 
   it("lists the terms in the reference's order (D-09)", () => {

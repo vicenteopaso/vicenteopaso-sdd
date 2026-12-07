@@ -76,6 +76,11 @@ describe("/consulting redirects (OPA-01)", () => {
 describe("agent context (OPA-03)", () => {
   it("llms.txt and llms-full.txt name the consulting site", () => {
     expect(read("public/llms.txt")).toContain("https://consulting.opa.so/en");
+    // The consulting site's MCP server (MCP-05).
+    expect(read("public/llms.txt")).toContain("https://consulting.opa.so/mcp");
+    expect(read("public/llms-full.txt")).toContain(
+      "https://consulting.opa.so/mcp",
+    );
     expect(read("public/llms-full.txt")).toContain(
       "Consulting: https://consulting.opa.so",
     );

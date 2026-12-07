@@ -1,6 +1,7 @@
 /**
  * Spanish copy both pages use, translated from en/shared.ts (ES-01 to
- * ES-03). Needs native review (ES-05). "{endsOn}" is filled in from
+ * ES-03). Native review done and approved by the owner (ES-05,
+ * 2026-12-07). "{endsOn}" is filled in from
  * pricing.partnerRate.endsOn.
  */
 export const engagementNames = {
