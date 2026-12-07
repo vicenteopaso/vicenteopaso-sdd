@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
-import { PlaceholderHeading } from "@/app/components/PlaceholderHeading";
 import { content } from "@/content";
 import { localeFromParam, uiStrings } from "@/lib/i18n";
 
@@ -109,22 +108,6 @@ describe("ConsultingFooter", () => {
       }
     },
   );
-});
-
-describe("PlaceholderHeading", () => {
-  it("renders the English heading without a lang override on /en", () => {
-    render(<PlaceholderHeading page="home" locale="en" />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("AI-native engineering, governed.");
-    expect(h1).not.toHaveAttribute("lang");
-  });
-
-  it("marks the English heading lang=en on the Spanish page", () => {
-    render(<PlaceholderHeading page="rates" locale="es" />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("Fixed scope. Fixed price.");
-    expect(h1).toHaveAttribute("lang", "en");
-  });
 });
 
 describe("localeFromParam", () => {

@@ -1,0 +1,167 @@
+/* consulting.opa.so rate card (PAGE-02 to PAGE-04). Layout follows
+   docs/design-reference/consulting/design-reference-rates.html; every
+   colour is a token (spec §5.1). Shared pieces (hero, labels, buttons,
+   group rows) come from landing.css. The price table is the one element
+   allowed to scroll sideways at 360 px (PAGE-04). */
+
+@layer components {
+  /* ── Validity and currency ─────────────────────────────────────────────── */
+  .c-facts {
+    align-self: flex-end;
+    margin: 0;
+    border: 1px solid var(--v3-rule);
+    font-size: 13px;
+  }
+
+  .c-fact {
+    display: flex;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+  .c-fact + .c-fact {
+    border-top: 1px solid var(--v3-rule);
+  }
+
+  .c-fact dt,
+  .c-term dt {
+    flex: 0 0 120px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--v3-muted);
+  }
+
+  .c-fact dd,
+  .c-term dd {
+    margin: 0;
+  }
+
+  /* ── Price table ───────────────────────────────────────────────────────── */
+  .c-table-scroll {
+    overflow-x: auto;
+    margin: 8px 0 0;
+  }
+
+  .c-table-scroll:focus-visible {
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+  }
+
+  .c-price-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    border-top: 1px solid var(--v3-fg);
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .c-price-table th,
+  .c-price-table td {
+    padding: 14px 16px 14px 0;
+    vertical-align: top;
+  }
+
+  .c-price-table thead th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--v3-muted);
+  }
+
+  .c-price-table thead tr,
+  .c-price-table tbody tr:not(.c-group-row) {
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-price-table .c-engagement-name {
+    width: 40%;
+    font-weight: 400;
+  }
+
+  .c-price-table .c-num {
+    padding-right: 0;
+    padding-left: 16px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .c-price-table th:last-child,
+  .c-price-table td:last-child {
+    padding-right: 0;
+  }
+
+  .c-price-table td.c-muted {
+    white-space: nowrap;
+  }
+
+  .c-scope {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--v3-muted);
+  }
+
+  .c-free {
+    font-weight: 700;
+    color: var(--v3-accent-text);
+  }
+
+  .c-partner-row {
+    background: var(--v3-bg-soft);
+  }
+
+  .c-partner-row th {
+    padding-left: 12px;
+    border-left: 2px solid var(--v3-accent);
+  }
+
+  .c-badge-row {
+    display: table;
+    margin: 0 0 6px;
+  }
+
+  .c-was {
+    margin-right: 6px;
+    color: var(--v3-muted);
+  }
+
+  .c-now {
+    font-weight: 700;
+  }
+
+  /* ── Terms ─────────────────────────────────────────────────────────────── */
+  .c-terms {
+    margin: 16px 0 0;
+    border-top: 1px solid var(--v3-fg);
+    font-size: 14px;
+  }
+
+  .c-term {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--v3-rule);
+  }
+
+  .c-term dd {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  .c-term-list {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    list-style: square;
+    line-height: 1.7;
+  }
+
+  .c-upper {
+    text-transform: uppercase;
+  }
+}

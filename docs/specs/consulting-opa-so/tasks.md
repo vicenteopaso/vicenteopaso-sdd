@@ -75,13 +75,13 @@ Each task names the requirement it serves (IDs from [spec.md](./spec.md)). A pha
 
 ## Phase 7: rate card (EN)
 
-- [ ] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
-- [ ] T7.2 Validity and currency box, terms `<dl>`: Payment, Partner rate, Tier, On-site, Access, IP (D-09)
-- [ ] T7.3 Discovery booking button (BOOK-01)
-- [ ] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
-- [ ] T7.5 Link crawl: no public page on either app links to `/rates`
-- [ ] T7.6 Partner-rate toggle test removes every partner element on both pages (CONT-04)
-- [ ] T7.7 ADR-0008
+- [x] T7.1 Sections 1–5 in order; price `<table>` with `<s>` originals and the partner row (PAGE-02, PAGE-03)
+- [x] T7.2 Validity and currency box, terms `<dl>`: Payment, Partner rate, Tier, On-site, Access, IP (D-09)
+- [x] T7.3 Discovery booking button (BOOK-01)
+- [x] T7.4 noindex meta; E2E for meta, header and sitemap absence (ROUTE-04)
+- [x] T7.5 Link crawl: no public page on either app links to `/rates`
+- [x] T7.6 Partner-rate toggle test removes every partner element on both pages (CONT-04)
+- [x] T7.7 ADR-0008
 
 ## Phase 8: Spanish, SEO, headers, budgets
 
