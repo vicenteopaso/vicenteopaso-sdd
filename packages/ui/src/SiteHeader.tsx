@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 export interface HeaderLink {
   label: string;
   href: string;
-  current?: boolean;
+  /**
+   * `true` for the page being shown (`aria-current="page"`); `"location"`
+   * for the section of the page being read, e.g. from a scroll spy.
+   */
+  current?: boolean | "location";
   /** Extra class, e.g. `v3-nav-link--wide` for a link only wide screens show. */
   className?: string;
 }
@@ -39,7 +43,13 @@ export function SiteHeader({
               className={
                 l.className ? `v3-nav-link ${l.className}` : "v3-nav-link"
               }
-              aria-current={l.current ? "page" : undefined}
+              aria-current={
+                l.current === "location"
+                  ? "location"
+                  : l.current
+                    ? "page"
+                    : undefined
+              }
             >
               {l.label}
             </Link>

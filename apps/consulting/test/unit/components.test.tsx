@@ -1,7 +1,8 @@
 import { LocaleProvider } from "@opaso/ui";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
@@ -26,9 +27,9 @@ describe("ConsultingHeader", () => {
         screen.getByRole("link", { name: "consulting.opa.so" }),
       ).toHaveAttribute("href", `/${locale}`);
       const nav = screen.getByRole("navigation", { name: t.mainNav });
-      expect(
-        within(nav).getByRole("link", { name: "opa.so ↗" }),
-      ).toHaveAttribute("href", `https://opa.so/${locale}`);
+      const opaso = within(nav).getByRole("link", { name: "opa.so ↗" });
+      expect(opaso).toHaveAttribute("href", `https://opa.so/${locale}`);
+      expect(opaso).toHaveClass("c-upper");
       expect(
         screen.getByRole("button", { name: t.highContrast }),
       ).toBeInTheDocument();
@@ -63,7 +64,22 @@ describe("ConsultingHeader content per page", () => {
       [home.header.nav.contact, "#contact"],
       ["opa.so ↗", "https://opa.so/en"],
     ]);
-    expect(screen.getByText(home.header.location)).toBeInTheDocument();
+    // The leading dot is red decoration, hidden from screen readers.
+    const meta = document.querySelector(".v3-nav-meta");
+    expect(meta).toHaveTextContent(home.header.location);
+    expect(meta?.querySelector(".c-nav-dot")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("splits the wordmark: consulting, a red dot, opa.so muted", () => {
+    inLocale("en", <ConsultingHeader />);
+    const wordmark = screen.getByRole("link", { name: "consulting.opa.so" });
+    expect(wordmark.querySelector(".c-wordmark-dot")).toHaveTextContent(".");
+    expect(wordmark.querySelector(".c-wordmark-sub")).toHaveTextContent(
+      "opa.so",
+    );
   });
 
   it("shows the unlisted badge and no section links on the rate card", () => {
@@ -84,6 +100,69 @@ describe("ConsultingHeader content per page", () => {
     expect(
       screen.getByText(content("es").rates.header.badge),
     ).toBeInTheDocument();
+    expect(document.querySelector(".c-nav-dot")).toBeNull();
+  });
+});
+
+describe("ConsultingHeader marks the section being read", () => {
+  const tops: Record<string, number> = {};
+  const root = document.documentElement;
+
+  /** Landing sections whose tops sit at the given distance from the viewport top. */
+  function sections(positions: Record<string, number>) {
+    Object.assign(tops, positions);
+    for (const id of Object.keys(positions)) {
+      const section = document.createElement("section");
+      section.id = id;
+      section.getBoundingClientRect = () => ({ top: tops[id] ?? 0 }) as DOMRect;
+      document.body.append(section);
+    }
+  }
+
+  const current = () =>
+    screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "location")
+      .map((link) => link.getAttribute("href"));
+
+  afterEach(() => {
+    document.querySelectorAll("body > section").forEach((s) => s.remove());
+    vi.restoreAllMocks();
+  });
+
+  it("marks no section in the server render", () => {
+    navigation.pathname = "/en";
+    const html = renderToString(
+      <LocaleProvider initialLocale="en">
+        <ConsultingHeader />
+      </LocaleProvider>,
+    );
+    expect(html).toContain('href="#practices"');
+    expect(html).not.toContain('aria-current="location"');
+  });
+
+  it("follows the scroll, and picks the last section at the bottom", () => {
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(10_000);
+    sections({ practices: 400, services: 1200, process: 2000, contact: 3000 });
+    inLocale("en", <ConsultingHeader />);
+    // Above the first section: nothing is current.
+    expect(current()).toEqual([]);
+
+    Object.assign(tops, { practices: -300, services: 60, process: 900 });
+    act(() => {
+      fireEvent.scroll(window);
+    });
+    expect(current()).toEqual(["#services"]);
+    expect(screen.getByRole("link", { name: "PRACTICES" })).not.toHaveAttribute(
+      "aria-current",
+    );
+
+    // At the very bottom the short last section wins.
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(0);
+    act(() => {
+      fireEvent(window, new Event("resize"));
+    });
+    expect(current()).toEqual(["#contact"]);
   });
 });
 
