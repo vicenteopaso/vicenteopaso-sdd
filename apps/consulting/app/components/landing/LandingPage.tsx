@@ -12,14 +12,8 @@ import { contentsOrder, landingSectionIds as ids } from "@/lib/landing";
  * header and footer come from the layout.
  */
 export function LandingPage({ locale }: { locale: Locale }) {
-  const copy = content(locale);
-
   return (
-    // Spanish pages carry the English copy until phase 8: mark its language.
-    <div
-      className="c-landing"
-      lang={copy.lang === locale ? undefined : copy.lang}
-    >
+    <div className="c-landing">
       <Hero locale={locale} />
       <KeyFigures locale={locale} />
       <Problem locale={locale} />

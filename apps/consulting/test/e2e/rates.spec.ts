@@ -62,12 +62,12 @@ test.describe("rate card structure", () => {
       .toBeGreaterThan(0);
   });
 
-  test("Spanish pages mark the English copy with its language", async ({
-    page,
-  }) => {
+  test("the Spanish rate card is in Spanish (ES-01)", async ({ page }) => {
     await page.goto("/es/rates");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.locator(".c-rates")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveText(
+      "Alcance cerrado. Precio cerrado.",
+    );
   });
 });
 

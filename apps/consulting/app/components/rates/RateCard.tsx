@@ -16,13 +16,8 @@ import { site } from "@/content/site";
  * ADR-0008): the page's metadata and response header say noindex.
  */
 export function RateCard({ locale }: { locale: Locale }) {
-  const copy = content(locale);
   return (
-    // Spanish pages carry the English copy until phase 8: mark its language.
-    <div
-      className="c-landing c-rates"
-      lang={copy.lang === locale ? undefined : copy.lang}
-    >
+    <div className="c-landing c-rates">
       <Hero locale={locale} />
       <PriceTable locale={locale} />
       <Terms locale={locale} />

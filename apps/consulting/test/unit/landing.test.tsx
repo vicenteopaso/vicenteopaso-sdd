@@ -68,13 +68,11 @@ describe("LandingPage", () => {
     expect(container.querySelector("#partner-terms")).toBeNull();
   });
 
-  it("marks the English copy on a Spanish page", () => {
+  it("renders the Spanish copy on a Spanish page (ES-01)", () => {
     const { container } = render(<LandingPage locale="es" />);
-    expect(container.firstElementChild).toHaveAttribute("lang", "en");
-  });
-
-  it("leaves the language to the page when the copy matches", () => {
-    const { container } = render(<LandingPage locale="en" />);
     expect(container.firstElementChild).not.toHaveAttribute("lang");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Ingeniería nativa de IA, gobernada.",
+    );
   });
 });

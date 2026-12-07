@@ -45,7 +45,7 @@ describe("ConsultingHeader", () => {
 });
 
 describe("ConsultingHeader content per page", () => {
-  const { home, rates } = content("en");
+  const { home } = content("en");
 
   it("links the landing page's sections and shows where the practice works", () => {
     inLocale("en", <ConsultingHeader />);
@@ -81,8 +81,9 @@ describe("ConsultingHeader content per page", () => {
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual(["opa.so ↗"]);
-    // English copy on a Spanish page until phase 8, marked as such.
-    expect(screen.getByText(rates.header.badge)).toHaveAttribute("lang", "en");
+    expect(
+      screen.getByText(content("es").rates.header.badge),
+    ).toBeInTheDocument();
   });
 });
 
