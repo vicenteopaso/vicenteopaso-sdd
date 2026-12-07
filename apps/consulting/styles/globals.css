@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Design tokens: the only source of colour, font, size and spacing values
+   (packages/tokens, ADR-0007). */
+@import "@opaso/tokens/tokens.css";
+
+/* Shared primitives, header and footer (packages/ui, STYLE-01). */
+@import "@opaso/ui/styles/base.css";
+@import "@opaso/ui/styles/nav.css";
+@import "@opaso/ui/styles/footer.css";
+
+/* consulting.opa.so's own layout. Tokens only (PAGE-05); the placeholder
+   pages are replaced in phases 6 and 7. */
+@layer components {
+  .c-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--v3-bg);
+    color: var(--v3-fg);
+    font-family: var(--f-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .c-main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--v3-max-w);
+    margin: 0 auto;
+    padding: var(--v3-page-top) 32px;
+  }
+
+  .c-wordmark {
+    color: var(--v3-fg);
+    font-family: var(--f-sans);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+  }
+
+  .c-wordmark-sub {
+    color: var(--v3-muted);
+  }
+
+  .c-hero-title {
+    margin: 0;
+    font-size: clamp(44px, 8vw, 76px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .c-not-found {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .c-not-found a {
+    color: var(--v3-accent-text);
+  }
+
+  /* Hidden until focused, then the first thing on the page. */
+  .skip-link {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 8px 16px;
+    background: var(--v3-fg);
+    color: var(--v3-bg);
+    font-family: var(--f-mono);
+    font-size: 12px;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .c-main {
+      padding: var(--v3-page-top) 16px;
+    }
+  }
+}

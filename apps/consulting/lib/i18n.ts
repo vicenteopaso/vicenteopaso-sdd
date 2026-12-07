@@ -1,0 +1,51 @@
+import {
+  defaultLocale,
+  isValidLocale,
+  type Locale,
+  locales,
+} from "@opaso/i18n";
+
+export { defaultLocale, isValidLocale, type Locale, locales };
+
+/**
+ * Interface strings for the header, footer, skip link and 404 page. They are
+ * opa.so's existing strings for the same controls (apps/opa-so/i18n/*), so
+ * both sites name them the same way.
+ */
+const ui = {
+  en: {
+    skipToContent: "Skip to main content",
+    mainNav: "Main navigation",
+    switchLanguage: "Switch language",
+    themeToggle: "Toggle color theme",
+    highContrast: "High contrast",
+    privacyPolicy: "Privacy Policy",
+    accessibility: "Accessibility",
+    technicalGovernance: "Technical Governance",
+    notFound: "Page not found.",
+    goHome: "Go home",
+  },
+  es: {
+    skipToContent: "Saltar al contenido principal",
+    mainNav: "Navegación principal",
+    switchLanguage: "Cambiar idioma",
+    themeToggle: "Cambiar el tema de colores",
+    highContrast: "Alto contraste",
+    privacyPolicy: "Política de privacidad",
+    accessibility: "Accesibilidad",
+    technicalGovernance: "Gobernanza técnica",
+    notFound: "Página no encontrada.",
+    goHome: "Ir al inicio",
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
+
+export type UiStrings = (typeof ui)[Locale];
+
+export function uiStrings(locale: Locale): UiStrings {
+  return ui[locale];
+}
+
+/** The [lang] segment as a Locale; the layout 404s any other value first. */
+export function localeFromParam(lang: string): Locale {
+  return isValidLocale(lang) ? lang : defaultLocale;
+}
