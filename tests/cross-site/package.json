@@ -1,0 +1,20 @@
+{
+  "name": "cross-site",
+  "private": true,
+  "description": "Cross-site preference test: a theme, High Contrast or language chosen on opa.so renders on consulting.opa.so, and the other way round (PREF-01).",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:cross-site": "playwright test"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@opaso/preferences": "workspace:*",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "consulting": "workspace:*",
+    "eslint": "^10.16.0",
+    "opa-so": "workspace:*",
+    "typescript": "^6.0.3"
+  }
+}

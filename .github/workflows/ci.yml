@@ -220,6 +220,12 @@ jobs:
       - name: Playwright accessibility audits — axe + typography (with web server)
         run: pnpm turbo run test:a11y --concurrency=1 $AFFECTED
 
+      # Both production builds on opa.test and consulting.opa.test: a theme,
+      # High Contrast or language chosen on one renders on the other
+      # (PREF-01). Runs when either app or a package they share changes.
+      - name: Cross-site preference test (with both web servers)
+        run: pnpm turbo run test:cross-site $AFFECTED
+
       - name: Upload Playwright artifacts on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -228,4 +234,6 @@ jobs:
           path: |
             apps/*/playwright-report/
             apps/*/test-results/
+            tests/*/playwright-report/
+            tests/*/test-results/
           retention-days: 7

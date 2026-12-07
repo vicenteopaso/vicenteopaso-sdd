@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "tests/*"
 
 # Refuse to install on a Node version outside package.json "engines" (the
 # runtime Vercel deploys with; .nvmrc pins the same major for CI and local).

@@ -39,6 +39,7 @@
     "test:visual": { "dependsOn": ["build"], "cache": false },
     "test:visual:update": { "dependsOn": ["build"], "cache": false },
     "test:a11y": { "dependsOn": ["build"], "cache": false },
-    "audit:a11y": { "dependsOn": ["build"], "cache": false }
+    "audit:a11y": { "dependsOn": ["build"], "cache": false },
+    "test:cross-site": { "dependsOn": ["^build"], "cache": false }
   }
 }
