@@ -11,7 +11,7 @@ Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo. 
 
 ## Cookies utilizadas en este sitio web
 
-Esta política cubre opa.so y consulting.opa.so. Entre los dos utilizan **cuatro cookies**: una de seguridad (solo en el formulario de contacto de opa.so) y tres para recordar tus preferencias de visualización e idioma. Ninguna se utiliza para hacer seguimiento.
+Esta política cubre opa.so y consulting.opa.so. Entre los dos establecen **cuatro cookies** propias: una de seguridad (solo en el formulario de contacto de opa.so) y tres para recordar tus preferencias de visualización e idioma. Ninguna se utiliza para hacer seguimiento. Cal.com, nuestro proveedor de agenda, establece sus propias cookies solo después de que pulses un botón de reserva en consulting.opa.so (consulta el apartado 3).
 
 ### 1. Cookie de seguridad estrictamente necesaria (Cloudflare Turnstile)
 
@@ -41,7 +41,20 @@ Las versiones anteriores del sitio usaban la cookie `preferred-locale` para el i
 
 ### 3. Reservar una llamada en consulting.opa.so (Cal.com)
 
-Los botones de reserva de consulting.opa.so abren Cal.com, nuestro proveedor de agenda. No se carga nada de Cal.com hasta que pulsas uno. La página de reserva la sirve entonces Cal.com, en una ventana emergente o en una pestaña nueva, y las cookies que establezca son de Cal.com y se rigen por sus propias políticas.
+Los botones de reserva de consulting.opa.so abren Cal.com, nuestro proveedor de agenda. Hasta que pulsas uno, no se carga nada de Cal.com y Cal.com no establece ninguna cookie. Cal.com sirve entonces su página de reserva, en una ventana emergente o, si la ventana no puede abrirse, en una pestaña nueva, y establece estas cookies en su propio dominio:
+
+| Nombre                 | Dónde                     | Finalidad                                                                           | Caducidad              |
+| ---------------------- | ------------------------- | ----------------------------------------------------------------------------------- | ---------------------- |
+| `uid`                  | `app.cal.com` (ventana)   | Un identificador aleatorio de tu sesión de reserva mientras eliges hora y reservas. | Al cerrar el navegador |
+| `cal_region`, `cal_us` | `cal.com` (pestaña nueva) | Dirigirte a la región de Cal.com que te da servicio.                                | 24 horas               |
+| `cal_signed_in`        | `cal.com` (pestaña nueva) | Indica si has iniciado sesión en Cal.com.                                           | 5 minutos              |
+
+- **Las establece**: Cal.com, solo después de que pulses un botón de reserva.
+- **Datos personales tratados**: `uid` es un identificador aleatorio; las otras tres solo guardan una región o un valor sí/no.
+- **Necesidad**: Necesarias para mostrar la página de reserva que pediste y completar la reserva. Cal.com indica que sus páginas de reserva usan cookies solo para el inicio de sesión, las preferencias y la seguridad, sin cookies publicitarias de terceros; sus cookies de análisis y publicidad solo funcionan en su web comercial, con tu consentimiento.
+- **Base jurídica**: Estrictamente necesarias para un servicio que solicitas expresamente, por lo que no requieren consentimiento (artículo 22.2 de la LSSI-CE y artículo 5, apartado 3, de la Directiva sobre la privacidad y las comunicaciones electrónicas).
+
+Cal.com no documenta estas cookies una a una. Las finalidades anteriores se deducen de lo que guarda cada cookie y de cuándo se establece, comprobado el 8 de diciembre de 2026; Cal.com puede cambiarlas. Si prefieres evitar las cookies de Cal.com, escríbenos por correo: la dirección está junto a cada botón de reserva.
 
 ### Sin cookies de análisis, marketing ni seguimiento
 
@@ -69,4 +82,4 @@ Política de privacidad de Cloudflare: https://www.cloudflare.com/privacypolicy/
 Seguridad de Formspree: https://formspree.io/security/  
 Privacidad de Cal.com: https://cal.com/privacy
 
-_Última actualización: 7 de diciembre de 2026_
+_Última actualización: 8 de diciembre de 2026_

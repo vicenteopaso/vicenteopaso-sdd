@@ -184,6 +184,7 @@ describe("ConsultingFooter", () => {
       );
       for (const [label, slug] of [
         [t.privacyPolicy, "privacy-policy"],
+        [t.cookiePolicy, "cookie-policy"],
         [t.accessibility, "accessibility"],
         [t.technicalGovernance, "technical-governance"],
       ]) {
