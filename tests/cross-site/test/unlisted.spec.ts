@@ -68,14 +68,27 @@ test("no public page on either site links to the rate card", async ({
   }
 
   expect(offenders).toEqual([]);
-  // The crawl reached past opa.so's home pages; consulting.opa.so has
-  // only its two home pages in public.
+  // The crawl reached past opa.so's home pages. consulting.opa.so's public
+  // pages are its two home pages and the four legal pages in each language
+  // (OPA-05), plus "/" (the privacy policy links the bare origin, which
+  // redirects to a home page).
   const crawled = [...seen];
   expect(crawled.filter((url) => url.includes(":3100")).length).toBeGreaterThan(
     2,
   );
-  expect(crawled.filter((url) => url.includes(":3200"))).toEqual([
-    "http://localhost:3200/en",
-    "http://localhost:3200/es",
-  ]);
+  const legal = [
+    "privacy-policy",
+    "cookie-policy",
+    "accessibility",
+    "technical-governance",
+  ];
+  expect(crawled.filter((url) => url.includes(":3200")).sort()).toEqual(
+    [
+      "http://localhost:3200/",
+      ...["en", "es"].flatMap((locale) => [
+        `http://localhost:3200/${locale}`,
+        ...legal.map((slug) => `http://localhost:3200/${locale}/${slug}`),
+      ]),
+    ].sort(),
+  );
 });
