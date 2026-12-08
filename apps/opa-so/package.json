@@ -29,6 +29,7 @@
     "@mcp-b/global": "7.0.0",
     "@opaso/i18n": "workspace:*",
     "@opaso/identity": "workspace:*",
+    "@opaso/legal": "workspace:*",
     "@opaso/preferences": "workspace:*",
     "@opaso/tokens": "workspace:*",
     "@opaso/ui": "workspace:*",

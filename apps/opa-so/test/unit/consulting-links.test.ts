@@ -110,22 +110,24 @@ describe("new copy in both languages (OPA-04)", () => {
 });
 
 describe("cookie and privacy policies (OPA-05)", () => {
+  // Shared with consulting.opa.so through @opaso/legal.
+  const legal = (file: string) => read(`../../packages/legal/content/${file}`);
   const contentMetadata = JSON.parse(
-    read("content/es/.translation-metadata.json"),
+    legal("es/.translation-metadata.json"),
   ) as Record<string, string>;
 
   it.each(["cookie-policy.md", "privacy-policy.md"])(
     "%s names both sites and Cal.com, in both languages",
     (file) => {
       for (const locale of ["en", "es"]) {
-        const text = read(`content/${locale}/${file}`);
+        const text = legal(`${locale}/${file}`);
         expect(text).toContain("opa.so");
         expect(text).toContain("consulting.opa.so");
         expect(text).toContain("Cal.com");
         expect(text).toContain("https://cal.com/privacy");
       }
       // The Spanish is hand-written; DeepL keeps it while the hash matches.
-      expect(contentMetadata[file]).toBe(sha256(read(`content/en/${file}`)));
+      expect(contentMetadata[file]).toBe(sha256(legal(`en/${file}`)));
     },
   );
 });

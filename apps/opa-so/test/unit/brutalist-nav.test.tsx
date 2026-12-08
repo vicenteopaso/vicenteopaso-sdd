@@ -1,8 +1,10 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const navigation = { pathname: "/en" };
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/en",
+  usePathname: () => navigation.pathname,
   useParams: () => ({ lang: "en" }),
   useRouter: () => ({ push: vi.fn() }),
 }));
@@ -33,5 +35,52 @@ describe("BrutalistNav logo images", () => {
       expect(logo).toHaveAttribute("loading", "eager");
       expect(logo).not.toHaveAttribute("fetchpriority", "high");
     }
+  });
+});
+
+describe("BrutalistNav marks where the reader is", () => {
+  let contactTop = 2000;
+  const root = document.documentElement;
+
+  function contactSection() {
+    const section = document.createElement("section");
+    section.id = "contact";
+    section.getBoundingClientRect = () => ({ top: contactTop }) as DOMRect;
+    document.body.append(section);
+  }
+
+  const link = (name: string) => screen.getByRole("link", { name });
+
+  afterEach(() => {
+    document.querySelectorAll("body > section").forEach((s) => s.remove());
+    navigation.pathname = "/en";
+    contactTop = 2000;
+    vi.restoreAllMocks();
+  });
+
+  it("marks CONTACT, and not ABOUT, once the contact section is being read", () => {
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(10_000);
+    contactSection();
+    render(<BrutalistNav />);
+    expect(link("ABOUT")).toHaveAttribute("aria-current", "page");
+    expect(link("CONTACT")).not.toHaveAttribute("aria-current");
+
+    contactTop = 40;
+    act(() => {
+      fireEvent.scroll(window);
+    });
+    expect(link("CONTACT")).toHaveAttribute("aria-current", "location");
+    expect(link("ABOUT")).not.toHaveAttribute("aria-current");
+  });
+
+  it("leaves CONTACT unmarked on other pages, whose #contact is not the home page's", () => {
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(10_000);
+    navigation.pathname = "/en/cv";
+    contactTop = 0;
+    contactSection();
+    render(<BrutalistNav />);
+    expect(link("CV")).toHaveAttribute("aria-current", "page");
+    expect(link("CONTACT")).not.toHaveAttribute("aria-current");
+    expect(link("ABOUT")).not.toHaveAttribute("aria-current");
   });
 });

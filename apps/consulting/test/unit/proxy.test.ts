@@ -99,7 +99,14 @@ describe("proxy matcher", () => {
 
   it("skips every known localized page, so static pages run no function", () => {
     const routes = pageRoutes();
-    expect(routes.sort()).toEqual(["", "/rates"]);
+    expect(routes.sort()).toEqual([
+      "",
+      "/accessibility",
+      "/cookie-policy",
+      "/privacy-policy",
+      "/rates",
+      "/technical-governance",
+    ]);
     for (const locale of ["en", "es"]) {
       for (const route of routes) {
         expect(matcher.test(`/${locale}${route}`)).toBe(false);

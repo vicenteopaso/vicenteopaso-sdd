@@ -79,7 +79,8 @@ packages:
     description: >
       Shared CSS and components: header shell, footer, ThemeProvider,
       theme and High Contrast toggles, language switch, section marker,
-      contents index, stat strip.
+      contents index, stat strip, the markdown renderer
+      (@opaso/ui/markdown) and the DM Sans font files.
     may-depend-on: [tokens, i18n, preferences]
   i18n:
     name: "@opaso/i18n"
@@ -101,6 +102,14 @@ packages:
     description: >
       Name, email, profile and site URLs shared by every app.
     may-depend-on: []
+  legal:
+    name: "@opaso/legal"
+    path: packages/legal
+    description: >
+      The legal pages' markdown (privacy, cookies, accessibility, technical
+      governance; EN and ES) and its loader. Each app renders them on its
+      own domain (OPA-05).
+    may-depend-on: [i18n]
 
 stack:
   runtime: node-24-lts

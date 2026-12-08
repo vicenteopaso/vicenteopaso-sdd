@@ -69,7 +69,7 @@ jobs:
           fi
 
           # Check if any English content files changed
-          CHANGED=$(git diff --name-only "$BASE_REF" HEAD | grep -E "^apps/opa-so/(content/en|i18n/en|scripts/translate\.mjs)" || true)
+          CHANGED=$(git diff --name-only "$BASE_REF" HEAD | grep -E "^(apps/opa-so/(content/en|i18n/en|scripts/translate\.mjs)|packages/legal/content/en)" || true)
 
           if [ -z "$CHANGED" ] && [ "${{ github.event.inputs.force }}" != "true" ]; then
             echo "no_changes=true" >> $GITHUB_OUTPUT
@@ -113,7 +113,7 @@ jobs:
         if: steps.diff.outputs.no_changes == 'false'
         id: check_changes
         run: |
-          git add apps/opa-so/content/es apps/opa-so/i18n/es || true
+          git add apps/opa-so/content/es apps/opa-so/i18n/es packages/legal/content/es || true
           if git diff --cached --quiet; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
             echo "No translation changes to commit"

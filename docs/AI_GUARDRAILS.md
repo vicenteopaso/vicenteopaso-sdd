@@ -282,7 +282,7 @@ All PRs (including AI-generated changes) must pass:
 - [Engineering Standards](./ENGINEERING_STANDARDS.md) — Quality bar and coding standards
 - [Security Policy](./SECURITY_POLICY.md) — Threat model and security practices
 - [Architecture](./ARCHITECTURE.md) — System design and boundaries
-- [Technical Governance](../content/en/technical-governance.md) — Governance model and decision-making
+- [Technical Governance](../packages/legal/content/en/technical-governance.md) — Governance model and decision-making
 
 ## Continuous Improvement
 

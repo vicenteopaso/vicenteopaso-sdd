@@ -4,6 +4,7 @@ describe("identity", () => {
   it("holds the values opa.so publishes today", () => {
     expect(identity).toEqual({
       name: "Vicente Opaso",
+      location: "Benalmádena, Málaga",
       email: "vicente@opa.so",
       linkedin: "https://linkedin.com/in/vicenteopaso",
       github: "https://github.com/vicenteopaso",

@@ -133,7 +133,7 @@ ADRs are part of the documentation-first workflow described in `CONTRIBUTING.md`
 - [Michael Nygard's Blog Post on ADRs](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
 - [ADR GitHub Organization](https://adr.github.io/)
 - [Project Architecture Documentation](../ARCHITECTURE.md)
-- [Technical Governance](../../content/en/technical-governance.md)
+- [Technical Governance](../../packages/legal/content/en/technical-governance.md)
 
 ## Questions?
 

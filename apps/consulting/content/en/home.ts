@@ -30,7 +30,7 @@ export const home = {
     },
   },
   hero: {
-    eyebrow: "● INDEPENDENT PRACTICE — VICENTE OPASO",
+    eyebrow: "◈ INDEPENDENT PRACTICE — VICENTE OPASO",
     heading: { lead: "AI-native engineering, ", accent: "governed." },
     intro:
       "Your teams already use Claude Code, Cursor or Copilot. I add the process, guardrails and documentation that make AI-generated code reviewable, traceable and safe to merge — backed by 15+ years of frontend architecture and engineering leadership.",
@@ -39,7 +39,7 @@ export const home = {
   },
   contents: {
     navLabel: "Contents",
-    label: "CONTENTS ——",
+    label: "CONTENTS ————",
     items: [
       { number: "§01", title: "THE PROBLEM", summary: "— Adoption ≠ results" },
       { number: "§02", title: "PRACTICES", summary: "— Three areas" },

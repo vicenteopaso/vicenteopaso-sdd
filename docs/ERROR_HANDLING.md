@@ -595,7 +595,7 @@ Consider adding **Sentry** (or similar) if:
 
 ## Related Documentation
 
-- [Privacy Policy](../apps/opa-so/content/en/privacy-policy.md) - Mentions Vercel logs and performance monitoring
+- [Privacy Policy](../packages/legal/content/en/privacy-policy.md) - Mentions Vercel logs and performance monitoring
 - [Architecture](./ARCHITECTURE.md) - Overall system design
 - [Security](./SECURITY_POLICY.md) - Security headers, CSP, and defense-in-depth
 

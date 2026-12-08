@@ -30,7 +30,7 @@ export const home = {
     },
   },
   hero: {
-    eyebrow: "● CONSULTOR INDEPENDIENTE — VICENTE OPASO",
+    eyebrow: "◈ CONSULTOR INDEPENDIENTE — VICENTE OPASO",
     heading: { lead: "Ingeniería nativa de IA, ", accent: "gobernada." },
     intro:
       "Sus equipos ya usan Claude Code, Cursor o Copilot. Añado el proceso, las salvaguardas (guardrails) y la documentación que hacen que el código generado con IA se pueda revisar, rastrear y fusionar con seguridad, con más de 15 años de experiencia en arquitectura frontend y liderazgo de ingeniería.",
@@ -39,7 +39,7 @@ export const home = {
   },
   contents: {
     navLabel: "Contenido",
-    label: "CONTENIDO ——",
+    label: "ÍNDICE ————",
     items: [
       {
         number: "§01",

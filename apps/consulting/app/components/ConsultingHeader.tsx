@@ -6,6 +6,7 @@ import {
   LanguageSwitch,
   SiteHeader,
   ThemeToggle,
+  useActiveSection,
   useLocale,
 } from "@opaso/ui";
 import type { Route } from "next";
@@ -15,7 +16,6 @@ import { usePathname } from "next/navigation";
 import { content } from "@/content";
 import { uiStrings } from "@/lib/i18n";
 import { landingSectionIds } from "@/lib/landing";
-import { useActiveSection } from "@/lib/use-active-section";
 
 // A refused cookie only means the choice lasts for this page; there is
 // nowhere useful to report it from these pages yet.
@@ -26,7 +26,10 @@ export function ConsultingHeader() {
   const { locale } = useLocale();
   const t = uiStrings(locale);
   const copy = content(locale);
-  const onRateCard = usePathname().endsWith("/rates");
+  const pathname = usePathname();
+  const onRateCard = pathname.endsWith("/rates");
+  // /en or /es: the only page with the landing sections.
+  const onLanding = /^\/[a-z]{2}\/?$/.test(pathname);
 
   // The landing page shows where the practice works; the rate card says it
   // is unlisted (both from the design references). The location's leading
@@ -53,8 +56,10 @@ export function ConsultingHeader() {
     </>
   );
 
-  // Section anchors only on the landing page, where the sections are. The
-  // one being read is marked as the current location.
+  // Section links everywhere but the rate card, which is unlisted (design
+  // reference). On the landing page they jump within it and the section being
+  // read is marked as the current location; on the legal pages they lead back
+  // to the landing page's sections.
   const { nav } = copy.home.header;
   const sections = onRateCard
     ? []
@@ -64,10 +69,12 @@ export function ConsultingHeader() {
         [nav.process, landingSectionIds.process],
         [nav.contact, landingSectionIds.contact],
       ] as const);
-  const active = useActiveSection(sections.map(([, id]) => id));
+  const active = useActiveSection(
+    onLanding ? sections.map(([, id]) => id) : [],
+  );
   const anchors = sections.map(([label, id]) => ({
     label,
-    href: `#${id}`,
+    href: onLanding ? `#${id}` : `/${locale}#${id}`,
     current: active === id ? ("location" as const) : undefined,
   }));
 

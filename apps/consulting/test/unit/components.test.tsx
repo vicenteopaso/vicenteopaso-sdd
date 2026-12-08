@@ -8,6 +8,7 @@ import { ConsultingFooter } from "@/app/components/ConsultingFooter";
 import { ConsultingHeader } from "@/app/components/ConsultingHeader";
 import { content } from "@/content";
 import { localeFromParam, uiStrings } from "@/lib/i18n";
+import { landingSectionIds } from "@/lib/landing";
 
 import { navigation } from "../setup-vitest";
 
@@ -102,6 +103,41 @@ describe("ConsultingHeader content per page", () => {
     ).toBeInTheDocument();
     expect(document.querySelector(".c-nav-dot")).toBeNull();
   });
+
+  it.each(["/en/cookie-policy", "/es/privacy-policy"])(
+    "links the legal page %s's section links back to the landing page",
+    (pathname) => {
+      navigation.pathname = pathname;
+      const locale = localeFromParam(pathname.split("/")[1] ?? "en");
+      render(
+        <LocaleProvider initialLocale={locale}>
+          <ConsultingHeader />
+        </LocaleProvider>,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: uiStrings(locale).mainNav,
+      });
+      const { nav: labels } = content(locale).home.header;
+      expect(
+        within(nav)
+          .getAllByRole("link")
+          .map((l) => [l.textContent, l.getAttribute("href")]),
+      ).toEqual([
+        [labels.practices, `/${locale}#${landingSectionIds.practices}`],
+        [labels.engagements, `/${locale}#${landingSectionIds.engagements}`],
+        [labels.process, `/${locale}#${landingSectionIds.process}`],
+        [labels.contact, `/${locale}#${landingSectionIds.contact}`],
+        ["opa.so ↗", `https://opa.so/${locale}`],
+      ]);
+      // No landing section is on screen, so none is the current location.
+      expect(
+        within(nav).queryByRole("link", { current: "location" }),
+      ).toBeNull();
+      expect(
+        screen.getByText(content(locale).home.header.location.slice(2)),
+      ).toBeInTheDocument();
+    },
+  );
 });
 
 describe("ConsultingHeader marks the section being read", () => {
@@ -174,7 +210,7 @@ describe("ConsultingFooter", () => {
       inLocale(locale, <ConsultingFooter />);
 
       expect(
-        screen.getByText(/© \d{4} Vicente Opaso · Benalmádena, Málaga/),
+        screen.getByText(/© \d{4} VICENTE OPASO · BENALMÁDENA, MÁLAGA/),
       ).toBeInTheDocument();
       expect(
         screen.getByText(t.copyrightTagline, { exact: false }),
@@ -190,7 +226,7 @@ describe("ConsultingFooter", () => {
       ]) {
         expect(screen.getByRole("link", { name: label })).toHaveAttribute(
           "href",
-          `https://opa.so/${locale}/${slug}`,
+          `/${locale}/${slug}`,
         );
       }
     },

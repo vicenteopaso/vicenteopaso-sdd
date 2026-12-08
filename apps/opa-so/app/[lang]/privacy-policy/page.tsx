@@ -1,12 +1,10 @@
+import { MarkdownArticle } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
-import ReactMarkdown from "react-markdown";
 
 import { ContentPageShell } from "@/app/components/ContentPageShell";
 import { loadContentPage } from "@/lib/content";
 import { contentPageMetadata } from "@/lib/content-metadata";
 import { getLocaleFromParams } from "@/lib/i18n";
-
-import { markdownComponents } from "../../../lib/markdown-components";
 
 export const dynamic = "force-static";
 
@@ -35,18 +33,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
 
   return (
     <ContentPageShell>
-      <article className="section-card space-y-4">
-        <header>
-          <h1 className="text-2xl font-bold text-[color:var(--text-primary)] sm:text-3xl">
-            {data.title}
-          </h1>
-        </header>
-        <div className="prose prose-invert prose-sm max-w-none sm:prose-base">
-          <ReactMarkdown components={markdownComponents}>
-            {content}
-          </ReactMarkdown>
-        </div>
-      </article>
+      <MarkdownArticle title={data.title}>{content}</MarkdownArticle>
     </ContentPageShell>
   );
 }

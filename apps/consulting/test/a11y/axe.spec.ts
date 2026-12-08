@@ -21,7 +21,15 @@ const PRESENTATIONS = [
 const WIDTHS = [1280, 360] as const;
 
 for (const locale of ["en", "es"] as const) {
-  for (const path of ["", "/rates"]) {
+  // The legal pages render @opaso/legal in this site's styles (OPA-05).
+  for (const path of [
+    "",
+    "/rates",
+    "/privacy-policy",
+    "/cookie-policy",
+    "/accessibility",
+    "/technical-governance",
+  ]) {
     for (const p of PRESENTATIONS) {
       for (const width of WIDTHS) {
         test(`/${locale}${path} (${p.name}, ${width} px) has no WCAG 2.1 A/AA violations`, async ({

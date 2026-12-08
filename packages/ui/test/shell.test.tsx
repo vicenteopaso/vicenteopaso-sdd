@@ -118,10 +118,13 @@ describe("SiteHeader", () => {
 });
 
 describe("SiteFooter", () => {
-  it("renders the copyright and the links with separators between them", () => {
+  it("renders the copyright in capitals and the links with separators between them", () => {
     const { container } = render(
       <SiteFooter
-        copyright={<span>© 2026</span>}
+        owner="Vicente Opaso"
+        location="Benalmádena, Málaga"
+        tagline="MADE WITH"
+        heartLabel="love"
         links={[
           { label: "Privacy", href: "/en/privacy-policy" },
           { label: "Cookies", href: "/en/cookie-policy" },
@@ -129,9 +132,15 @@ describe("SiteFooter", () => {
       />,
     );
     expect(screen.getByRole("contentinfo")).toHaveClass("v3-footer");
-    expect(screen.getByText("© 2026").parentElement).toHaveClass(
-      "v3-footer-copyright",
+    const year = new Date().getFullYear();
+    const line = screen.getByText(
+      `© ${year} VICENTE OPASO · BENALMÁDENA, MÁLAGA`,
     );
+    expect(line.parentElement).toHaveClass("v3-footer-copyright");
+    const heart = screen.getByRole("img", { name: "love" });
+    expect(heart).toHaveClass("v3-footer-heart");
+    // A no-break space keeps the heart on the tagline's last line.
+    expect(heart.parentElement?.textContent).toBe("MADE WITH\u00A0❤︎");
     expect(screen.getByRole("link", { name: "Cookies" })).toHaveAttribute(
       "href",
       "/en/cookie-policy",

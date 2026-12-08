@@ -33,6 +33,7 @@ Read [spec.md](./spec.md) first: it records what the repository looks like today
 │   ├── i18n/          # locales, Accept-Language parsing, unprefixed→localized redirect, hreflang helpers
 │   ├── preferences/   # shared theme, contrast and language cookies (domain, migration), pre-paint scripts, next-themes bridge
 │   ├── identity/      # name, email, LinkedIn, GitHub, site URLs (D-11)
+│   ├── legal/         # legal pages' markdown (EN, ES) and loader; each app renders them on its own domain (OPA-05)
 │   └── config/        # eslint, tsconfig, prettier, vitest, playwright, lighthouse bases; security-header base
 ├── docs/
 │   ├── adr/  specs/  design-reference/consulting/
@@ -56,6 +57,7 @@ packages/ui   → tokens, i18n, preferences, identity
 packages/i18n → (none)
 packages/preferences → (none)
 packages/tokens, identity, config → (none)
+packages/legal → i18n
 packages/*    → apps/*                         (forbidden)
 apps/opa-so   ↔ apps/consulting                (forbidden)
 ```

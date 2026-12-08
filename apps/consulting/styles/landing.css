@@ -157,6 +157,9 @@
     margin: 0 -32px;
     padding: 0 32px 32px;
     border-bottom: 2px solid var(--v3-fg);
+    /* opa.so's page text size, not .c-landing's 15px, so the contents rows
+       come out the same height as opa.so's. */
+    font-size: 16px;
   }
 
   .c-main .c-hero-plain {

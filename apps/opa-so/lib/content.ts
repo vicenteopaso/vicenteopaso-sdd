@@ -1,3 +1,4 @@
+import { isLegalSlug, loadLegalPage } from "@opaso/legal";
 import fs from "fs";
 import matter from "gray-matter";
 import path from "path";
@@ -35,6 +36,12 @@ export interface ContentPage {
  * fails the build the same way Contentlayer's schema validation used to.
  */
 export function loadContentPage(locale: Locale, slug: string): ContentPage {
+  // The legal pages come from @opaso/legal, which consulting.opa.so also
+  // renders (OPA-05).
+  if (isLegalSlug(slug)) {
+    return loadLegalPage(locale, slug);
+  }
+
   // POSIX-joined for display in error messages, independent of OS — path.join
   // would use backslashes on Windows, making error text and consumers that
   // assert on the path OS-dependent.

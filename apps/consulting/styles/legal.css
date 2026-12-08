@@ -1,0 +1,70 @@
+/* consulting.opa.so's legal pages (OPA-05). They render through
+   @opaso/ui's MarkdownArticle, as on opa.so; its utility and prose classes
+   come from the @source and @plugin lines in globals.css. These rules are
+   opa.so's base element styles (apps/opa-so/styles/globals.css), scoped to
+   the legal pages, so the two sites set them in the same type. */
+
+@layer base {
+  .c-legal h1,
+  .c-legal h2,
+  .c-legal h3,
+  .c-legal h4 {
+    font-family:
+      var(--font-dm-sans, "DM Sans"),
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .c-legal h3,
+  .c-legal h4 {
+    letter-spacing: normal;
+    color: var(--text-primary);
+  }
+
+  .c-legal a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+    transition: color var(--transition-fast) ease;
+  }
+
+  .c-legal a:hover {
+    color: var(--link-hover);
+  }
+
+  .c-legal p,
+  .c-legal ul,
+  .c-legal ol {
+    /* The list's text-sm utility reads its line height from --tw-leading,
+       which opa.so sets with leading-relaxed. */
+    --tw-leading: var(--line-height-body);
+    color: var(--text-primary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .c-legal li::marker {
+    color: var(--secondary);
+  }
+
+  .c-legal code {
+    border-radius: 0.125rem;
+    padding: 0.125rem 0.25rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--font-size-code);
+    background-color: var(--code-bg);
+    color: var(--code-text);
+  }
+}
+
+/* opa.so frames these pages with ContentPageShell's p-8 at every width;
+   .c-main's own padding is deeper on top and narrower on phones. Unlayered,
+   so it outranks .c-main's rule in either viewport. */
+.c-main:has(> .c-legal) {
+  padding: 32px;
+}

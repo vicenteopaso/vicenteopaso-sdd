@@ -6,6 +6,7 @@ import {
   LanguageSwitch,
   SiteHeader,
   ThemeToggle,
+  useActiveSection,
   useLocale,
 } from "@opaso/ui";
 import type { Route } from "next";
@@ -37,9 +38,16 @@ export function BrutalistNav() {
   const { locale } = useLocale();
   const t = useTranslations();
 
-  const isActive = (href: string) => {
-    if (!pathname || href.includes("#")) return false;
-    if (href === `/${locale}`) return pathname === `/${locale}`;
+  // On the home page, CONTACT is marked as the current location once the
+  // contact section reaches the reading line, and ABOUT gives way to it.
+  const onHome = pathname === `/${locale}`;
+  const readingContact =
+    useActiveSection(onHome ? ["contact"] : []) === "contact";
+
+  const isActive = (href: string): HeaderLink["current"] => {
+    if (!pathname) return false;
+    if (href.endsWith("#contact")) return readingContact && "location";
+    if (href === `/${locale}`) return onHome && !readingContact;
     return pathname.startsWith(href);
   };
 

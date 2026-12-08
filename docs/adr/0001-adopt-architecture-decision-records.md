@@ -149,7 +149,7 @@ Document architectural decisions directly in code comments.
 
 - [Michael Nygard's ADR template](https://github.com/joelparkerhenderson/architecture-decision-record)
 - [Documenting Architecture Decisions by Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
-- Project's Documentation-First Philosophy: `content/en/technical-governance.md`
+- Project's Documentation-First Philosophy: `packages/legal/content/en/technical-governance.md`
 - System Design & Development Specification: `sdd.yaml`
 
 ---

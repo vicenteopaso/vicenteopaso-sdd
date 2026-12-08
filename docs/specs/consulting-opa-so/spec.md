@@ -226,7 +226,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **OPA-02**: A "Consulting ↗" nav item, a one-sentence "Consulting" entry in What I do, and a footer link, all to `https://consulting.opa.so/{locale}?utm_source=opa.so&utm_medium=<nav|section|footer>`.
 - **OPA-03**: The consulting site appears in opa.so's `llms.txt` and in the Profile API response.
 - **OPA-04**: All new opa.so copy (EN and ES) is proposed in the PR and published only once approved, word for word.
-- **OPA-05**: The cookie and privacy policies (hosted on opa.so, one set for both sites) name both hostnames and Cal.com. The wording changes are marked in the PR for legal review.
+- **OPA-05**: The cookie and privacy policies (one set for both sites) name both hostnames and Cal.com. The wording changes are marked in the PR for legal review. The legal pages (privacy, cookies, accessibility, technical governance) live once, in `packages/legal`; each site serves them on its own domain (`opa.so/{locale}/cookie-policy`, `consulting.opa.so/{locale}/cookie-policy`), and consulting.opa.so's copies name opa.so's as canonical.
 
 ### 3.13 MCP server (phase 10)
 
