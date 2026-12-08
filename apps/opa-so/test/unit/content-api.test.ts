@@ -61,6 +61,7 @@ describe("app/api/content/[slug] GET", () => {
         "title: Cookie Policy",
         "name: Not used",
         "slug: cookie-policy",
+        "description: Cookies used.",
         "---",
         "",
         "Body content here.",

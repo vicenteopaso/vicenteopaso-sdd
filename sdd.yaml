@@ -101,6 +101,14 @@ packages:
     description: >
       Name, email, profile and site URLs shared by every app.
     may-depend-on: []
+  legal:
+    name: "@opaso/legal"
+    path: packages/legal
+    description: >
+      The legal pages' markdown (privacy, cookies, accessibility, technical
+      governance; EN and ES) and its loader. Each app renders them on its
+      own domain (OPA-05).
+    may-depend-on: [i18n]
 
 stack:
   runtime: node-24-lts

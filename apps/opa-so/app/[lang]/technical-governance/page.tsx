@@ -6,7 +6,10 @@ import { loadContentPage } from "@/lib/content";
 import { contentPageMetadata } from "@/lib/content-metadata";
 import { getLocaleFromParams } from "@/lib/i18n";
 
-import { markdownComponents } from "../../../lib/markdown-components";
+import {
+  markdownComponents,
+  markdownRemarkPlugins,
+} from "../../../lib/markdown-components";
 
 export const dynamic = "force-static";
 
@@ -50,7 +53,10 @@ export default async function TechnicalGovernancePage({ params }: PageProps) {
           )}
         </header>
         <div className="prose prose-sm max-w-none sm:prose-base">
-          <ReactMarkdown components={markdownComponents}>
+          <ReactMarkdown
+            components={markdownComponents}
+            remarkPlugins={markdownRemarkPlugins}
+          >
             {content}
           </ReactMarkdown>
         </div>

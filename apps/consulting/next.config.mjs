@@ -38,6 +38,7 @@ const nextConfig = {
   transpilePackages: [
     "@opaso/i18n",
     "@opaso/identity",
+    "@opaso/legal",
     "@opaso/preferences",
     "@opaso/tokens",
     "@opaso/ui",

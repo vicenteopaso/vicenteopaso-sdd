@@ -102,6 +102,30 @@ describe("ConsultingHeader content per page", () => {
     ).toBeInTheDocument();
     expect(document.querySelector(".c-nav-dot")).toBeNull();
   });
+
+  it.each(["/en/cookie-policy", "/es/privacy-policy"])(
+    "shows no section links on the legal page %s, whose sections are elsewhere",
+    (pathname) => {
+      navigation.pathname = pathname;
+      const locale = localeFromParam(pathname.split("/")[1] ?? "en");
+      render(
+        <LocaleProvider initialLocale={locale}>
+          <ConsultingHeader />
+        </LocaleProvider>,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: uiStrings(locale).mainNav,
+      });
+      expect(
+        within(nav)
+          .getAllByRole("link")
+          .map((l) => l.textContent),
+      ).toEqual(["opa.so ↗"]);
+      expect(
+        screen.getByText(content(locale).home.header.location.slice(2)),
+      ).toBeInTheDocument();
+    },
+  );
 });
 
 describe("ConsultingHeader marks the section being read", () => {
@@ -190,7 +214,7 @@ describe("ConsultingFooter", () => {
       ]) {
         expect(screen.getByRole("link", { name: label })).toHaveAttribute(
           "href",
-          `https://opa.so/${locale}/${slug}`,
+          `/${locale}/${slug}`,
         );
       }
     },

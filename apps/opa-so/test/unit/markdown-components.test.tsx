@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   aboutPageComponents,
+  headerText,
   introComponents,
   markdownComponents,
+  markdownRemarkPlugins,
 } from "../../lib/markdown-components";
 
 describe("markdownComponents", () => {
@@ -200,4 +202,91 @@ describe("introComponents", () => {
       expect(container.querySelectorAll("[node]")).toHaveLength(0);
     },
   );
+});
+
+describe("markdownRemarkPlugins", () => {
+  it("renders pipe tables as tables, as the cookie policy needs", () => {
+    const markdown = [
+      "| Name | Purpose |",
+      "| ---- | ------- |",
+      "| `opaso-theme` | Remembers your theme. |",
+    ].join("\n");
+
+    const { container } = render(
+      <ReactMarkdown
+        components={markdownComponents}
+        remarkPlugins={markdownRemarkPlugins}
+      >
+        {markdown}
+      </ReactMarkdown>,
+    );
+
+    const table = screen.getByRole("table");
+    // Scrolls inside a focusable box named after its columns.
+    const region = screen.getByRole("region", { name: "Name, Purpose" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region).toContainElement(table);
+    expect(
+      screen.getAllByRole("columnheader").map((th) => th.textContent),
+    ).toEqual(["Name", "Purpose"]);
+    expect(
+      screen.getByRole("cell", { name: "opaso-theme" }),
+    ).toBeInTheDocument();
+    expect(table).toHaveClass("w-full");
+    expect(container.textContent).not.toContain("| Name |");
+  });
+
+  it("renders every table in the cookie policy, in both languages", async () => {
+    const { loadContentPage } = await import("../../lib/content");
+    for (const locale of ["en", "es"] as const) {
+      const { content } = loadContentPage(locale, "cookie-policy");
+      const { container, unmount } = render(
+        <ReactMarkdown
+          components={markdownComponents}
+          remarkPlugins={markdownRemarkPlugins}
+        >
+          {content}
+        </ReactMarkdown>,
+      );
+      expect(container.querySelectorAll("table").length).toBeGreaterThanOrEqual(
+        2,
+      );
+      expect(container.textContent).not.toMatch(/\|\s*-{3,}/);
+      unmount();
+    }
+  });
+});
+
+describe("headerText", () => {
+  it("is empty without a node", () => {
+    expect(headerText(undefined)).toBe("");
+  });
+
+  it("reads nested header text and ignores body cells", () => {
+    expect(
+      headerText({
+        type: "element",
+        tagName: "table",
+        children: [
+          {
+            type: "element",
+            tagName: "th",
+            children: [
+              {
+                type: "element",
+                tagName: "code",
+                children: [{ type: "text", value: "a" }],
+              },
+              { type: "text" },
+            ],
+          },
+          {
+            type: "element",
+            tagName: "td",
+            children: [{ type: "text", value: "x" }],
+          },
+        ],
+      }),
+    ).toBe("a");
+  });
 });

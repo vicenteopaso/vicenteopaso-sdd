@@ -1,3 +1,4 @@
+import { isLegalSlug, legalContentDir } from "@opaso/legal";
 import fs from "fs";
 import { NextResponse } from "next/server";
 import path from "path";
@@ -35,7 +36,10 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const filePath = path.join(process.cwd(), "content", lang, `${slug}.md`);
+  const contentDir = isLegalSlug(slug)
+    ? legalContentDir()
+    : path.join(process.cwd(), "content");
+  const filePath = path.join(contentDir, lang, `${slug}.md`);
 
   if (!fs.existsSync(filePath)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

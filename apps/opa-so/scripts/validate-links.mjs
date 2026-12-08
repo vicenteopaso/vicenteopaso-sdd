@@ -4,7 +4,8 @@
  * Basic internal link validator.
  *
  * What it does (for now):
- * - Scans markdown files in 'content/' for markdown links like '[text](/path)'.
+ * - Scans markdown files in 'content/' and the shared legal pages
+ *   (packages/legal/content) for markdown links like '[text](/path)'.
  * - Treats links starting with '/' as internal routes.
  * - Derives valid routes from routes like 'app/cv/page.tsx' which map to '/cv'.
  * - Reports any internal links that do not map to a known route.
@@ -20,7 +21,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, "..");
 const appDir = path.join(repoRoot, "app");
-const contentDir = path.join(repoRoot, "content");
+const contentDirs = [
+  path.join(repoRoot, "content"),
+  path.join(repoRoot, "..", "..", "packages", "legal", "content"),
+];
 
 function getMarkdownFiles(dir) {
   if (!fs.existsSync(dir)) {
@@ -122,7 +126,7 @@ function extractInternalLinks(markdown) {
 }
 
 function main() {
-  const mdFiles = getMarkdownFiles(contentDir);
+  const mdFiles = contentDirs.flatMap(getMarkdownFiles);
   const knownRoutes = getKnownRoutes(appDir);
 
   if (mdFiles.length === 0) {

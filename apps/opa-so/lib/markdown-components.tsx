@@ -1,4 +1,36 @@
 import type { Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+/**
+ * remark plugins for markdown content pages. GitHub-flavoured markdown turns
+ * pipe tables (the cookie policy's cookie lists) into <table> elements;
+ * without it they render as literal "| Name | ..." paragraphs.
+ */
+export const markdownRemarkPlugins = [remarkGfm];
+
+/** The part of a hast node that headerText reads. */
+interface HastNode {
+  type: string;
+  tagName?: string;
+  value?: string;
+  children?: HastNode[];
+}
+
+/** The text of a table's header cells, joined: "Name, Purpose, Values". */
+export function headerText(node: HastNode | undefined): string {
+  const headers: string[] = [];
+  const text = (n: HastNode): string =>
+    n.type === "text" ? (n.value ?? "") : (n.children ?? []).map(text).join("");
+  const walk = (n: HastNode) => {
+    if (n.type === "element" && n.tagName === "th") {
+      headers.push(text(n).trim());
+      return;
+    }
+    n.children?.forEach(walk);
+  };
+  if (node) walk(node);
+  return headers.join(", ");
+}
 
 /**
  * Shared markdown component configuration for react-markdown.
@@ -94,6 +126,42 @@ export const markdownComponents: Components = {
     >
       {children}
     </strong>
+  ),
+  // Tables (GFM). On a narrow screen the table scrolls sideways inside its
+  // own box, which is focusable (so keyboard users can scroll it) and named
+  // after its column headers (so screen readers can tell boxes apart).
+  table: ({ node, children, ...props }) => (
+    <div
+      role="region"
+      aria-label={headerText(node)}
+      // A scrollable region must be focusable to scroll by keyboard (WCAG 2.1.1).
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      className="mb-6 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v3-accent)]"
+    >
+      <table
+        className="w-full min-w-[30rem] border-collapse text-left text-sm text-[color:var(--text-primary)]"
+        {...props}
+      >
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({ node: _node, children, ...props }) => (
+    <th
+      className="border-b-2 border-[color:var(--v3-rule)] px-2 py-2 align-bottom font-semibold break-words text-[color:var(--text-primary)]"
+      {...props}
+    >
+      {children}
+    </th>
+  ),
+  td: ({ node: _node, children, ...props }) => (
+    <td
+      className="border-b border-[color:var(--v3-rule)] px-2 py-2 align-top break-words text-[color:var(--text-primary)] [&_code]:whitespace-nowrap"
+      {...props}
+    >
+      {children}
+    </td>
   ),
   pre: ({ node: _node, children, ...props }) => (
     <pre

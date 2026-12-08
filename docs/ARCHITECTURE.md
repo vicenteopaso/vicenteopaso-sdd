@@ -50,7 +50,9 @@ packages/
 ├── i18n/              # @opaso/i18n: locales, Accept-Language negotiation, locale redirects, hreflang
 ├── preferences/       # @opaso/preferences: shared theme, contrast and language cookies,
 │                      # migration and the before-paint script (ADR-0006)
-└── identity/          # @opaso/identity: name, email, profile and site URLs
+├── identity/          # @opaso/identity: name, email, profile and site URLs
+└── legal/             # @opaso/legal: privacy, cookie, accessibility and technical-governance
+                       # markdown (EN, ES); both apps render it on their own domain (OPA-05)
 tests/
 └── cross-site/        # both apps on opa.test and consulting.opa.test: shared preferences (PREF-01)
 scripts/               # repository scripts: secret scan, version sync, PR test check

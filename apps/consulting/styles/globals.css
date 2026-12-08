@@ -12,6 +12,7 @@
 /* The landing page's sections. */
 @import "./landing.css";
 @import "./rates.css";
+@import "./legal.css";
 
 /* consulting.opa.so's own layout. Tokens only (PAGE-05); the rate card's
    placeholder is replaced in phase 7. */

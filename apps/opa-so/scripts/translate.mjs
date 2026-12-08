@@ -5,7 +5,8 @@
  *
  * This script translates English content to Spanish using the DeepL API.
  * It handles both:
- * - MDX/MD content files under /content/en/
+ * - MDX/MD content files under /content/en/ and the shared legal pages
+ *   under packages/legal/content/en/
  * - UI dictionary strings in /i18n/en/ui.json
  *
  * Translation is idempotent - only new or changed content is translated.
@@ -28,6 +29,22 @@ import * as deepl from "deepl-node";
 const ROOT = process.cwd();
 const EN_CONTENT_DIR = path.join(ROOT, "content", "en");
 const ES_CONTENT_DIR = path.join(ROOT, "content", "es");
+// The legal pages both sites serve (@opaso/legal, OPA-05).
+const LEGAL_CONTENT_DIR = path.join(
+  ROOT,
+  "..",
+  "..",
+  "packages",
+  "legal",
+  "content",
+);
+const CONTENT_DIRS = [
+  { en: EN_CONTENT_DIR, es: ES_CONTENT_DIR },
+  {
+    en: path.join(LEGAL_CONTENT_DIR, "en"),
+    es: path.join(LEGAL_CONTENT_DIR, "es"),
+  },
+];
 const EN_UI = path.join(ROOT, "i18n", "en", "ui.json");
 const ES_UI = path.join(ROOT, "i18n", "es", "ui.json");
 const UI_METADATA = path.join(ROOT, "i18n", "es", ".ui-metadata.json");
@@ -195,20 +212,22 @@ async function translateUiJson() {
  * Uses a metadata file to track source content hashes and avoid re-translation
  * Returns object with success status and any failed files
  */
-async function translateMdxFiles() {
-  console.log("\n📄 Translating content files...");
+async function translateMdxFiles(EN_DIR, ES_DIR) {
+  console.log(
+    `\n📄 Translating content files in ${path.relative(ROOT, EN_DIR)}...`,
+  );
 
   const result = { success: true, failed: [] };
 
-  if (!fs.existsSync(EN_CONTENT_DIR)) {
+  if (!fs.existsSync(EN_DIR)) {
     console.log("⚠️  English content directory not found, skipping");
     return result;
   }
 
-  fs.mkdirSync(ES_CONTENT_DIR, { recursive: true });
+  fs.mkdirSync(ES_DIR, { recursive: true });
 
   // Load translation metadata (tracks source hashes)
-  const metadataPath = path.join(ES_CONTENT_DIR, ".translation-metadata.json");
+  const metadataPath = path.join(ES_DIR, ".translation-metadata.json");
   let metadata = {};
   if (fs.existsSync(metadataPath)) {
     try {
@@ -223,7 +242,7 @@ async function translateMdxFiles() {
   }
 
   const files = fs
-    .readdirSync(EN_CONTENT_DIR)
+    .readdirSync(EN_DIR)
     .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"));
 
   if (files.length === 0) {
@@ -234,7 +253,7 @@ async function translateMdxFiles() {
   // Clean up orphaned translation files (Spanish files without English source)
   const enFiles = new Set(files);
   const esFiles = fs
-    .readdirSync(ES_CONTENT_DIR)
+    .readdirSync(ES_DIR)
     .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"));
   const orphanedFiles = esFiles.filter((f) => !enFiles.has(f));
 
@@ -243,7 +262,7 @@ async function translateMdxFiles() {
       `🧹 Removing ${orphanedFiles.length} orphaned translation files`,
     );
     orphanedFiles.forEach((file) => {
-      const esPath = path.join(ES_CONTENT_DIR, file);
+      const esPath = path.join(ES_DIR, file);
       fs.unlinkSync(esPath);
       delete metadata[file];
       console.log(`  🗑️  Removed ${file}`);
@@ -255,8 +274,8 @@ async function translateMdxFiles() {
   let metadataChanged = orphanedFiles.length > 0;
 
   for (const file of files) {
-    const enPath = path.join(EN_CONTENT_DIR, file);
-    const esPath = path.join(ES_CONTENT_DIR, file);
+    const enPath = path.join(EN_DIR, file);
+    const esPath = path.join(ES_DIR, file);
 
     const enContent = fs.readFileSync(enPath, "utf8");
     const enHash = hash(enContent);
@@ -319,7 +338,12 @@ async function main() {
     }
 
     const uiResult = await translateUiJson();
-    const mdxResult = await translateMdxFiles();
+    const mdxResult = { success: true, failed: [] };
+    for (const dirs of CONTENT_DIRS) {
+      const result = await translateMdxFiles(dirs.en, dirs.es);
+      mdxResult.success &&= result.success;
+      mdxResult.failed.push(...result.failed);
+    }
 
     // Collect all failures
     const allFailures = [

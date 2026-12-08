@@ -1,0 +1,29 @@
+{
+  "name": "@opaso/legal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The legal pages both sites serve on their own domain (privacy, cookies, accessibility, technical governance): one markdown source per locale, and its loader (OPA-05).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@opaso/i18n": "workspace:*",
+    "gray-matter": "^4.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@opaso/config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

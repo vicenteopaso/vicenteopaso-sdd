@@ -26,7 +26,10 @@ export function ConsultingHeader() {
   const { locale } = useLocale();
   const t = uiStrings(locale);
   const copy = content(locale);
-  const onRateCard = usePathname().endsWith("/rates");
+  const pathname = usePathname();
+  const onRateCard = pathname.endsWith("/rates");
+  // /en or /es: the only page with the landing sections.
+  const onLanding = /^\/[a-z]{2}\/?$/.test(pathname);
 
   // The landing page shows where the practice works; the rate card says it
   // is unlisted (both from the design references). The location's leading
@@ -53,17 +56,18 @@ export function ConsultingHeader() {
     </>
   );
 
-  // Section anchors only on the landing page, where the sections are. The
+  // Section anchors only on the landing page, where the sections are (not
+  // on the rate card or the legal pages). The
   // one being read is marked as the current location.
   const { nav } = copy.home.header;
-  const sections = onRateCard
-    ? []
-    : ([
+  const sections = onLanding
+    ? ([
         [nav.practices, landingSectionIds.practices],
         [nav.engagements, landingSectionIds.engagements],
         [nav.process, landingSectionIds.process],
         [nav.contact, landingSectionIds.contact],
-      ] as const);
+      ] as const)
+    : [];
   const active = useActiveSection(sections.map(([, id]) => id));
   const anchors = sections.map(([label, id]) => ({
     label,
