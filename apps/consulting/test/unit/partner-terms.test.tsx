@@ -1,7 +1,8 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { PartnerTerms } from "@/app/components/landing/PartnerTerms";
+import { useOpenOnHash } from "@/lib/use-open-on-hash";
 
 const terms = ["One", "Two"];
 
@@ -52,5 +53,25 @@ describe("PartnerTerms", () => {
     details.open = false;
     fireEvent.click(link);
     expect(details.open).toBe(true);
+  });
+
+  it("ignores clicks that are not on a link to it, or come without the hash", () => {
+    const { details, link } = renderTerms();
+    fireEvent.click(link);
+    expect(details.open).toBe(false);
+
+    window.history.replaceState(null, "", "/en#partner-terms");
+    details.open = false;
+    fireEvent.click(details.querySelector("li") as HTMLLIElement);
+    fireEvent.click(document);
+    expect(details.open).toBe(false);
+  });
+
+  it("does nothing when there is no element behind the ref", () => {
+    window.history.replaceState(null, "", "/en#partner-terms");
+    const ref = { current: null };
+    expect(() =>
+      renderHook(() => useOpenOnHash(ref, "partner-terms")),
+    ).not.toThrow();
   });
 });
