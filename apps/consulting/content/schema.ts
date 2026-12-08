@@ -128,7 +128,17 @@ const text = z
 /** A heading whose last words are set in the accent colour. */
 const accentHeading = z.object({ lead: text, accent: text });
 
-const pageMeta = z.object({ title: text, description: text });
+/**
+ * The page's <title> and description, and its share preview (CONSULT-17):
+ * `social` is og:title and og:description, written to add to the image
+ * rather than repeat it; `card` is the image's offer line and CTA.
+ */
+const pageMeta = z.object({
+  title: text,
+  description: text,
+  social: z.object({ title: text, description: text }),
+  card: z.object({ offer: text, cta: text }),
+});
 
 /** Names of every engagement, shared by the landing page and the rate card. */
 export const engagementNamesSchema = z.record(z.string(), text);

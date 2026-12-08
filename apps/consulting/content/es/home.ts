@@ -9,6 +9,16 @@ export const home = {
     title: "Vicente Opaso — Consultoría",
     description:
       "Sus equipos ya usan Claude Code, Cursor o Copilot. Añado el proceso, las salvaguardas y la documentación que hacen que el código generado con IA se pueda revisar, rastrear y fusionar con seguridad, con más de 15 años de experiencia en arquitectura frontend y liderazgo de ingeniería.",
+    social: {
+      title: "Gobernanza de ingeniería nativa de IA — Vicente Opaso",
+      description:
+        "Servicios de alcance cerrado para que el código generado con IA se pueda revisar y fusionar con seguridad. En remoto en la UE, Reino Unido y EE. UU., presencial en la UE, en español o inglés. Empiece con una llamada gratuita de 30 minutos.",
+    },
+    card: {
+      offer:
+        "Salvaguardas como código para equipos que trabajan con Claude Code, Cursor y Copilot.",
+      cta: "Diagnóstico gratuito de ingeniería con IA",
+    },
   },
   header: {
     location: "● MÁLAGA · EN REMOTO · PRESENCIAL EN TODA LA UE",

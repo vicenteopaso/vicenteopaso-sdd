@@ -9,6 +9,16 @@ export const rates = {
     title: "Vicente Opaso — Tarifas",
     description:
       "Los precios dependen de dónde se presupuesta el proyecto. Todos los servicios son de asesoría: trabajo con acceso de solo lectura y sus ingenieros son dueños de cada cambio en su código.",
+    social: {
+      title: "Tarifas 2027 — Vicente Opaso, consultoría de ingeniería con IA",
+      description:
+        "El precio y el alcance de cada servicio. Solo asesoría: acceso de solo lectura, y sus ingenieros son dueños de cada cambio.",
+    },
+    card: {
+      offer:
+        "Cada servicio, con su precio para España, la UE / Reino Unido y EE. UU.",
+      cta: "Diagnóstico gratuito de ingeniería con IA",
+    },
   },
   header: { badge: "PRIVADO · NO INDEXADO · /RATES" },
   hero: {

@@ -1,3 +1,4 @@
+import { ogLocale } from "@opaso/i18n";
 import { identity, profileUrls } from "@opaso/identity";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -48,21 +49,45 @@ describe("Open Graph metadata (SEO-01)", () => {
       expect(metadata.openGraph).toMatchObject({
         type: "website",
         siteName: "consulting.opa.so",
-        locale: locale === "en" ? "en_GB" : "es_ES",
+        locale: locale === "en" ? "en_US" : "es_ES",
+        alternateLocale: [locale === "en" ? "es_ES" : "en_US"],
         url: `/${locale}`,
-        title: meta.title,
-        description: meta.description,
+        title: meta.social.title,
+        description: meta.social.description,
       });
-      expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+      expect(metadata.twitter).toMatchObject({
+        card: "summary_large_image",
+        title: meta.social.title,
+        description: meta.social.description,
+      });
     },
   );
 
   it("gives the rate card its own title in previews", () => {
     expect(pageMetadata("rates", "es").openGraph).toMatchObject({
       url: "/es/rates",
-      title: content("es").rates.meta.title,
+      title: content("es").rates.meta.social.title,
     });
   });
+
+  it("uses opa.so's og:locale values (CONSULT-17)", () => {
+    expect(ogLocale).toEqual({ en: "en_US", es: "es_ES" });
+  });
+
+  it.each(["en", "es"] as const)(
+    "/%s: the preview text adds to the image instead of repeating it (CONSULT-17)",
+    (locale) => {
+      for (const page of ["home", "rates"] as const) {
+        const { meta, hero } = content(locale)[page];
+        const card = ogCopy(page, locale);
+        expect(meta.social.title).not.toBe(meta.title);
+        expect(meta.social.description).not.toBe(hero.intro);
+        for (const line of [card.lead, card.accent, card.offer]) {
+          expect(meta.social.description).not.toContain(line);
+        }
+      }
+    },
+  );
 });
 
 describe("Open Graph images (SEO-01)", () => {
@@ -75,27 +100,40 @@ describe("Open Graph images (SEO-01)", () => {
   it.each([
     ["home", HomeOgImage],
     ["rates", RatesOgImage],
-  ] as const)("renders the %s hero in each locale", async (page, Image) => {
+  ] as const)("renders the %s card in each locale", async (page, Image) => {
     for (const locale of ["en", "es"] as const) {
       rendered.length = 0;
       await Image({ params: Promise.resolve({ lang: locale }) });
       const [{ element, init }] = rendered;
       const card = ogCopy(page, locale);
-      expect(texts(element)).toEqual(
-        expect.arrayContaining([card.lead, card.accent, card.intro]),
+      const lines = texts(element);
+      expect(lines).toEqual(
+        expect.arrayContaining([
+          card.lead,
+          card.accent,
+          card.offer,
+          `${card.cta} →`,
+        ]),
       );
+      // Less copy than the hero: no intro paragraph (CONSULT-17).
+      expect(lines).not.toContain(content(locale)[page].hero.intro);
       expect(init).toMatchObject({ ...ogSize });
     }
   });
 
-  it("takes the hero copy without the bullet or trailing space", () => {
-    expect(ogCopy("rates", "en")).toMatchObject({
-      eyebrow: "RATE CARD 2027 — VICENTE OPASO",
+  it("takes the headline without the trailing space, and labels the rate card", () => {
+    expect(ogCopy("rates", "en")).toEqual({
+      label: "RATE CARD 2027",
       lead: "Fixed scope.",
       accent: "Fixed price.",
-      address: "consulting.opa.so/en/rates",
+      offer: content("en").rates.meta.card.offer,
+      cta: "Free AI Engineering Health Check",
     });
-    expect(ogCopy("home", "es").address).toBe("consulting.opa.so/es");
+    expect(ogCopy("home", "es")).toMatchObject({
+      label: null,
+      lead: "Ingeniería nativa de IA,",
+      cta: "Diagnóstico gratuito de ingeniería con IA",
+    });
   });
 });
 

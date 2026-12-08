@@ -9,6 +9,16 @@ export const home = {
     title: "Vicente Opaso — Consulting",
     description:
       "Your teams already use Claude Code, Cursor or Copilot. I add the process, guardrails and documentation that make AI-generated code reviewable, traceable and safe to merge — backed by 15+ years of frontend architecture and engineering leadership.",
+    social: {
+      title: "AI-Native Engineering Governance — Vicente Opaso",
+      description:
+        "Fixed-scope engagements that make AI-generated code reviewable and safe to merge. Remote across the EU, UK and US, on-site in the EU, in English or Spanish. Start with a free 30-minute call.",
+    },
+    card: {
+      offer:
+        "Guardrails as code for teams shipping with Claude Code, Cursor and Copilot.",
+      cta: "Free AI Engineering Health Check",
+    },
   },
   header: {
     location: "● MÁLAGA · REMOTE · ON-SITE ACROSS THE EU",

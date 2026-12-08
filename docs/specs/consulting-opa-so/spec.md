@@ -209,6 +209,9 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 ### 3.10 SEO and metadata (phase 8)
 
 - **SEO-01**: Title, description and OG image per route and locale. OG images use `next/og` with the shared tokens and fonts.
+  - Each OG image is a 1200×630 PNG in the dark design canvas: the wordmark, the page headline, one offer line and the "Free AI Engineering Health Check" CTA, with text kept 80 px from the edges so crops on WhatsApp, LinkedIn and X leave it whole. `/rates` gets its own image, labelled with the rate card's name.
+  - `og:title` and `og:description` are share copy of their own (`meta.social`), written to add to the image, not repeat it. `og:locale` uses the same values as opa.so (`ogLocale` in `@opaso/i18n`).
+  - An e2e test fetches each page's OG image and fails if it is missing or not 1200×630.
 - **SEO-02**: JSON-LD `ProfessionalService` with `founder` `Person` (Vicente Opaso, `url` https://opa.so), `areaServed` (Spain, EU, UK, US), `availableLanguage` (en, es) and `sameAs` (opa.so, LinkedIn, GitHub). Not on the rate card.
 - **SEO-03**: Canonical URLs on `https://consulting.opa.so/{locale}/...`.
 

@@ -85,6 +85,8 @@ describe("English copy", () => {
     (_, copy, ref) => {
       const text = referenceText(ref);
       const missing = leafStrings(copy)
+        // Share-preview copy (CONSULT-17) is not on the page.
+        .filter(([at]) => !/^meta\.(social|card)\./.test(at))
         // Placeholders are checked once filled in, below.
         .filter(([, value]) => !value.includes("{"))
         .filter(([, value]) => !text.includes(squash(value)));
