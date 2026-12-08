@@ -10,6 +10,15 @@ export const rates = {
     title: "Vicente Opaso — Rate Card",
     description:
       "Prices depend on where the engagement is budgeted. All engagements are advisory: I work with read-only access, and your engineers own every change to your code.",
+    social: {
+      title: "Rate Card 2027 — Vicente Opaso, AI Engineering Consulting",
+      description:
+        "The price and scope of every engagement. Advisory only: read-only access, and your engineers own every change.",
+    },
+    card: {
+      offer: "Every engagement, priced for Spain, the EU / UK and the US.",
+      cta: "Free AI Engineering Health Check",
+    },
   },
   header: { badge: "PRIVATE · NOT INDEXED · /RATES" },
   hero: {

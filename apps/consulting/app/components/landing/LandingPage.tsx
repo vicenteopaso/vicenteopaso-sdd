@@ -2,6 +2,7 @@ import type { Locale } from "@opaso/i18n";
 import type { ReactNode } from "react";
 
 import { BookingLink } from "@/app/components/BookingLink";
+import { PartnerTerms } from "@/app/components/landing/PartnerTerms";
 import { content, landingEngagements, partnerRateView } from "@/content";
 import { site } from "@/content/site";
 import { contentsOrder, landingSectionIds as ids } from "@/lib/landing";
@@ -273,14 +274,10 @@ function Engagements({ locale }: { locale: Locale }) {
       </table>
       <p className="c-note c-footnote">{engagements.footnote}</p>
       {partner ? (
-        <details id={ids.partnerTerms} className="c-note c-partner-terms">
-          <summary>{engagements.partnerTermsSummary}</summary>
-          <ul>
-            {partner.conditions.map((condition) => (
-              <li key={condition}>{condition}</li>
-            ))}
-          </ul>
-        </details>
+        <PartnerTerms
+          summary={engagements.partnerTermsSummary}
+          conditions={partner.conditions}
+        />
       ) : null}
     </section>
   );

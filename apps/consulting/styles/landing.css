@@ -323,10 +323,13 @@
     font-size: 11px;
   }
 
+  /* Clears the sticky header (70 px) plus a gap when a link lands here
+     (CONSULT-16). */
   .c-partner-terms {
     max-width: none;
     margin-top: 10px;
     font-size: 11px;
+    scroll-margin-top: 88px;
   }
 
   .c-partner-terms summary {

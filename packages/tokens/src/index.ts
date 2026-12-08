@@ -40,3 +40,22 @@ export const ogPalette = {
   /** Light-theme panel muted text (on ink background); same as `muted`. */
   lightPanelMuted: "#8f897f",
 } as const;
+
+/**
+ * consulting.opa.so's Open Graph palette: the dark design canvas
+ * (consulting-practice design/canvas/Main.dc.html), so the share card looks
+ * like the page it links to (CONSULT-17).
+ */
+export const consultingOgPalette = {
+  ink: "#05070a",
+  cream: "#f6f1e7",
+  /** Body text on ink. */
+  body: "#d8d2c6",
+  muted: "#8a847a",
+  /** Hairlines on ink. */
+  rule: "#2a2724",
+  /** Accent text on ink. */
+  red: "#ff4040",
+  /** The primary button's fill. */
+  button: "#b91c1c",
+} as const;

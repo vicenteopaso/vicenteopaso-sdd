@@ -1,4 +1,4 @@
-import { localizedAlternates, localizedPath } from "@opaso/i18n";
+import { localizedAlternates, localizedPath, ogLocale } from "@opaso/i18n";
 import { identity, profileUrls } from "@opaso/identity";
 import type { Metadata } from "next";
 
@@ -82,8 +82,6 @@ export function baseMetadata(overrides: Partial<Metadata> = {}): Metadata {
 
 // ─── Localized URLs ──────────────────────────────────────────────────────────
 
-const OG_LOCALE: Record<Locale, string> = { en: "en_US", es: "es_ES" };
-
 // Shared with every app (ROUTE-03); re-exported for opa.so's callers.
 export { localizedAlternates, localizedPath };
 
@@ -122,10 +120,10 @@ export function pageMetadata({
       url: `${siteConfig.url}${localizedPath(locale, path)}`,
       title: socialTitle,
       description,
-      locale: OG_LOCALE[locale],
+      locale: ogLocale[locale],
       alternateLocale: locales
         .filter((l) => l !== locale)
-        .map((l) => OG_LOCALE[l]),
+        .map((l) => ogLocale[l]),
       ...(images
         ? { images: [{ url: images, width: 1200, height: 630 }] }
         : {}),

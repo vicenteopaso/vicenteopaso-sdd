@@ -68,6 +68,45 @@ test.describe("landing page structure", () => {
     await expect(page.locator("#partner-terms li")).toHaveCount(5);
   });
 
+  for (const locale of ["en", "es"] as const) {
+    test(`/${locale}#partner-terms opens the terms below the header (CONSULT-16)`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}#partner-terms`);
+      const terms = page.locator("#partner-terms");
+      await expect(terms).toHaveAttribute("open", "");
+      await expect(terms.locator("li").first()).toBeVisible();
+
+      const summary = terms.locator("summary");
+      await expect(summary).toBeInViewport();
+      const headerBottom = await page
+        .locator("header")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      const summaryTop = await summary.evaluate(
+        (el) => el.getBoundingClientRect().top,
+      );
+      expect(summaryTop).toBeGreaterThanOrEqual(headerBottom);
+    });
+
+    test(`/${locale}: the contact block's terms link opens the terms (CONSULT-16)`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}`);
+      const terms = page.locator("#partner-terms");
+      await expect(terms).not.toHaveAttribute("open", "");
+      await page.locator('#contact a[href="#partner-terms"]').click();
+      await expect(terms).toHaveAttribute("open", "");
+      await expect(terms.locator("summary")).toBeInViewport();
+
+      // Closed again by hand, the same link opens it again.
+      await terms.locator("summary").click();
+      await expect(terms).not.toHaveAttribute("open", "");
+      await page.locator('#contact a[href="#partner-terms"]').click();
+      await expect(terms).toHaveAttribute("open", "");
+    });
+  }
+
   test("nothing scrolls sideways at 360 px (PAGE-04)", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/en");

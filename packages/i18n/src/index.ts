@@ -17,3 +17,4 @@ export {
   parseAcceptLanguage,
   routeLocale,
 } from "./negotiation";
+export { ogLocale } from "./og";
