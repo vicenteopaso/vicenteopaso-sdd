@@ -7,7 +7,7 @@ Primary site navigation for the v3 brutalist redesign. Renders as a sticky `<hea
 ## Behaviour
 
 - Links use `next/link` for client-side navigation and prefetching
-- `isActive()` highlights the current route; hash-only links (e.g. `#contact`) are never marked active
+- `isActive()` marks the current route (`aria-current="page"`). On the home page, once the contact section reaches the reading line under the header, CONTACT is marked as the current location (`aria-current="location"`) and ABOUT is unmarked. The scroll position comes from `useActiveSection` in `@opaso/ui`, the same hook consulting.opa.so's header uses for its landing sections
 - High Contrast toggle ([ContrastToggle](./ContrastToggle.md)) switches every page to the WCAG AA palette; see [ADR-0003](../adr/0003-high-contrast-mode-conforming-alternate.md)
 - Locale toggle switches between `en` and `es` by replacing the locale prefix in `pathname`
 - Theme toggle cycles light ↔ dark via `next-themes`; icon is suppressed until mounted to avoid hydration flash

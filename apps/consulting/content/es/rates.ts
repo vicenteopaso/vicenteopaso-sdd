@@ -22,7 +22,7 @@ export const rates = {
   },
   header: { badge: "PRIVADO · NO INDEXADO · /RATES" },
   hero: {
-    eyebrow: "● TARIFAS 2027 — VICENTE OPASO",
+    eyebrow: "◈ TARIFAS 2027 — VICENTE OPASO",
     heading: { lead: "Alcance cerrado. ", accent: "Precio cerrado." },
     intro:
       "Los precios dependen de dónde se presupuesta el proyecto. Todos los servicios son de asesoría: trabajo con acceso de solo lectura y sus ingenieros son dueños de cada cambio en su código.",

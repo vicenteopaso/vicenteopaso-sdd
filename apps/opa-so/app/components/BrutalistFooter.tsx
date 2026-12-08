@@ -1,5 +1,6 @@
 "use client";
 
+import { identity } from "@opaso/identity";
 import { type FooterLink, SiteFooter, useLocale } from "@opaso/ui";
 
 import { consultingUrl } from "@/lib/consulting";
@@ -9,7 +10,6 @@ import { useTranslations } from "@/lib/i18n";
 export function BrutalistFooter() {
   const t = useTranslations();
   const { locale } = useLocale();
-  const year = new Date().getFullYear();
 
   const footerLinks: FooterLink[] = [
     { labelKey: "footer.privacyPolicy" as const, path: "privacy-policy" },
@@ -27,26 +27,13 @@ export function BrutalistFooter() {
     href: consultingUrl(locale, "footer"),
   });
 
-  const copyright = (
-    <>
-      <span>{t("footer.copyrightName", { year })}</span>
-      <span>
-        {/* Non-breaking space keeps the heart on the same line as the
-            last word when the tagline wraps on mobile. */}
-        {t("footer.copyrightTagline")}
-        {" "}
-        {/* U+FE0E forces the text glyph, so the theme red applies instead
-            of the platform's fixed-colour emoji. */}
-        <span
-          className="v3-footer-heart"
-          role="img"
-          aria-label={t("footer.heartLabel")}
-        >
-          {"❤︎"}
-        </span>
-      </span>
-    </>
+  return (
+    <SiteFooter
+      owner={identity.name}
+      location={identity.location}
+      tagline={t("footer.copyrightTagline")}
+      heartLabel={t("footer.heartLabel")}
+      links={footerLinks}
+    />
   );
-
-  return <SiteFooter copyright={copyright} links={footerLinks} />;
 }

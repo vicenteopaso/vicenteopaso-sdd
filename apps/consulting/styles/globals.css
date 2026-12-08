@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Prose styles and the shared markdown renderer's utility classes, for the
+   legal pages (@opaso/ui/markdown, OPA-05). */
+@plugin "@tailwindcss/typography";
+@source "../../../packages/ui/src/markdown.tsx";
+
 /* Design tokens: the only source of colour, font, size and spacing values
    (packages/tokens, ADR-0007). */
 @import "@opaso/tokens/tokens.css";

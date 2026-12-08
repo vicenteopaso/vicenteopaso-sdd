@@ -22,7 +22,7 @@ export const rates = {
   },
   header: { badge: "PRIVATE · NOT INDEXED · /RATES" },
   hero: {
-    eyebrow: "● RATE CARD 2027 — VICENTE OPASO",
+    eyebrow: "◈ RATE CARD 2027 — VICENTE OPASO",
     heading: { lead: "Fixed scope. ", accent: "Fixed price." },
     intro:
       "Prices depend on where the engagement is budgeted. All engagements are advisory: I work with read-only access, and your engineers own every change to your code.",

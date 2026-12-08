@@ -38,7 +38,7 @@ export function ogCopy(page: OgPage, locale: Locale) {
   return {
     label:
       page === "rates"
-        ? copy.hero.eyebrow.replace(/^●\s*/, "").replace(/\s*—.*$/, "")
+        ? copy.hero.eyebrow.replace(/^◈\s*/, "").replace(/\s*—.*$/, "")
         : null,
     lead: copy.hero.heading.lead.trimEnd(),
     accent: copy.hero.heading.accent,

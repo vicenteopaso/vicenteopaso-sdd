@@ -9,3 +9,4 @@ export { type HeaderLink, SiteHeader } from "./SiteHeader";
 export { type Stat, StatStrip } from "./StatStrip";
 export { ThemeProvider } from "./ThemeProvider";
 export { ThemeToggle } from "./ThemeToggle";
+export { useActiveSection } from "./useActiveSection";

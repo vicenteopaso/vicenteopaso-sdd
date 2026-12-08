@@ -2,6 +2,9 @@
 
 @plugin "@tailwindcss/typography";
 
+/* Shared markdown rendering (@opaso/ui/markdown): its utility classes. */
+@source "../../../packages/ui/src/markdown.tsx";
+
 /* Design tokens: the only source of colour, font, size and spacing values
    (packages/tokens, ADR-0007). */
 @import "@opaso/tokens/tokens.css";

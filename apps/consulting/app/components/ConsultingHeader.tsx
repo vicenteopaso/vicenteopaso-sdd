@@ -6,6 +6,7 @@ import {
   LanguageSwitch,
   SiteHeader,
   ThemeToggle,
+  useActiveSection,
   useLocale,
 } from "@opaso/ui";
 import type { Route } from "next";
@@ -15,7 +16,6 @@ import { usePathname } from "next/navigation";
 import { content } from "@/content";
 import { uiStrings } from "@/lib/i18n";
 import { landingSectionIds } from "@/lib/landing";
-import { useActiveSection } from "@/lib/use-active-section";
 
 // A refused cookie only means the choice lasts for this page; there is
 // nowhere useful to report it from these pages yet.
@@ -56,22 +56,25 @@ export function ConsultingHeader() {
     </>
   );
 
-  // Section anchors only on the landing page, where the sections are (not
-  // on the rate card or the legal pages). The
-  // one being read is marked as the current location.
+  // Section links everywhere but the rate card, which is unlisted (design
+  // reference). On the landing page they jump within it and the section being
+  // read is marked as the current location; on the legal pages they lead back
+  // to the landing page's sections.
   const { nav } = copy.home.header;
-  const sections = onLanding
-    ? ([
+  const sections = onRateCard
+    ? []
+    : ([
         [nav.practices, landingSectionIds.practices],
         [nav.engagements, landingSectionIds.engagements],
         [nav.process, landingSectionIds.process],
         [nav.contact, landingSectionIds.contact],
-      ] as const)
-    : [];
-  const active = useActiveSection(sections.map(([, id]) => id));
+      ] as const);
+  const active = useActiveSection(
+    onLanding ? sections.map(([, id]) => id) : [],
+  );
   const anchors = sections.map(([label, id]) => ({
     label,
-    href: `#${id}`,
+    href: onLanding ? `#${id}` : `/${locale}#${id}`,
     current: active === id ? ("location" as const) : undefined,
   }));
 

@@ -123,7 +123,7 @@ The repository is a pnpm workspace run by Turborepo ([ADR-0005](./docs/adr/0005-
 - `packages/` – shared code, imported by `@opaso/*` name only; which package may import which is enforced by the `opaso/workspace-boundaries` ESLint rule:
   - `config/` – `@opaso/config`: shared ESLint (including the workspace-boundaries and no-colour-literals rules), TypeScript, Vitest, Playwright and Lighthouse bases, the security-header base, and the CI docs-only change detector.
   - `tokens/` – `@opaso/tokens`: the only source of colour, font, size and spacing values.
-  - `ui/` – `@opaso/ui`: header shell, footer, `ThemeProvider`, `LocaleProvider`, theme, High Contrast and language toggles, section marker, contents index, stat strip, and shared CSS.
+  - `ui/` – `@opaso/ui`: header shell, footer, `ThemeProvider`, `LocaleProvider`, theme, High Contrast and language toggles, section marker, contents index, stat strip, the markdown renderer (`@opaso/ui/markdown`), the DM Sans font files, and shared CSS.
   - `i18n/` – `@opaso/i18n`: locales, Accept-Language negotiation, the locale redirect decision and hreflang helpers.
   - `preferences/` – `@opaso/preferences`: shared theme, contrast and language cookies and the before-paint init script.
   - `identity/` – `@opaso/identity`: name, email, profile and site URLs.

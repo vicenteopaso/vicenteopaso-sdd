@@ -1,3 +1,4 @@
+import { markdownComponents } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
 
@@ -5,8 +6,6 @@ import { ContentPageShell } from "@/app/components/ContentPageShell";
 import { loadContentPage } from "@/lib/content";
 import { contentPageMetadata } from "@/lib/content-metadata";
 import { getLocaleFromParams } from "@/lib/i18n";
-
-import { markdownComponents } from "../../../lib/markdown-components";
 
 export const dynamic = "force-static";
 

@@ -1,3 +1,4 @@
+import { markdownComponents } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
 
@@ -7,8 +8,6 @@ import { loadContentPage } from "@/lib/content";
 import { contentPageMetadata } from "@/lib/content-metadata";
 import { getLocaleFromParams } from "@/lib/i18n";
 import { getArticleJsonLd } from "@/lib/seo";
-
-import { markdownComponents } from "../../../../lib/markdown-components";
 
 // Unlisted page: reachable by direct link only, not linked from any nav or
 // footer, and excluded from the sitemap (see app/sitemap.ts).

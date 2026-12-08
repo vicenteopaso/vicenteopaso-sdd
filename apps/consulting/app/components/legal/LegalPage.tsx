@@ -2,14 +2,14 @@ import type { Locale } from "@opaso/i18n";
 import { localizedPath, ogLocale } from "@opaso/i18n";
 import { identity } from "@opaso/identity";
 import { type LegalSlug, loadLegalPage } from "@opaso/legal";
+import { MarkdownArticle } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+
+import { dmSans } from "@/app/fonts/dm-sans";
 
 /**
  * The legal pages on consulting.opa.so's own domain (OPA-05). The text is
- * @opaso/legal's, the same files opa.so renders; the styling is this site's
- * (styles/legal.css). The canonical URL is opa.so's copy, so search engines
+ * @opaso/legal's and the renderer @opaso/ui's, the same opa.so uses. The canonical URL is opa.so's copy, so search engines
  * index one of the two.
  */
 export function legalPageMetadata(slug: LegalSlug, locale: Locale): Metadata {
@@ -31,6 +31,12 @@ export function legalPageMetadata(slug: LegalSlug, locale: Locale): Metadata {
   };
 }
 
+// As on opa.so: these two show their description under the title.
+const withDescription = new Set<LegalSlug>([
+  "accessibility",
+  "technical-governance",
+]);
+
 export function LegalPage({
   slug,
   locale,
@@ -40,11 +46,16 @@ export function LegalPage({
 }) {
   const { data, content } = loadLegalPage(locale, slug);
   return (
-    <article className="c-legal" lang={locale}>
-      <h1 className="c-legal-title">{data.title}</h1>
-      {/* GFM, for the cookie lists' tables. Their cells wrap at 360 px
-          (styles/legal.css), so nothing scrolls sideways. */}
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-    </article>
+    // The renderer opa.so's legal pages use (@opaso/ui/markdown), so both
+    // sites show them alike; styles/legal.css adds what this site's base
+    // styles lack (the heading font).
+    <div className={`c-legal ${dmSans.variable}`}>
+      <MarkdownArticle
+        title={data.title}
+        description={withDescription.has(slug) ? data.description : undefined}
+      >
+        {content}
+      </MarkdownArticle>
+    </div>
   );
 }

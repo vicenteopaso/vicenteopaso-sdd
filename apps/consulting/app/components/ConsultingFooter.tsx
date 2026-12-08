@@ -14,7 +14,6 @@ import { uiStrings } from "@/lib/i18n";
 export function ConsultingFooter() {
   const { locale } = useLocale();
   const t = uiStrings(locale);
-  const year = new Date().getFullYear();
   const policy = (slug: string) => localizedPath(locale, `/${slug}`);
 
   const links = [
@@ -26,26 +25,10 @@ export function ConsultingFooter() {
 
   return (
     <SiteFooter
-      copyright={
-        <>
-          <span>
-            © {year} {identity.name} · Benalmádena, Málaga
-          </span>
-          {/* The tagline and heart as in opa.so's footer (BrutalistFooter). */}
-          <span>
-            {t.copyrightTagline}
-            {"\u00A0"}
-            {/* U+FE0E forces the text glyph, so the theme red applies. */}
-            <span
-              className="v3-footer-heart"
-              role="img"
-              aria-label={t.heartLabel}
-            >
-              {"❤︎"}
-            </span>
-          </span>
-        </>
-      }
+      owner={identity.name}
+      location={identity.location}
+      tagline={t.copyrightTagline}
+      heartLabel={t.heartLabel}
       links={links}
     />
   );

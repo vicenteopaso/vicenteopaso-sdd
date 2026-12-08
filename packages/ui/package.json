@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./markdown": "./src/markdown.tsx",
     "./styles/base.css": "./src/styles/base.css",
     "./styles/nav.css": "./src/styles/nav.css",
     "./styles/footer.css": "./src/styles/footer.css"
@@ -19,7 +20,9 @@
   "dependencies": {
     "@opaso/i18n": "workspace:*",
     "@opaso/preferences": "workspace:*",
-    "next-themes": "^0.4.6"
+    "next-themes": "^0.4.6",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "peerDependencies": {
     "next": "^16.5.0",
