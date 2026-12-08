@@ -18,6 +18,7 @@ export function ConsultingFooter() {
 
   const links = [
     { label: t.privacyPolicy, href: policy("privacy-policy") },
+    { label: t.cookiePolicy, href: policy("cookie-policy") },
     { label: t.accessibility, href: policy("accessibility") },
     { label: t.technicalGovernance, href: policy("technical-governance") },
   ];
@@ -25,9 +26,24 @@ export function ConsultingFooter() {
   return (
     <SiteFooter
       copyright={
-        <span>
-          © {year} {identity.name} · Benalmádena, Málaga
-        </span>
+        <>
+          <span>
+            © {year} {identity.name} · Benalmádena, Málaga
+          </span>
+          {/* The tagline and heart as in opa.so's footer (BrutalistFooter). */}
+          <span>
+            {t.copyrightTagline}
+            {"\u00A0"}
+            {/* U+FE0E forces the text glyph, so the theme red applies. */}
+            <span
+              className="v3-footer-heart"
+              role="img"
+              aria-label={t.heartLabel}
+            >
+              {"❤︎"}
+            </span>
+          </span>
+        </>
       }
       links={links}
     />

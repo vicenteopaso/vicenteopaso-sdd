@@ -176,8 +176,15 @@ describe("ConsultingFooter", () => {
       expect(
         screen.getByText(/© \d{4} Vicente Opaso · Benalmádena, Málaga/),
       ).toBeInTheDocument();
+      expect(
+        screen.getByText(t.copyrightTagline, { exact: false }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: t.heartLabel })).toHaveTextContent(
+        "❤︎",
+      );
       for (const [label, slug] of [
         [t.privacyPolicy, "privacy-policy"],
+        [t.cookiePolicy, "cookie-policy"],
         [t.accessibility, "accessibility"],
         [t.technicalGovernance, "technical-governance"],
       ]) {
