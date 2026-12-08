@@ -97,7 +97,7 @@ Cuando reservas una llamada con un botón de reserva de consulting.opa.so, Cal.c
 - La hora que eliges
 - Las respuestas o notas que añadas a la reserva
 
-No se carga nada de Cal.com hasta que pulsas un botón de reserva. Cal.com trata estos datos de reserva por cuenta nuestra.  
+No se carga nada de Cal.com hasta que pulsas un botón de reserva. Cal.com trata estos datos de reserva por cuenta nuestra, como encargado del tratamiento en virtud de su acuerdo de tratamiento de datos (artículo 28 del RGPD). Las cookies que establece Cal.com figuran en la [Política de cookies](/es/cookie-policy).  
 https://cal.com/privacy
 
 ### 8. Sin cookies de seguimiento ni publicitarias
@@ -140,7 +140,7 @@ Nos basamos en:
 ## Transferencias de datos
 
 Formspree, Vercel, Sentry, Cloudflare, Cal.com y Telegram pueden tratar datos en Estados Unidos u otras jurisdicciones fuera del Espacio Económico Europeo.  
-Las transferencias están protegidas mediante cláusulas contractuales tipo (SCC) y otras garantías conformes al RGPD.
+Las transferencias están protegidas mediante cláusulas contractuales tipo (SCC) y otras garantías conformes al RGPD. Cal.com, Inc. aloja los datos de reserva en Estados Unidos y participa en el Marco de Privacidad de Datos UE-EE. UU., por lo que esa transferencia se basa en la decisión de adecuación de la Comisión Europea (artículo 45 del RGPD), con las cláusulas contractuales tipo del acuerdo de tratamiento de datos de Cal.com como respaldo.
 
 ## Conservación de datos
 
@@ -171,4 +171,4 @@ https://www.aepd.es/
 Para cuestiones relacionadas con la privacidad, póngase en contacto con nosotros en:  
 **contact@opa.so**
 
-_Última actualización: 7 de diciembre de 2026_
+_Última actualización: 8 de diciembre de 2026_

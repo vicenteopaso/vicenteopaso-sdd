@@ -18,6 +18,7 @@ export function ConsultingFooter() {
 
   const links = [
     { label: t.privacyPolicy, href: policy("privacy-policy") },
+    { label: t.cookiePolicy, href: policy("cookie-policy") },
     { label: t.accessibility, href: policy("accessibility") },
     { label: t.technicalGovernance, href: policy("technical-governance") },
   ];

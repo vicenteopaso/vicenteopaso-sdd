@@ -11,7 +11,7 @@ Cookies are small text files stored on your device. Some are essential for secur
 
 ## Cookies Used on This Site
 
-This policy covers both opa.so and consulting.opa.so. Together they use **four cookies**: one for security (on opa.so's contact form only) and three to remember your display and language preferences. None is used for tracking.
+This policy covers both opa.so and consulting.opa.so. Together they set **four cookies** of their own: one for security (on opa.so's contact form only) and three to remember your display and language preferences. None is used for tracking. Cal.com, our scheduling provider, sets its own cookies only after you click a booking button on consulting.opa.so (see section 3).
 
 ### 1. Strictly Necessary Security Cookie (Cloudflare Turnstile)
 
@@ -41,7 +41,20 @@ Earlier versions of the site used a `preferred-locale` cookie for the language. 
 
 ### 3. Booking a Call on consulting.opa.so (Cal.com)
 
-The booking buttons on consulting.opa.so open Cal.com, our scheduling provider. Nothing loads from Cal.com until you click one. Cal.com's booking page is then served by Cal.com, in a popup or a new tab, and any cookies it sets are Cal.com's, under Cal.com's own policies.
+The booking buttons on consulting.opa.so open Cal.com, our scheduling provider. Until you click one, nothing loads from Cal.com and Cal.com sets no cookie. Cal.com then serves its booking page, in a popup or, if the popup cannot open, in a new tab, and sets these cookies on its own domain:
+
+| Name                   | Set on                | Purpose                                                                      | Expiry                     |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------- | -------------------------- |
+| `uid`                  | `app.cal.com` (popup) | A random identifier for your booking session while you pick a time and book. | When you close the browser |
+| `cal_region`, `cal_us` | `cal.com` (new tab)   | Send you to the Cal.com region that serves you.                              | 24 hours                   |
+| `cal_signed_in`        | `cal.com` (new tab)   | Records whether you are signed in to Cal.com.                                | 5 minutes                  |
+
+- **Set by**: Cal.com, only after you click a booking button.
+- **Personal data processed**: `uid` is a random identifier; the other three store only a region or a yes/no value.
+- **Necessity**: Required to show the booking page you asked for and to complete the booking. Cal.com states that its booking pages use cookies only for signing in, preferences and security, with no third-party advertising cookies; its analytics and advertising cookies run only on its marketing website, with your consent.
+- **Legal basis**: Strictly necessary for a service you explicitly request, so no consent is needed (Article 22.2 of Spain's LSSI-CE and Article 5(3) of the ePrivacy Directive).
+
+Cal.com does not document these cookies one by one. The purposes above come from what each cookie stores and when it is set, checked on December 8, 2026; Cal.com may change them. If you prefer no Cal.com cookies, email us instead: the address is beside every booking button.
 
 ### No Analytics, Marketing, or Tracking Cookies
 
@@ -69,4 +82,4 @@ Cloudflare Privacy: https://www.cloudflare.com/privacypolicy/
 Formspree Security: https://formspree.io/security/  
 Cal.com Privacy: https://cal.com/privacy
 
-_Last updated: December 7, 2026_
+_Last updated: December 8, 2026_

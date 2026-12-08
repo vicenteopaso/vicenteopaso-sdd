@@ -97,7 +97,7 @@ When you book a call through a booking button on consulting.opa.so, Cal.com, our
 - The time you choose
 - Any answers or notes you add to the booking
 
-Nothing loads from Cal.com until you click a booking button. Cal.com processes this booking data on our behalf.  
+Nothing loads from Cal.com until you click a booking button. Cal.com processes this booking data on our behalf, as our processor under its Data Processing Agreement (Article 28 GDPR). The cookies Cal.com sets are listed in the [Cookie Policy](/en/cookie-policy).  
 https://cal.com/privacy
 
 ### 8. No Tracking or Advertising Cookies
@@ -140,7 +140,7 @@ We rely on:
 ## Data Transfers
 
 Formspree, Vercel, Sentry, Cloudflare, Cal.com, and Telegram may process data in the United States or other jurisdictions outside the European Economic Area.  
-Transfers are protected using Standard Contractual Clauses (SCCs) and other GDPR-compliant safeguards.
+Transfers are protected using Standard Contractual Clauses (SCCs) and other GDPR-compliant safeguards. Cal.com, Inc. hosts booking data in the United States and participates in the EU-U.S. Data Privacy Framework, so that transfer relies on the European Commission's adequacy decision (Article 45 GDPR), with the SCCs in Cal.com's Data Processing Agreement behind it.
 
 ## Data Retention
 
@@ -171,4 +171,4 @@ https://www.aepd.es/
 For privacy matters, contact us at:  
 **contact@opa.so**
 
-_Last updated: December 7, 2026_
+_Last updated: December 8, 2026_
