@@ -1,11 +1,13 @@
-import type { Locale } from "@opaso/i18n";
+import { type Locale, localizedPath } from "@opaso/i18n";
 
+import { dueDiligence as enDueDiligence } from "./en/due-diligence";
 import { home as enHome } from "./en/home";
 import { rates as enRates } from "./en/rates";
 import {
   engagementNames as enEngagementNames,
   partnerTerms as enPartnerTerms,
 } from "./en/shared";
+import { dueDiligence as esDueDiligence } from "./es/due-diligence";
 import { home as esHome } from "./es/home";
 import { rates as esRates } from "./es/rates";
 import {
@@ -14,6 +16,8 @@ import {
 } from "./es/shared";
 import { currencyByTier, pricing as sitePricing, tiers } from "./pricing";
 import {
+  type DueDiligenceContent,
+  dueDiligenceSchema,
   type Effort,
   type Engagement,
   engagementNamesSchema,
@@ -37,6 +41,7 @@ import { booking } from "./site";
 interface LocaleContent {
   home: HomeContent;
   rates: RatesContent;
+  dueDiligence: DueDiligenceContent;
   engagementNames: Record<string, string>;
   partnerTerms: string[];
 }
@@ -58,6 +63,7 @@ export function parseLocale(
   raw: {
     home: unknown;
     rates: unknown;
+    dueDiligence: unknown;
     engagementNames: unknown;
     partnerTerms: unknown;
   },
@@ -65,6 +71,7 @@ export function parseLocale(
   const content = {
     home: homeSchema.parse(raw.home),
     rates: ratesSchema.parse(raw.rates),
+    dueDiligence: dueDiligenceSchema.parse(raw.dueDiligence),
     engagementNames: engagementNamesSchema.parse(raw.engagementNames),
     partnerTerms: partnerTermsSchema.parse(raw.partnerTerms),
   };
@@ -82,6 +89,7 @@ export function parseLocale(
 const en = parseLocale("en", {
   home: enHome,
   rates: enRates,
+  dueDiligence: enDueDiligence,
   engagementNames: enEngagementNames,
   partnerTerms: enPartnerTerms,
 });
@@ -89,6 +97,7 @@ const en = parseLocale("en", {
 const es = parseLocale("es", {
   home: esHome,
   rates: esRates,
+  dueDiligence: esDueDiligence,
   engagementNames: esEngagementNames,
   partnerTerms: esPartnerTerms,
 });
@@ -162,7 +171,9 @@ function formatEffort(effort: Effort, locale: Locale): string {
     case "none":
       return labels.none;
     case "days":
-      return fill(labels.days, { days: String(effort.days) });
+      return effort.days === 1
+        ? labels.oneDay
+        : fill(labels.days, { days: String(effort.days) });
     case "perDay":
       return labels.perDay;
     case "perMonth":
@@ -213,6 +224,14 @@ export function partnerRateView(locale: Locale, data: Pricing = sitePricing) {
 }
 
 /**
+ * Engagements with a page of their own, by id, as a path after the locale.
+ * Their landing row links its name there (DD-05); no other row links.
+ */
+export const engagementPages: Readonly<Record<string, string>> = {
+  "tech-due-diligence": "/due-diligence",
+};
+
+/**
  * Landing page engagement rows (CONT-03): "Free", "from <Spain price>" for
  * engagements with publicPrice, "Rate card" for the rest.
  */
@@ -242,6 +261,10 @@ export function landingEngagements(
       duration: row.duration,
       outcome: row.outcome,
       price,
+      href:
+        row.id in engagementPages
+          ? localizedPath(locale, engagementPages[row.id])
+          : null,
       partnerTag: partner?.appliesTo === row.id ? partner.tag : null,
     };
   });
@@ -295,10 +318,28 @@ export function rateCardValidUntil(
   return formatDate(data.validUntil, locale);
 }
 
-/** Which booking page each page's button opens (BOOK-01). */
+/**
+ * The due diligence page's price (DD-03): the engagement's Spain price as
+ * "from", like the landing page. The engagement must keep a public price.
+ */
+export function dueDiligenceView(locale: Locale, data: Pricing = sitePricing) {
+  const engagement = engagementById(data, "tech-due-diligence");
+  if (!engagement.publicPrice) {
+    throw new Error('"tech-due-diligence" must have publicPrice: true (DD-03)');
+  }
+  return {
+    name: content(locale).engagementNames[engagement.id],
+    price: fill(content(locale).dueDiligence.price.fromPrice, {
+      price: formatPrice(engagement.prices.es, "es", locale),
+    }),
+  };
+}
+
+/** Which booking page each page's button opens (BOOK-01, DD-04). */
 export const bookingPage = {
   home: "healthCheck",
   rates: "discovery",
+  dueDiligence: "discovery",
 } as const satisfies Record<string, "healthCheck" | "discovery">;
 
 export function bookingUrl(

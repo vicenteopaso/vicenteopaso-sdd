@@ -18,7 +18,7 @@
 This repo is a pnpm + Turborepo monorepo with two Next.js App Router sites that share design tokens, UI, preferences and identity:
 
 - **[opa.so](https://opa.so)** (`apps/opa-so`) – my personal site and CV. A content-first Home page and a structured CV from markdown/JSON content, plus a spam‑protected contact flow using Cloudflare Turnstile and Formspree.
-- **[consulting.opa.so](https://consulting.opa.so)** (`apps/consulting`) – my consulting landing page and an unlisted rate card, with Cal.com booking, in English and Spanish. Its content is typed TypeScript modules ([ADR-0010](./docs/adr/0010-consulting-content-as-typed-modules.md)); it needs no environment variables. See its [spec](./docs/specs/consulting-opa-so/spec.md) and [plan](./docs/specs/consulting-opa-so/plan.md).
+- **[consulting.opa.so](https://consulting.opa.so)** (`apps/consulting`) – my consulting landing page, a due diligence page for investors and an unlisted rate card, with Cal.com booking, in English and Spanish. Its content is typed TypeScript modules ([ADR-0010](./docs/adr/0010-consulting-content-as-typed-modules.md)); it needs no environment variables. See its [spec](./docs/specs/consulting-opa-so/spec.md), [plan](./docs/specs/consulting-opa-so/plan.md) and [packages spec](./docs/specs/consulting-packages/spec.md).
 
 A theme, High Contrast mode or language chosen on one site carries over to the other ([ADR-0006](./docs/adr/0006-shared-preference-cookies-next-themes-bridge.md)).
 
@@ -335,7 +335,7 @@ See **[docs/SECURITY_POLICY.md](./docs/SECURITY_POLICY.md)** for comprehensive s
 
 ## SEO and sitemaps
 
-In each app, `/sitemap.xml` and `/robots.txt` are generated at build time by `app/sitemap.ts` and `app/robots.ts`. opa.so's sitemap lists every path in `INDEXABLE_PATHS` (`lib/seo.ts`) for each locale, with hreflang alternates; consulting.opa.so's lists the landing page only, never the rate card. Every page also emits a canonical URL and hreflang links. See [docs/SEO_GUIDE.md](./docs/SEO_GUIDE.md).
+In each app, `/sitemap.xml` and `/robots.txt` are generated at build time by `app/sitemap.ts` and `app/robots.ts`. opa.so's sitemap lists every path in `INDEXABLE_PATHS` (`lib/seo.ts`) for each locale, with hreflang alternates; consulting.opa.so's lists the landing page and the due diligence page, never the rate card. Every page also emits a canonical URL and hreflang links. See [docs/SEO_GUIDE.md](./docs/SEO_GUIDE.md).
 
 ---
 

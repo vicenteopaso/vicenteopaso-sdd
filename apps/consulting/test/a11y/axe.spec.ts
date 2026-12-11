@@ -25,6 +25,7 @@ for (const locale of ["en", "es"] as const) {
   for (const path of [
     "",
     "/rates",
+    "/due-diligence",
     "/privacy-policy",
     "/cookie-policy",
     "/accessibility",

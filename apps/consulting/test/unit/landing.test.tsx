@@ -35,7 +35,7 @@ describe("LandingPage", () => {
     const table = screen.getByRole("table", {
       name: home.engagements.heading,
     });
-    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(10);
+    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(12);
     expect(
       [...table.querySelectorAll('th[scope="rowgroup"]')].map(
         (th) => th.textContent,
@@ -46,8 +46,22 @@ describe("LandingPage", () => {
     ]);
     expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
     expect(container.querySelectorAll("#process ol > li")).toHaveLength(4);
-    expect(container.querySelectorAll("#faq dl dt")).toHaveLength(5);
+    expect(container.querySelectorAll("#faq dl dt")).toHaveLength(6);
     expect(container.querySelectorAll("#proof dl dt")).toHaveLength(6);
+  });
+
+  it("links the due diligence row to its page, and no other row (DD-05)", () => {
+    render(<LandingPage locale="es" />);
+    const table = screen.getByRole("table", {
+      name: contentModule.content("es").home.engagements.heading,
+    });
+    const links = within(table).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/es/due-diligence",
+    ]);
+    expect(links[0]).toHaveTextContent(
+      contentModule.content("es").engagementNames["tech-due-diligence"],
+    );
   });
 
   it("shows the partner tag, terms and contact note while the rate is on", () => {

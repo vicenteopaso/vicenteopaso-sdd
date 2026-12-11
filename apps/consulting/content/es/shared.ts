@@ -7,14 +7,18 @@
 export const engagementNames = {
   "health-check": "Diagnóstico de ingeniería con IA",
   "ax-audit": "Auditoría de preparación para agentes (AX)",
-  workshop: "Taller de programación con IA gobernada",
+  "workshop-half-day":
+    "Taller de programación con IA gobernada (media jornada)",
+  workshop: "Taller de programación con IA gobernada (jornada completa)",
   "guardrails-sprint": "Sprint de salvaguardas",
   "sdd-pilot": "Piloto de desarrollo guiado por especificaciones",
   "frontend-architecture-review": "Revisión de arquitectura frontend",
-  "design-system-audit": "Auditoría y hoja de ruta del sistema de diseño",
+  "design-system-audit":
+    "Auditoría de preparación para IA del sistema de diseño",
   "fractional-lead": "Tech Lead / EM fraccional",
   "interim-leadership": "Liderazgo de ingeniería interino",
   "community-of-practice": "Creación de una comunidad de práctica",
+  "tech-due-diligence": "Due diligence técnica para la era de la IA",
   "advisory-day": "Día de asesoría",
 };
 

@@ -290,6 +290,8 @@ export const ratesSchema = z.object({
     scope: z.record(z.string(), text),
     effort: z.object({
       none: text,
+      /** Effort of exactly one day ("1 day"): "{days} days" would read "1 days". */
+      oneDay: text,
       /** "{days} days" */
       days: text.includes("{days}"),
       perDay: text,
@@ -317,6 +319,59 @@ export const ratesSchema = z.object({
   cta: z.object({ book: text }),
 });
 
+/**
+ * The due diligence page (DD-02): copy only. Its price comes from
+ * pricing.ts through dueDiligenceView (DD-03).
+ */
+export const dueDiligenceSchema = z.object({
+  meta: pageMeta,
+  hero: z.object({
+    eyebrow: text,
+    heading: accentHeading,
+    intro: text,
+    primaryCta: text,
+    backLink: text,
+  }),
+  covers: z.object({
+    number: text,
+    heading: text,
+    intro: text,
+    items: z.array(z.object({ title: text, detail: text })).min(1),
+  }),
+  outOfScope: z.object({
+    number: text,
+    heading: text,
+    items: z.array(text).min(1),
+    note: text,
+  }),
+  process: z.object({
+    number: text,
+    heading: text,
+    steps: z
+      .array(z.object({ number: text, title: text, detail: text }))
+      .min(1),
+  }),
+  price: z.object({
+    number: text,
+    heading: text,
+    /** "from {price}" */
+    fromPrice: text.includes("{price}"),
+    detail: text,
+    payment: text,
+  }),
+  faq: z.object({
+    number: text,
+    heading: text,
+    items: z.array(z.object({ question: text, answer: text })).min(1),
+  }),
+  contact: z.object({
+    number: text,
+    heading: accentHeading,
+    intro: text,
+    bookCta: text,
+  }),
+});
+
 /** Partner rate conditions, shown on both pages ("{endsOn}" is a date). */
 export const partnerTermsSchema = z.array(text).length(5);
 
@@ -328,3 +383,4 @@ export type Pricing = z.infer<typeof pricingSchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type HomeContent = z.infer<typeof homeSchema>;
 export type RatesContent = z.infer<typeof ratesSchema>;
+export type DueDiligenceContent = z.infer<typeof dueDiligenceSchema>;

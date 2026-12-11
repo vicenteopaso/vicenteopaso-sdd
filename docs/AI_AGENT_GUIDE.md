@@ -66,7 +66,7 @@ Paths in the patterns below are relative to `apps/opa-so/` unless they say other
 
 - Every price lives once, in `apps/consulting/content/pricing.ts`; copy never repeats a price (ADR-0010)
 - The rate card (`/rates`) is unlisted: never link it from the landing page, sitemap or `llms.txt` (ADR-0008)
-- Copy comes word for word from the design references in `docs/design-reference/`; new copy needs the owner's approval
+- Copy comes word for word from the design references in `docs/design-reference/`; new copy needs the owner's approval. The due diligence page has no reference: `content/{en,es}/due-diligence.ts` is its copy (docs/specs/consulting-packages/spec.md, COPY-02)
 - No environment variables, secrets or Sentry in this app
 
 ### Testing
