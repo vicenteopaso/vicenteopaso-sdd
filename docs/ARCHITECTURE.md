@@ -39,7 +39,7 @@ The repository is a pnpm workspace run by Turborepo ([ADR-0005](./adr/0005-monor
 ```
 apps/
 ├── opa-so/            # opa.so: everything described in the rest of this document
-└── consulting/        # consulting.opa.so: landing page and unlisted rate card (see below)
+└── consulting/        # consulting.opa.so: landing page, due diligence page and unlisted rate card (see below)
 packages/
 ├── config/            # @opaso/config: ESLint (incl. workspace-boundaries and no-colour-literals
 │                      # rules), TypeScript, Vitest, Playwright, Lighthouse and security-header
