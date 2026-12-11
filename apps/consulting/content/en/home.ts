@@ -167,11 +167,18 @@ export const home = {
           "One team and its repos scored on 8 dimensions of agent-readiness, with evidence, a risk register and a 90-day roadmap",
       },
       {
+        id: "workshop-half-day",
+        group: "startHere",
+        duration: "Half a day",
+        outcome:
+          "Up to 15 engineers, remote. Agentic coding with specs and context files, and the CI gates that keep quality up",
+      },
+      {
         id: "workshop",
         group: "startHere",
         duration: "1 day",
         outcome:
-          "Up to 20 engineers. Shared conventions, starter context files and a review checklist",
+          "Up to 15 engineers, on your own repo. Shared conventions, starter context files and a review checklist",
       },
       {
         id: "frontend-architecture-review",
@@ -179,6 +186,20 @@ export const home = {
         duration: "2 weeks",
         outcome:
           "Architecture, performance, accessibility and delivery assessment with ADR-ready recommendations",
+      },
+      {
+        id: "design-system-audit",
+        group: "startHere",
+        duration: "2–3 weeks",
+        outcome:
+          "Adoption, governance, tokens, docs and contribution model, a WCAG 2.1 AA check of core components, and a read-only MCP prototype that lets coding agents use your components",
+      },
+      {
+        id: "tech-due-diligence",
+        group: "startHere",
+        duration: "5 working days",
+        outcome:
+          "For investors: a written memo on how a target company builds software with AI, from architecture and delivery to governance and key-person risk",
       },
       {
         id: "guardrails-sprint",
@@ -193,13 +214,6 @@ export const home = {
         duration: "4–6 weeks",
         outcome:
           "I coach one team through a real feature: spec → plan → tasks → implement, measured against a baseline",
-      },
-      {
-        id: "design-system-audit",
-        group: "then",
-        duration: "2–3 weeks",
-        outcome:
-          "Adoption, governance, tokens, docs and contribution model — and how ready it is for coding agents",
       },
       {
         id: "fractional-lead",
@@ -339,6 +353,11 @@ export const home = {
         question: "Where do you work?",
         answer:
           "Remote with teams in the EU, UK, US and Latin America, in English or Spanish. On-site anywhere in the EU on request; travel billed at cost.",
+      },
+      {
+        question: "Can Spanish companies use FUNDAE training credit?",
+        answer:
+          "Often, in part. The workshops can count as FUNDAE-subsidised training (formación bonificada). The credit usually covers part of the fee, not all of it, and the training has to be notified before it starts; your gestoría or training provider handles that.",
       },
     ],
   },

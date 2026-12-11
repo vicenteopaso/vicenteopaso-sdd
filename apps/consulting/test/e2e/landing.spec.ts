@@ -243,3 +243,71 @@ test.describe("booking buttons", () => {
     await page.waitForURL(healthCheck("en"));
   });
 });
+
+// The due diligence page (DD-01 to DD-05 in docs/specs/consulting-packages).
+test.describe("due diligence page", () => {
+  const dd = content("en").dueDiligence;
+
+  test("the landing row leads to it, and it renders its sections", async ({
+    page,
+  }) => {
+    await page.goto("/en");
+    await page
+      .getByRole("table", { name: home.engagements.heading })
+      .getByRole("link", {
+        name: content("en").engagementNames["tech-due-diligence"],
+      })
+      .click();
+    await expect(page).toHaveURL(/\/en\/due-diligence$/);
+    await expect(page.locator("h1")).toHaveText(
+      `${dd.hero.heading.lead}${dd.hero.heading.accent}`,
+    );
+    await expect(page.locator("main h2")).toHaveText([
+      dd.covers.heading,
+      dd.outOfScope.heading,
+      dd.process.heading,
+      dd.price.heading,
+      dd.faq.heading,
+      `${dd.contact.heading.lead}${dd.contact.heading.accent}`,
+    ]);
+    await expect(page.locator('[data-price="tech-due-diligence"]')).toHaveText(
+      "from €2,500",
+    );
+  });
+
+  test("is indexed and in the sitemap (DD-01)", async ({ page, request }) => {
+    const response = await page.goto("/es/due-diligence");
+    expect(response?.headers()["x-robots-tag"]).toBeUndefined();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("https://consulting.opa.so/es/due-diligence");
+  });
+
+  test("its booking buttons open the discovery call (DD-04)", async ({
+    page,
+  }) => {
+    await page.goto("/en/due-diligence");
+    const buttons = page.locator('a[data-booking="dueDiligence"]');
+    await expect(buttons).toHaveCount(2);
+    for (const href of await buttons.evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href") ?? ""),
+    )) {
+      expect(href).toBe(
+        `${booking.discovery.en}?utm_source=consulting.opa.so&utm_medium=dueDiligence&utm_content=en`,
+      );
+    }
+  });
+});
+
+// Small screens: the header's section links lead back to the landing page
+// from every other page; they must not push it wider than the screen.
+for (const path of ["/en/due-diligence", "/es/privacy-policy"]) {
+  test(`${path} does not scroll sideways at 360 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(width).toBe(360);
+  });
+}

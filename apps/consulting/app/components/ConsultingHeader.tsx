@@ -76,6 +76,9 @@ export function ConsultingHeader() {
     label,
     href: onLanding ? `#${id}` : `/${locale}#${id}`,
     current: active === id ? ("location" as const) : undefined,
+    // Hidden on small screens on every page, not only where it is a "#"
+    // link (styles/landing.css).
+    className: "c-section-link",
   }));
 
   const links = [

@@ -2,7 +2,8 @@ import { type Pricing, pricingSchema, type Tier } from "./schema";
 
 /**
  * Every price, in one place (CONT-02), from the rate card reference
- * (docs/design-reference/consulting/design-reference-rates.html). Amounts
+ * (docs/design-reference/consulting/design-reference-rates.html) and
+ * docs/specs/consulting-packages/spec.md (PKG-01). Amounts
  * are whole units of the tier's currency, before VAT.
  */
 export const tiers = ["es", "eu", "us"] as const satisfies readonly Tier[]; // Spain · EU/UK · US
@@ -37,10 +38,17 @@ export const pricing: Pricing = pricingSchema.parse({
       publicPrice: true,
     },
     {
+      id: "workshop-half-day",
+      practice: "A",
+      effort: { kind: "days", days: 1 },
+      prices: { es: fixed(1900), eu: fixed(2900), us: fixed(3900) },
+      publicPrice: true,
+    },
+    {
       id: "workshop",
       practice: "A",
       effort: { kind: "days", days: 2 },
-      prices: { es: fixed(2000), eu: fixed(4500), us: fixed(6000) },
+      prices: { es: fixed(3500), eu: fixed(4900), us: fixed(6500) },
       publicPrice: true,
     },
     {
@@ -70,7 +78,7 @@ export const pricing: Pricing = pricingSchema.parse({
       practice: "B",
       effort: { kind: "days", days: 8 },
       prices: { es: fixed(5500), eu: fixed(9000), us: fixed(12000) },
-      publicPrice: false,
+      publicPrice: true,
     },
     // C — Technical & engineering leadership
     {
@@ -99,6 +107,13 @@ export const pricing: Pricing = pricingSchema.parse({
       publicPrice: false,
     },
     // Ad hoc
+    {
+      id: "tech-due-diligence",
+      practice: "adhoc",
+      effort: { kind: "days", days: 4 },
+      prices: { es: fixed(2500), eu: fixed(3500), us: fixed(4500) },
+      publicPrice: true,
+    },
     {
       id: "advisory-day",
       practice: "adhoc",

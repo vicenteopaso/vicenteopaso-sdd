@@ -69,7 +69,7 @@ describe("RateCard", () => {
       ),
     ).toEqual(Object.values(rates.table.groups));
     // 11 engagements, the partner rate inside the AX Audit row.
-    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(11);
+    expect(table.querySelectorAll('th[scope="row"]')).toHaveLength(13);
   });
 
   it("marks the free Health Check", () => {

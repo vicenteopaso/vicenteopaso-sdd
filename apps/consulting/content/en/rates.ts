@@ -50,18 +50,23 @@ export const rates = {
     scope: {
       "health-check": "30 min call + self-assessment",
       "ax-audit": "1 team, up to 3 repos, 2 weeks",
-      workshop: "1 day, up to 20 engineers, remote or on-site",
+      "workshop-half-day": "4 hours, up to 15 engineers, remote",
+      workshop: "1 day, up to 15 engineers, remote or on-site",
       "guardrails-sprint": "3–4 weeks, 1–2 repos",
       "sdd-pilot": "4–6 weeks, 1 team, 1 feature",
       "frontend-architecture-review": "1 platform, 2 weeks",
-      "design-system-audit": "2–3 weeks",
+      "design-system-audit":
+        "2–3 weeks, 1 design system, with a WCAG 2.1 AA check and an MCP prototype",
       "fractional-lead": "2–4 days a month, 3-month minimum",
       "interim-leadership": "3–6 months, 3–5 days a week",
       "community-of-practice": "6–8 weeks, then optional monthly facilitation",
+      "tech-due-diligence":
+        "1 company, a written memo in 5 working days, under NDA",
       "advisory-day": "Architecture or governance review, decision support",
     },
     effort: {
       none: "—",
+      oneDay: "1 day",
       days: "{days} days",
       perDay: "per day",
       perMonth: "per month",

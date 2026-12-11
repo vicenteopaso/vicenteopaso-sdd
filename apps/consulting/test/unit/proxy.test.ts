@@ -103,6 +103,7 @@ describe("proxy matcher", () => {
       "",
       "/accessibility",
       "/cookie-policy",
+      "/due-diligence",
       "/privacy-policy",
       "/rates",
       "/technical-governance",
@@ -114,9 +115,12 @@ describe("proxy matcher", () => {
     }
   });
 
-  it.each(["/", "/rates", "/en/nope", "/es/rates/x"])("runs on %s", (p) => {
-    expect(matcher.test(p)).toBe(true);
-  });
+  it.each(["/", "/rates", "/due-diligence", "/en/nope", "/es/rates/x"])(
+    "runs on %s",
+    (p) => {
+      expect(matcher.test(p)).toBe(true);
+    },
+  );
 
   it.each([
     "/_next/static/chunk.js",
@@ -124,6 +128,7 @@ describe("proxy matcher", () => {
     "/robots.txt",
     "/en/opengraph-image",
     "/es/rates/opengraph-image",
+    "/en/due-diligence/opengraph-image",
   ])("skips the static file %s", (p) => {
     expect(matcher.test(p)).toBe(false);
   });

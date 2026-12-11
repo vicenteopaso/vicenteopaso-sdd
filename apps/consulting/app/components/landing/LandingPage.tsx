@@ -1,8 +1,10 @@
 import type { Locale } from "@opaso/i18n";
-import type { ReactNode } from "react";
+import type { Route } from "next";
+import Link from "next/link";
 
 import { BookingLink } from "@/app/components/BookingLink";
 import { PartnerTerms } from "@/app/components/landing/PartnerTerms";
+import { FallbackEmail, SectionHeading } from "@/app/components/sections";
 import { content, landingEngagements, partnerRateView } from "@/content";
 import { site } from "@/content/site";
 import { contentsOrder, landingSectionIds as ids } from "@/lib/landing";
@@ -25,41 +27,6 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <Faq locale={locale} />
       <Contact locale={locale} />
     </div>
-  );
-}
-
-/** §NN and the section's <h2>, which names the section. */
-function SectionHeading({
-  id,
-  number,
-  children,
-  inverse = false,
-}: {
-  id: string;
-  number: string;
-  children: ReactNode;
-  inverse?: boolean;
-}) {
-  return (
-    <>
-      <p
-        className={`c-sec-num ${inverse ? "c-accent-inverse" : "v3-accent-text"}`}
-      >
-        {number}
-      </p>
-      <h2 id={`${id}-heading`} className="c-h2">
-        {children}
-      </h2>
-    </>
-  );
-}
-
-/** The site's email beside a booking button (BOOK-06). */
-function FallbackEmail() {
-  return (
-    <a href={site.mailto} className="c-fallback-email">
-      → {site.email}
-    </a>
   );
 }
 
@@ -251,7 +218,13 @@ function Engagements({ locale }: { locale: Locale }) {
               .map((row) => (
                 <tr key={row.id} data-engagement={row.id}>
                   <th scope="row" className="c-engagement-name">
-                    {row.name}
+                    {row.href ? (
+                      <Link href={row.href as Route} className="c-row-link">
+                        {row.name}
+                      </Link>
+                    ) : (
+                      row.name
+                    )}
                     {row.partnerTag ? (
                       <span className="c-badge">{row.partnerTag}</span>
                     ) : null}

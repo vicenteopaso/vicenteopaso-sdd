@@ -26,18 +26,19 @@ function interFont(): ArrayBuffer {
   return interCache;
 }
 
-type OgPage = "home" | "rates";
+type OgPage = "home" | "rates" | "dueDiligence";
 
 /**
  * The card's copy (CONSULT-17): the page's headline, a short offer line and
- * the Health Check CTA. The rate card adds its label ("RATE CARD 2027"), so
- * a shared /rates link reads as the rate card.
+ * the page's CTA. The rate card and the due diligence page add their label
+ * from the eyebrow ("RATE CARD 2027", "FOR INVESTORS"), so a shared link
+ * reads as that page.
  */
 export function ogCopy(page: OgPage, locale: Locale) {
   const copy = content(locale)[page];
   return {
     label:
-      page === "rates"
+      page !== "home"
         ? copy.hero.eyebrow.replace(/^◈\s*/, "").replace(/\s*—.*$/, "")
         : null,
     lead: copy.hero.heading.lead.trimEnd(),
