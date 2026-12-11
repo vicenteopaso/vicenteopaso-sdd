@@ -62,7 +62,7 @@ export const rates = {
       "community-of-practice":
         "6–8 semanas; después, facilitación mensual opcional",
       "tech-due-diligence":
-        "1 empresa, un informe escrito en 5 días hábiles, bajo NDA",
+        "1 empresa, 1 producto, 1 equipo, hasta 3 repositorios, un informe escrito en 5 días hábiles, bajo NDA",
       "advisory-day":
         "Revisión de arquitectura o gobernanza, apoyo a decisiones",
     },

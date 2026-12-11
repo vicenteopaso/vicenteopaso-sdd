@@ -61,7 +61,7 @@ export const rates = {
       "interim-leadership": "3–6 months, 3–5 days a week",
       "community-of-practice": "6–8 weeks, then optional monthly facilitation",
       "tech-due-diligence":
-        "1 company, a written memo in 5 working days, under NDA",
+        "1 company, 1 product, 1 team, up to 3 repos, a written memo in 5 working days, under NDA",
       "advisory-day": "Architecture or governance review, decision support",
     },
     effort: {

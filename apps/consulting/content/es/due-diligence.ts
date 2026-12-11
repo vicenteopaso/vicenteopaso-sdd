@@ -109,7 +109,7 @@ export const dueDiligence = {
     heading: "Precio",
     fromPrice: "desde {price}",
     detail:
-      "Precio cerrado por empresa, sin IVA. A los inversores fuera de España se les aplica la tarifa de su región.",
+      "Precio cerrado por una empresa, un producto, un equipo de ingeniería y hasta 3 repositorios, sin IVA. Un alcance mayor (más repositorios, productos o equipos) se presupuesta antes de empezar. A los inversores fuera de España se les aplica la tarifa de su región.",
     payment: "50% a la firma, 50% a la entrega del informe.",
   },
   faq: {
