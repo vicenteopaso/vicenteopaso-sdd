@@ -33,9 +33,10 @@ apps:
     path: apps/consulting
     domain: consulting.opa.so
     description: >
-      Consulting landing page, unlisted rate card and read-only public MCP
-      server (/mcp), in English and Spanish. Spec:
-      docs/specs/consulting-opa-so/spec.md.
+      Consulting landing page, due diligence page for investors, unlisted
+      rate card and read-only public MCP server (/mcp), in English and
+      Spanish. Specs: docs/specs/consulting-opa-so/spec.md and
+      docs/specs/consulting-packages/spec.md.
     deploy: "Vercel project with Root Directory apps/consulting; CI-driven via the consulting jobs in .github/workflows/vercel.yml"
     environment-variables: none
     rules:

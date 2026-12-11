@@ -186,11 +186,18 @@ export const home = {
           "Un equipo y sus repositorios evaluados en 8 dimensiones de preparación para agentes, con evidencias, un registro de riesgos y una hoja de ruta a 90 días",
       },
       {
+        id: "workshop-half-day",
+        group: "startHere",
+        duration: "Media jornada",
+        outcome:
+          "Hasta 15 ingenieros, en remoto. Programación con agentes a partir de especificaciones y archivos de contexto, y los controles de CI que mantienen la calidad",
+      },
+      {
         id: "workshop",
         group: "startHere",
         duration: "1 día",
         outcome:
-          "Hasta 20 ingenieros. Convenciones compartidas, archivos de contexto iniciales y una lista de comprobación para revisiones",
+          "Hasta 15 ingenieros, sobre su propio repositorio. Convenciones compartidas, archivos de contexto iniciales y una lista de comprobación para revisiones",
       },
       {
         id: "frontend-architecture-review",
@@ -198,6 +205,20 @@ export const home = {
         duration: "2 semanas",
         outcome:
           "Evaluación de arquitectura, rendimiento, accesibilidad y entrega, con recomendaciones listas para ADR",
+      },
+      {
+        id: "design-system-audit",
+        group: "startHere",
+        duration: "2–3 semanas",
+        outcome:
+          "Adopción, gobernanza, tokens, documentación y modelo de contribución, una revisión WCAG 2.1 AA de los componentes principales y un prototipo MCP de solo lectura para que los agentes de programación usen sus componentes",
+      },
+      {
+        id: "tech-due-diligence",
+        group: "startHere",
+        duration: "5 días hábiles",
+        outcome:
+          "Para inversores: un informe escrito sobre cómo una empresa construye software con IA, desde la arquitectura y la entrega hasta la gobernanza y el riesgo de personas clave",
       },
       {
         id: "guardrails-sprint",
@@ -212,13 +233,6 @@ export const home = {
         duration: "4–6 semanas",
         outcome:
           "Acompaño a un equipo en una funcionalidad real: especificación → plan → tareas → implementación, medido frente a una línea base",
-      },
-      {
-        id: "design-system-audit",
-        group: "then",
-        duration: "2–3 semanas",
-        outcome:
-          "Adopción, gobernanza, tokens, documentación y modelo de contribución, y su grado de preparación para agentes de programación",
       },
       {
         id: "fractional-lead",
@@ -360,6 +374,11 @@ export const home = {
         question: "¿Dónde trabaja?",
         answer:
           "En remoto con equipos de la UE, Reino Unido, EE. UU. y Latinoamérica, en inglés o en español. Presencial en cualquier lugar de la UE si lo solicita; viajes facturados al coste.",
+      },
+      {
+        question: "¿Pueden las empresas españolas usar el crédito de FUNDAE?",
+        answer:
+          "A menudo, en parte. Los talleres pueden ser formación bonificada a través de FUNDAE. El crédito suele cubrir una parte del importe, no la totalidad, y la formación debe comunicarse antes de su inicio; de ello se encarga su gestoría o su entidad organizadora.",
       },
     ],
   },

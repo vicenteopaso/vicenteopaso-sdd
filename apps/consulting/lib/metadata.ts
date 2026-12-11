@@ -10,9 +10,14 @@ import type { Metadata } from "next";
 
 import { content } from "@/content";
 
-type Page = "home" | "rates";
+type Page = "home" | "rates" | "dueDiligence";
 
-const paths: Record<Page, string> = { home: "", rates: "/rates" };
+/** Each page's path after the locale. */
+const pagePaths: Record<Page, string> = {
+  home: "",
+  rates: "/rates",
+  dueDiligence: "/due-diligence",
+};
 
 /**
  * Title, description and hreflang alternates for a page (ROUTE-03). Share
@@ -35,7 +40,7 @@ export function pageMetadata(page: Page, locale: Locale): Metadata {
       alternateLocale: locales
         .filter((other) => other !== locale)
         .map((other) => ogLocale[other]),
-      url: localizedPath(locale, paths[page]),
+      url: localizedPath(locale, pagePaths[page]),
       title: social.title,
       description: social.description,
     },
@@ -48,5 +53,5 @@ export function pageMetadata(page: Page, locale: Locale): Metadata {
   if (page === "rates") {
     return { ...base, robots: { index: false, follow: false } };
   }
-  return { ...base, alternates: localizedAlternates(locale, paths[page]) };
+  return { ...base, alternates: localizedAlternates(locale, pagePaths[page]) };
 }

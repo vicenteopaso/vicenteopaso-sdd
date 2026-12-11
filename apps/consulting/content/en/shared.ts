@@ -5,14 +5,16 @@
 export const engagementNames = {
   "health-check": "AI Engineering Health Check",
   "ax-audit": "Agent-Readiness (AX) Audit",
-  workshop: "Governed AI Coding Workshop",
+  "workshop-half-day": "Governed AI Coding Workshop (half day)",
+  workshop: "Governed AI Coding Workshop (full day)",
   "guardrails-sprint": "Guardrails Sprint",
   "sdd-pilot": "Spec-Driven Development Pilot",
   "frontend-architecture-review": "Frontend Architecture Review",
-  "design-system-audit": "Design System Audit & Roadmap",
+  "design-system-audit": "Design System AI-Readiness Audit",
   "fractional-lead": "Fractional Tech Lead / EM",
   "interim-leadership": "Interim Engineering Leadership",
   "community-of-practice": "Community of Practice Setup",
+  "tech-due-diligence": "AI-Era Technical Due Diligence",
   "advisory-day": "Advisory day",
 };
 

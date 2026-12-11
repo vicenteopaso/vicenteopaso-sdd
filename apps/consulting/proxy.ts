@@ -43,6 +43,6 @@ export const config = {
     // locale (MCP-01). Must be a
     // literal (Next reads it at build time); test/unit/proxy.test.ts fails if
     // a page is added without listing it here.
-    "/((?!_next/static|_next/image|mcp$|(?:en|es)(?:/(?:rates|privacy-policy|cookie-policy|accessibility|technical-governance))?(?:/opengraph-image)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
+    "/((?!_next/static|_next/image|mcp$|(?:en|es)(?:/(?:rates|due-diligence|privacy-policy|cookie-policy|accessibility|technical-governance))?(?:/opengraph-image)?$|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|mjs|map|webmanifest|xml|txt|json)$).*)",
   ],
 };

@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import {
   bookingUrl,
   content,
+  dueDiligenceView,
+  engagementPages,
   fill,
   formatDate,
   formatPrice,
@@ -15,6 +17,7 @@ import {
   rateCardGroups,
   rateCardValidUntil,
 } from "@/content";
+import { dueDiligence } from "@/content/en/due-diligence";
 import { home } from "@/content/en/home";
 import { rates } from "@/content/en/rates";
 import { engagementNames, partnerTerms } from "@/content/en/shared";
@@ -244,9 +247,22 @@ describe("landing page prices", () => {
     );
     expect(fromPrices).toEqual([
       "ax-audit",
+      "workshop-half-day",
       "workshop",
       "frontend-architecture-review",
+      "design-system-audit",
+      "tech-due-diligence",
     ]);
+  });
+
+  it("links only the rows whose engagement has its own page (DD-05)", () => {
+    for (const locale of ["en", "es"] as const) {
+      const linked = landingEngagements(locale).filter((row) => row.href);
+      expect(linked.map((row) => [row.id, row.href])).toEqual([
+        ["tech-due-diligence", `/${locale}/due-diligence`],
+      ]);
+    }
+    expect(Object.keys(engagementPages)).toEqual(["tech-due-diligence"]);
   });
 
   it("groups rows as the reference does", () => {
@@ -321,7 +337,7 @@ describe("pricing schema", () => {
 });
 
 describe("copy against pricing.ts", () => {
-  const valid = { home, rates, engagementNames, partnerTerms };
+  const valid = { home, rates, dueDiligence, engagementNames, partnerTerms };
 
   it("accepts today's English copy", () => {
     expect(parseLocale("en", valid).home.hero.heading.lead).toBe(
@@ -379,6 +395,8 @@ describe("booking", () => {
     ["home", "es", "https://cal.com/vicenteopaso/ai-eng-health-check-es"],
     ["rates", "en", "https://cal.com/vicenteopaso/15min"],
     ["rates", "es", "https://cal.com/vicenteopaso/15min"],
+    ["dueDiligence", "en", "https://cal.com/vicenteopaso/15min"],
+    ["dueDiligence", "es", "https://cal.com/vicenteopaso/15min"],
   ] as const)("%s in %s opens %s", (page, locale, url) => {
     expect(bookingUrl(page, locale)).toBe(url);
   });
@@ -405,6 +423,42 @@ describe("booking", () => {
       discovery: { en: booking.discovery.en },
     };
     expect(bookingSchema.safeParse(missing).success).toBe(false);
+  });
+});
+
+// ── Due diligence page (DD-03) and effort wording ───────────────────────
+
+describe("due diligence view", () => {
+  it("shows the engagement's Spain price as 'from', in each language", () => {
+    expect(dueDiligenceView("en")).toEqual({
+      name: "AI-Era Technical Due Diligence",
+      price: "from €2,500",
+    });
+    expect(dueDiligenceView("es").price).toBe("desde 2500\u00a0€");
+  });
+
+  it("fails when the engagement loses its public price", () => {
+    const hidden: Pricing = {
+      ...pricing,
+      engagements: pricing.engagements.map((engagement) =>
+        engagement.id === "tech-due-diligence"
+          ? { ...engagement, publicPrice: false }
+          : engagement,
+      ),
+    };
+    expect(() => dueDiligenceView("en", hidden)).toThrow("publicPrice");
+  });
+
+  it("says '1 day', not '1 days', for one day of effort", () => {
+    const efforts = (locale: "en" | "es") =>
+      Object.fromEntries(
+        rateCardGroups(locale)
+          .flatMap((group) => group.rows)
+          .map((row) => [row.id, row.effort]),
+      );
+    expect(efforts("en")["workshop-half-day"]).toBe("1 day");
+    expect(efforts("en").workshop).toBe("2 days");
+    expect(efforts("es")["workshop-half-day"]).toBe("1 día");
   });
 });
 

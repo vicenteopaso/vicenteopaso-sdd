@@ -15,6 +15,9 @@ vi.mock("next/og", () => ({
   },
 }));
 
+import DueDiligenceOgImage, {
+  generateStaticParams as dueDiligenceOgParams,
+} from "@/app/[lang]/due-diligence/opengraph-image";
 import HomeOgImage, {
   generateStaticParams as homeOgParams,
 } from "@/app/[lang]/opengraph-image";
@@ -63,6 +66,23 @@ describe("Open Graph metadata (SEO-01)", () => {
     },
   );
 
+  it("gives the due diligence page its own indexed preview (DD-01)", () => {
+    const metadata = pageMetadata("dueDiligence", "en");
+    expect(metadata.openGraph).toMatchObject({
+      url: "/en/due-diligence",
+      title: content("en").dueDiligence.meta.social.title,
+    });
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates).toEqual({
+      canonical: "/en/due-diligence",
+      languages: {
+        en: "/en/due-diligence",
+        es: "/es/due-diligence",
+        "x-default": "/en/due-diligence",
+      },
+    });
+  });
+
   it("gives the rate card its own title in previews", () => {
     expect(pageMetadata("rates", "es").openGraph).toMatchObject({
       url: "/es/rates",
@@ -77,7 +97,7 @@ describe("Open Graph metadata (SEO-01)", () => {
   it.each(["en", "es"] as const)(
     "/%s: the preview text adds to the image instead of repeating it (CONSULT-17)",
     (locale) => {
-      for (const page of ["home", "rates"] as const) {
+      for (const page of ["home", "rates", "dueDiligence"] as const) {
         const { meta, hero } = content(locale)[page];
         const card = ogCopy(page, locale);
         expect(meta.social.title).not.toBe(meta.title);
@@ -92,7 +112,7 @@ describe("Open Graph metadata (SEO-01)", () => {
 
 describe("Open Graph images (SEO-01)", () => {
   it("prerenders one image per locale", () => {
-    for (const params of [homeOgParams, ratesOgParams]) {
+    for (const params of [homeOgParams, ratesOgParams, dueDiligenceOgParams]) {
       expect(params()).toEqual([{ lang: "en" }, { lang: "es" }]);
     }
   });
@@ -100,6 +120,7 @@ describe("Open Graph images (SEO-01)", () => {
   it.each([
     ["home", HomeOgImage],
     ["rates", RatesOgImage],
+    ["dueDiligence", DueDiligenceOgImage],
   ] as const)("renders the %s card in each locale", async (page, Image) => {
     for (const locale of ["en", "es"] as const) {
       rendered.length = 0;
@@ -128,6 +149,11 @@ describe("Open Graph images (SEO-01)", () => {
       accent: "Fixed price.",
       offer: content("en").rates.meta.card.offer,
       cta: "Free AI Engineering Health Check",
+    });
+    expect(ogCopy("dueDiligence", "en")).toMatchObject({
+      label: "FOR INVESTORS",
+      accent: "asset or liability?",
+      cta: "Book a 15-minute call",
     });
     expect(ogCopy("home", "es")).toMatchObject({
       label: null,
@@ -162,16 +188,20 @@ describe("JSON-LD (SEO-02)", () => {
 });
 
 describe("sitemap.xml and robots.txt (ROUTE-05, ADR-0008)", () => {
-  it("lists /en and /es, each with both alternates, and not the rate card", () => {
+  it("lists /en, /es and the due diligence pages, each with both alternates, and not the rate card", () => {
     const entries = sitemap();
+    const site = "https://consulting.opa.so";
     expect(entries.map((entry) => entry.url)).toEqual([
-      "https://consulting.opa.so/en",
-      "https://consulting.opa.so/es",
+      `${site}/en`,
+      `${site}/es`,
+      `${site}/en/due-diligence`,
+      `${site}/es/due-diligence`,
     ]);
     for (const entry of entries) {
+      const path = entry.url.replace(/^.*\/(?:en|es)/, "");
       expect(entry.alternates?.languages).toEqual({
-        en: "https://consulting.opa.so/en",
-        es: "https://consulting.opa.so/es",
+        en: `${site}/en${path}`,
+        es: `${site}/es${path}`,
       });
     }
     expect(JSON.stringify(entries)).not.toContain("/rates");

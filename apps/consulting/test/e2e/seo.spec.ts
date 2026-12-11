@@ -55,6 +55,7 @@ function pngSize(png: Buffer) {
 for (const [page, path] of [
   ["home", ""],
   ["rates", "/rates"],
+  ["dueDiligence", "/due-diligence"],
 ] as const) {
   for (const locale of ["en", "es"] as const) {
     test(`/${locale}${path}: the Open Graph image is a 1200×630 PNG`, async ({

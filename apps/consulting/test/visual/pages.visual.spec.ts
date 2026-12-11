@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { setContrastHigh, setTheme } from "../support/preferences";
 
-// The landing page and the rate card in every presentation (D-06) at the two widths of the
+// The landing page, the rate card and the due diligence page in every presentation (D-06) at the two widths of the
 // spec (360 px and 1280 px). Proportionate, not pixel-perfect (D-08): the
 // shared tolerances in packages/config/playwright.mjs apply.
 const MODES = [
@@ -20,6 +20,7 @@ const WIDTHS = [
 const PAGES = [
   { name: "landing", path: "/en" },
   { name: "rates", path: "/en/rates" },
+  { name: "due-diligence", path: "/en/due-diligence" },
 ] as const;
 
 for (const target of PAGES) {

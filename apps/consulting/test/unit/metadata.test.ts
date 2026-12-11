@@ -4,7 +4,7 @@ import { content } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 
 describe("pageMetadata", () => {
-  it.each(["home", "rates"] as const)(
+  it.each(["home", "rates", "dueDiligence"] as const)(
     "takes the %s title and description from the content model",
     (page) => {
       const metadata = pageMetadata(page, "en");

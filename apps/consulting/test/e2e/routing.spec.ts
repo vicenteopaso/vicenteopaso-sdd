@@ -7,6 +7,7 @@ test.describe("redirects (ROUTE-01)", () => {
     ["/", "/en"],
     ["/rates", "/en/rates"],
     ["/rates?utm_source=mail&x=1", "/en/rates?utm_source=mail&x=1"],
+    ["/due-diligence", "/en/due-diligence"],
   ]) {
     test(`${from} → ${to} with a 307, query kept`, async ({ request }) => {
       const response = await request.get(from, { maxRedirects: 0 });

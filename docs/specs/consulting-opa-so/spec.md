@@ -149,6 +149,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 | `/en`, `/es`                               | Landing page                      | Yes     | Yes        |
 | `/rates`                                   | 307 to `/en/rates` or `/es/rates` | —       | —          |
 | `/en/rates`, `/es/rates`                   | Rate card                         | **No**  | **No**     |
+| `/en/due-diligence`, `/es/due-diligence`   | Due diligence page (DD-01)        | Yes     | Yes        |
 | `/mcp`                                     | MCP endpoint (phase 10)           | —       | —          |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Consulting's own files            | —       | —          |
 
@@ -156,7 +157,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
 - **ROUTE-02**: The URL fragment is never sent to the server, so the server cannot keep it. Browsers re-attach the original fragment to a redirect target that has none ([RFC 9110 §10.2.2](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.2)), so `/rates#terms` lands on `/en/rates#terms`. The E2E test asserts what the browser ends up on, not the `Location` header.
 - **ROUTE-03**: `hreflang` alternates link `/en/*` and `/es/*`, plus `x-default` (pointing at `/en/*`, as on opa.so). The EN/ES switch keeps the reader on the same page.
 - **ROUTE-04**: The rate card pages send `<meta name="robots" content="noindex, nofollow">` **and** `X-Robots-Tag: noindex, nofollow`. They are left out of `sitemap.xml`, the nav and every public page on both sites. `robots.txt` does **not** block them. ADR records that they are unlisted, not secret.
-- **ROUTE-05**: Consulting's `sitemap.xml` lists `/en` and `/es` only.
+- **ROUTE-05**: Consulting's `sitemap.xml` lists `/en` and `/es`, and the due diligence pages (DD-01).
 
 ### 3.6 Consulting app: content model (phase 5)
 
@@ -174,7 +175,7 @@ Requirement IDs are referenced from [tasks.md](./tasks.md) and from tests.
   This differs from opa.so's JSON and Markdown convention, as the brief asks. ADR-0010 records why.
 
 - **CONT-02**: `pricing.ts` defines `tiers = ["es", "eu", "us"]`, every engagement (id, practice A, B, C or ad hoc, name key, effort, price per tier, `publicPrice`), the rate card validity date, and `partnerRate` exactly as in the brief. Price shapes: fixed, range, per day, per month and free (the Health Check). Currency per tier: EUR for `es` and `eu`, USD for `us`.
-- **CONT-03**: Public "from" prices on the landing page come from the Spain tier, only for `publicPrice: true` (AX Audit €3,900, Workshop €2,000, Frontend Architecture Review €4,500). All others show "Rate card", as text, never a link.
+- **CONT-03**: Public "from" prices on the landing page come from the Spain tier, only for `publicPrice: true`. All others show "Rate card", as text, never a link. The list of public prices is in [consulting-packages/spec.md](../consulting-packages/spec.md) (PKG-06), which replaced the original one (AX Audit €3,900, Workshop €2,000, Frontend Architecture Review €4,500).
 - **CONT-04**: `partnerRate.enabled = false` removes the AX Audit tag, the contact note, the `<details>` terms on the landing page, and the rate card row and its terms entry.
 - **CONT-05**: A unit test fails if any price rendered on either page differs from `pricing.ts`, or if a partner price is more than 2% from `price × (1 − discount)`. Today: €2,500 vs €2,535 (1.4%), €3,900 vs €3,900, $5,200 vs $5,200.
 - **CONT-06**: EN and ES files have the same keys (a parity test, enforced from phase 8).

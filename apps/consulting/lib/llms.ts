@@ -22,6 +22,7 @@ export function llmsTxt(): string {
     "",
     `- [English](${site}/en)`,
     `- [Spanish](${site}/es)`,
+    `- [${content("en").dueDiligence.meta.title}](${site}/en/due-diligence) (also [in Spanish](${site}/es/due-diligence))`,
     "",
     "## Practices",
     "",

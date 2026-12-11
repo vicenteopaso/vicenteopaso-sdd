@@ -297,6 +297,26 @@
     font-weight: 700;
   }
 
+  /* A row whose engagement has its own page links its name there (DD-05). */
+  .c-row-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--v3-accent-text);
+    text-underline-offset: 3px;
+  }
+
+  .c-row-link:hover {
+    color: var(--v3-accent-text);
+  }
+
+  /* The due diligence page's price (DD-03). */
+  .c-price-value {
+    margin: 0 0 8px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
   .c-outcome {
     width: 44%;
   }
@@ -570,8 +590,10 @@
       margin: 0 -16px;
     }
 
-    /* The contents list in the hero does this job on small screens. */
-    .v3-nav-links a[href^="#"] {
+    /* The contents list in the hero does this job on small screens. On the
+       other pages the same links lead back to the landing page's sections
+       and would push the header wider than the screen, so they go too. */
+    .v3-nav-links .c-section-link {
       display: none;
     }
 
