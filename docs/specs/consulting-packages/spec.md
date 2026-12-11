@@ -48,7 +48,7 @@ Turn three offers into things a buyer can see and price on consulting.opa.so:
 - **DD-05**: The landing page's due diligence row links its name to the page. No other row links anywhere (CONT-03's "Rate card" stays text).
 - **DD-06**: `llms.txt` lists the page under "Pages". The MCP server lists the engagement with its public price, as it does every landing row (MCP-03 unchanged). The page itself is not an MCP resource.
 - **DD-07**: The copy makes no claim of past due diligence work. It describes the review, its scope and its limits, and points to the verified track record on the landing page.
-- **DD-08**: The price states what it covers: one company, one product, one engineering team and up to 3 repositories (the rate card row says the same). A wider scope is quoted before any work starts, so the fixed price never binds an open-ended review.
+- **DD-08**: The price states what it covers: one company, one product, one engineering team and up to 5 repositories (the rate card row says the same). A wider scope is quoted before any work starts, so the fixed price never binds an open-ended review.
 
 ### 2.3 Copy
 

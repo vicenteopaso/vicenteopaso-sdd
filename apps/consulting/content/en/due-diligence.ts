@@ -109,7 +109,7 @@ export const dueDiligence = {
     heading: "Price",
     fromPrice: "from {price}",
     detail:
-      "Fixed price for one company, one product, one engineering team and up to 3 repositories, excluding VAT. A wider scope (more repositories, products or teams) is quoted before any work starts. Investors outside Spain are quoted in their region's tier.",
+      "Fixed price for one company, one product, one engineering team and up to 5 repositories, excluding VAT. A wider scope (more repositories, products or teams) is quoted before any work starts. Investors outside Spain are quoted in their region's tier.",
     payment: "50% on signature, 50% on delivery of the memo.",
   },
   faq: {

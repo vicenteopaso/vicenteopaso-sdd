@@ -59,8 +59,8 @@ describe("DueDiligencePage", () => {
   });
 
   it.each([
-    ["en", /one company.*one product.*one engineering team.*3 repositories/i],
-    ["es", /una empresa.*un producto.*un equipo de ingeniería.*3 repositorios/i],
+    ["en", /one company.*one product.*one engineering team.*5 repositories/i],
+    ["es", /una empresa.*un producto.*un equipo de ingeniería.*5 repositorios/i],
   ] as const)(
     "/%s: the price states how much it covers (DD-08)",
     (locale, covers) => {
