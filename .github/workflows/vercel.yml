@@ -55,6 +55,9 @@ jobs:
       github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     environment: preview
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -125,6 +128,29 @@ jobs:
           url="$(vercel deploy --prebuilt --no-wait --token="$VERCEL_TOKEN")"
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL on the PR
+        if: steps.affected.outputs.opa_so != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.deployment_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- vercel-preview:opa-so -->"
+          body="$marker
+          ### Vercel preview: opa.so
+
+          $PREVIEW_URL
+
+          Deployed from $SHA. The URL is shared as soon as the deploy is queued, so it can take a minute to finish building."
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi
 
   production:
     name: Production
@@ -215,6 +241,9 @@ jobs:
       github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     environment: preview
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CONSULTING }}
@@ -281,6 +310,29 @@ jobs:
           url="$(vercel deploy --prebuilt --no-wait --token="$VERCEL_TOKEN")"
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview (consulting): $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL on the PR
+        if: steps.affected.outputs.deploy != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.deployment_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- vercel-preview:consulting -->"
+          body="$marker
+          ### Vercel preview: consulting.opa.so
+
+          $PREVIEW_URL
+
+          Deployed from $SHA. The URL is shared as soon as the deploy is queued, so it can take a minute to finish building."
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi
 
   production-consulting:
     name: Production (consulting)
