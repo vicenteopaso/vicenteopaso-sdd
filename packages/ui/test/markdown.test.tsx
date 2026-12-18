@@ -154,6 +154,7 @@ describe("headerText", () => {
                 children: [{ type: "text", value: "a" }],
               },
               { type: "text" },
+              { type: "element", tagName: "br" },
             ],
           },
           {
@@ -197,5 +198,20 @@ describe("MarkdownArticle", () => {
     );
     expect(screen.getByText("How the site meets WCAG.")).toBeInTheDocument();
     expect(container.querySelector(".prose")).not.toHaveClass("prose-invert");
+  });
+
+  it("passes a custom URL transform to the renderer", () => {
+    render(
+      <MarkdownArticle
+        title="Found luggage"
+        urlTransform={(url) => (url.startsWith("tel:") ? url : "")}
+      >
+        {"[Call](tel:+34600000000)"}
+      </MarkdownArticle>,
+    );
+    expect(screen.getByRole("link", { name: "Call" })).toHaveAttribute(
+      "href",
+      "tel:+34600000000",
+    );
   });
 });
