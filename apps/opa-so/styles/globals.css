@@ -9,10 +9,6 @@
    (packages/tokens, ADR-0007). */
 @import "@opaso/tokens/tokens.css";
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   @apply min-h-screen antialiased;
   background-color: var(--bg-app);
@@ -29,122 +25,8 @@ body {
 }
 
 @layer components {
-  .shell {
-    @apply mx-auto w-full max-w-4xl px-4;
-  }
-
-  .btn-primary {
-    @apply inline-flex items-center justify-center cursor-pointer select-none rounded-full px-4 py-2 text-xs font-semibold shadow-sm;
-    border: 1px solid var(--accent);
-    background-color: var(--accent);
-    color: var(--btn-primary-text);
-    box-shadow: var(--btn-primary-shadow);
-    transition:
-      background-color var(--transition-fast) ease,
-      border-color var(--transition-fast) ease,
-      color var(--transition-fast) ease;
-  }
-
-  .btn-primary:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-
-  .btn-primary:active:not(:disabled) {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-
-  .btn-outline {
-    @apply inline-flex items-center justify-center cursor-pointer select-none rounded-full border px-4 py-2 text-xs font-semibold shadow-sm;
-    border-color: var(--border-subtle);
-    background-color: var(--bg-surface);
-    color: var(--text-primary);
-    transition:
-      background-color var(--transition-fast) ease,
-      border-color var(--transition-fast) ease,
-      color var(--transition-fast) ease;
-  }
-
-  .btn-outline:hover:not(:disabled) {
-    background-color: var(--surface-subtle);
-    border-color: var(--border-strong);
-  }
-
-  .btn-outline:active:not(:disabled) {
-    background-color: var(--bg-surface);
-    border-color: var(--border-subtle);
-  }
-
   .section-card {
-    @apply rounded-2xl p-4 sm:p-6;
-  }
-
-  .skip-link {
-    position: absolute;
-    top: 1.25rem;
-    left: 0.75rem;
-    padding: 0.5rem 1rem;
-    border-radius: 9999px;
-    background-color: var(--bg-surface);
-    color: var(--text-primary);
-    font-size: var(--font-size-small);
-    font-weight: 500;
-    transform: translateY(-140%);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      transform var(--transition-fast) ease,
-      opacity var(--transition-fast) ease,
-      box-shadow var(--transition-fast) ease;
-    box-shadow: var(--shadow-skip-link);
-    z-index: 100;
-  }
-
-  .skip-link:focus-visible {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  /* Subtle animation + glass chrome for Home page impact cards (root /) */
-  .impact-card {
-    will-change: opacity, transform;
-  }
-
-  .impact-card--in {
-    animation: impact-card-fade-in var(--transition-impact-in) ease-out forwards;
-  }
-
-  .impact-card--out {
-    animation: impact-card-fade-out var(--transition-impact-out) ease-out
-      forwards;
-  }
-}
-
-@keyframes impact-card-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes impact-card-fade-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateY(2px);
+    @apply p-4 sm:p-6;
   }
 }
 

@@ -1,6 +1,5 @@
-import { markdownComponents } from "@opaso/ui/markdown";
+import { MarkdownArticle } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
-import ReactMarkdown from "react-markdown";
 
 import { ContentPageShell } from "@/app/components/ContentPageShell";
 import { loadContentPage } from "@/lib/content";
@@ -34,23 +33,9 @@ export default async function TechStackPage({ params }: PageProps) {
 
   return (
     <ContentPageShell>
-      <article className="section-card space-y-6">
-        <header>
-          <h1 className="text-2xl font-bold text-[color:var(--text-primary)] sm:text-3xl">
-            {data.title}
-          </h1>
-          {data.description && (
-            <p className="mt-2 text-base text-[color:var(--text-muted)]">
-              {data.description}
-            </p>
-          )}
-        </header>
-        <div className="prose prose-sm max-w-none sm:prose-base">
-          <ReactMarkdown components={markdownComponents}>
-            {content}
-          </ReactMarkdown>
-        </div>
-      </article>
+      <MarkdownArticle title={data.title} description={data.description}>
+        {content}
+      </MarkdownArticle>
     </ContentPageShell>
   );
 }

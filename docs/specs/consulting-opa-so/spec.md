@@ -64,7 +64,7 @@ Everything below was read from the repository at `origin/main` (71dcc62) on 2026
 - High Contrast (ADR-0003, WCAG G174): `data-contrast="more"` on `<html>`, applied before paint by an inline script (`lib/contrast.ts`). It follows `prefers-contrast: more` until the visitor chooses.
 - **Modes**: theme (light or dark) and contrast (default or more) are independent, so there are **four rendered combinations**. The brief's "three modes" are covered by testing all four.
 - **Colour literals outside the token file** (they must move into `packages/tokens` in phase 3, values unchanged): `app/[lang]/layout.tsx` (`themeColor`, `msapplication-TileColor`, `::selection` `#fff`), `app/[lang]/manifest.webmanifest/route.ts` (`background_color`, `theme_color`), and `lib/og-home-image.tsx` (an eight-colour OG palette that is **not** the `--v3-*` palette).
-- Fonts: Inter, Instrument Serif and JetBrains Mono through `next/font/google`; DM Sans self-hosted (`app/fonts/dm-sans`).
+- Fonts: Inter, Instrument Serif and JetBrains Mono through `next/font/google`.
 - **Contrast exception**: the dark default accent `#b3141c` is 3.0:1, below 4.5:1 for small text. ADR-0003 makes High Contrast the conforming alternate, and the axe suite gates `color-contrast` on High Contrast for the dark theme only.
 
 ### 2.5 Preferences, cookies and consent

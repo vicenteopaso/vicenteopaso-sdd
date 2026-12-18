@@ -42,7 +42,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               <button
                 type="button"
                 onClick={() => reset()}
-                className="btn-primary px-4 py-1.5 text-sm"
+                className="v3-btn v3-btn-primary"
               >
                 Try again
               </button>
@@ -54,7 +54,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                     window.location.reload();
                   }
                 }}
-                className="btn-outline px-4 py-1.5 text-sm font-medium"
+                className="v3-btn v3-btn-outline"
               >
                 Reload
               </button>

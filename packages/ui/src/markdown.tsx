@@ -1,4 +1,4 @@
-import type { Components } from "react-markdown";
+import type { Components, UrlTransform } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -54,7 +54,7 @@ export function headerText(node: HastNode | undefined): string {
 export const markdownComponents: Components = {
   h2: ({ node: _node, children, ...props }) => (
     <h2
-      className="mt-8 mb-4 text-2xl font-semibold text-[color:var(--text-primary)]"
+      className="mt-12 mb-4 border-t-2 border-[color:var(--v3-fg)] pt-4 font-[family-name:var(--f-sans)] text-[1.625rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
@@ -62,7 +62,7 @@ export const markdownComponents: Components = {
   ),
   h3: ({ node: _node, children, ...props }) => (
     <h3
-      className="mt-6 mb-3 text-xl font-semibold text-[color:var(--text-primary)]"
+      className="mt-8 mb-2 font-[family-name:var(--f-sans)] text-lg font-bold leading-tight tracking-[-0.015em] text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
@@ -70,7 +70,7 @@ export const markdownComponents: Components = {
   ),
   h4: ({ node: _node, children, ...props }) => (
     <h4
-      className="mt-4 mb-2 text-lg font-semibold text-[color:var(--text-primary)]"
+      className="mt-6 mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--v3-muted)]"
       {...props}
     >
       {children}
@@ -78,7 +78,7 @@ export const markdownComponents: Components = {
   ),
   p: ({ node: _node, children, ...props }) => (
     <p
-      className="mb-4 break-words text-sm leading-relaxed text-[color:var(--text-primary)]"
+      className="mb-4 break-words text-[15px] leading-[1.7] text-pretty text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
@@ -86,7 +86,7 @@ export const markdownComponents: Components = {
   ),
   ul: ({ node: _node, children, ...props }) => (
     <ul
-      className="mb-4 space-y-1.5 pl-0 list-none text-sm text-[color:var(--text-primary)]"
+      className="mb-4 space-y-1.5 pl-0 list-none text-[15px] leading-[1.7] text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
@@ -105,28 +105,23 @@ export const markdownComponents: Components = {
   ),
   ol: ({ node: _node, children, ...props }) => (
     <ol
-      className="list-decimal marker:text-[color:var(--secondary)] mb-4 space-y-2 pl-5 text-sm text-[color:var(--text-primary)]"
+      className="list-decimal marker:font-mono marker:text-[color:var(--v3-accent-text)] mb-4 space-y-2 pl-6 text-[15px] leading-[1.7] text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
     </ol>
   ),
-  hr: () => (
-    <hr className="my-8 border-t border-[color:var(--border-subtle)]" />
-  ),
+  hr: () => <hr className="my-10 border-t-2 border-[color:var(--v3-fg)]" />,
   a: ({ node: _node, children, ...props }) => (
     <a
-      className="font-medium text-[color:var(--v3-accent-text)] underline underline-offset-4 hover:opacity-80"
+      className="font-semibold text-[color:var(--v3-accent-text)] underline decoration-2 underline-offset-4 transition-colors duration-[120ms] hover:text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
     </a>
   ),
   strong: ({ node: _node, children, ...props }) => (
-    <strong
-      className="font-semibold text-[color:var(--text-primary)]"
-      {...props}
-    >
+    <strong className="font-bold text-[color:var(--v3-fg)]" {...props}>
       {children}
     </strong>
   ),
@@ -140,10 +135,10 @@ export const markdownComponents: Components = {
       // A scrollable region must be focusable to scroll by keyboard (WCAG 2.1.1).
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className="mb-6 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v3-accent)]"
+      className="mb-6 overflow-x-auto border-y border-[color:var(--v3-rule)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v3-accent)]"
     >
       <table
-        className="w-full min-w-[30rem] border-collapse text-left text-sm text-[color:var(--text-primary)]"
+        className="w-full min-w-[30rem] border-collapse text-left text-sm text-[color:var(--v3-fg)]"
         {...props}
       >
         {children}
@@ -152,7 +147,7 @@ export const markdownComponents: Components = {
   ),
   th: ({ node: _node, children, ...props }) => (
     <th
-      className="border-b-2 border-[color:var(--v3-rule)] px-2 py-2 align-bottom font-semibold break-words text-[color:var(--text-primary)]"
+      className="border-b-2 border-[color:var(--v3-fg)] px-3 py-3 align-bottom font-mono text-[11px] font-semibold uppercase tracking-[0.1em] break-words text-[color:var(--v3-muted)]"
       {...props}
     >
       {children}
@@ -160,7 +155,7 @@ export const markdownComponents: Components = {
   ),
   td: ({ node: _node, children, ...props }) => (
     <td
-      className="border-b border-[color:var(--v3-rule)] px-2 py-2 align-top break-words text-[color:var(--text-primary)] [&_code]:whitespace-nowrap"
+      className="border-b border-[color:var(--v3-rule)] px-3 py-3 align-top break-words text-[color:var(--v3-fg)] [&_code]:whitespace-nowrap"
       {...props}
     >
       {children}
@@ -171,7 +166,7 @@ export const markdownComponents: Components = {
       // Long lines scroll sideways; keyboard users need focus to scroll (WCAG 2.1.1).
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className="mb-4 overflow-x-auto rounded-md border border-[color:var(--v3-rule)] bg-[color:var(--code-bg)] p-4 text-[color:var(--code-text)] shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v3-accent)]"
+      className="mb-4 overflow-x-auto border border-[color:var(--v3-fg)] bg-[color:var(--code-bg)] p-4 text-[color:var(--code-text)] shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v3-accent)]"
       {...props}
     >
       {children}
@@ -180,14 +175,14 @@ export const markdownComponents: Components = {
   code: ({ node: _node, children, className, ...props }) =>
     className ? (
       <code
-        className="bg-transparent p-0 font-mono text-[0.8rem] text-[color:var(--code-text)]"
+        className="bg-transparent p-0 font-mono text-[0.8rem] text-[color:var(--code-text)] before:content-none after:content-none"
         {...props}
       >
         {children}
       </code>
     ) : (
       <code
-        className="rounded-sm bg-[color:var(--code-bg)] px-1 py-0.5 font-mono text-xs text-[color:var(--code-text)]"
+        className="bg-[color:var(--code-bg)] px-1 py-0.5 font-mono text-xs text-[color:var(--code-text)] before:content-none after:content-none"
         {...props}
       >
         {children}
@@ -203,34 +198,39 @@ export const markdownComponents: Components = {
  *
  * The two layouts are opa.so's existing ones: the privacy and cookie
  * policies (title only), and pages that show their description under the
- * title (accessibility, technical governance).
+ * title (accessibility, technical governance, tech stack).
  */
 // Whole class lists, never assembled from fragments: each app's Tailwind
 // finds them by scanning this file's text, and misses a class glued to a
 // template expression.
-const compactArticle = "rounded-2xl p-4 sm:p-6 space-y-4";
-const relaxedArticle = "rounded-2xl p-4 sm:p-6 space-y-6";
-const policyProse = "prose prose-invert prose-sm max-w-none sm:prose-base";
-const statementProse = "prose prose-sm max-w-none sm:prose-base";
+const articleSpacing = "space-y-8";
+// The first section heading sits under the header's own rule: no second one.
+const policyProse =
+  "prose prose-invert prose-sm max-w-[46rem] sm:prose-base [&>h2:first-child]:mt-0 [&>h2:first-child]:border-t-0 [&>h2:first-child]:pt-0";
+const statementProse =
+  "prose prose-sm max-w-[46rem] sm:prose-base [&>h2:first-child]:mt-0 [&>h2:first-child]:border-t-0 [&>h2:first-child]:pt-0";
 
 export function MarkdownArticle({
   title,
   description,
+  urlTransform,
   children,
 }: {
   title: string;
   /** Shown under the title; also switches to the wider spacing. */
   description?: string;
+  /** Replaces react-markdown's URL filter (opa.so's found-luggage page lets tel: links through). */
+  urlTransform?: UrlTransform;
   children: string;
 }) {
   return (
-    <article className={description ? relaxedArticle : compactArticle}>
-      <header>
-        <h1 className="text-2xl font-bold text-[color:var(--text-primary)] sm:text-3xl">
+    <article className={articleSpacing}>
+      <header className="border-b-2 border-[color:var(--v3-fg)] pb-8">
+        <h1 className="font-[family-name:var(--f-sans)] text-[length:var(--v3-display-md)] font-extrabold leading-[1.02] tracking-[-0.04em] text-balance text-[color:var(--v3-fg)]">
           {title}
         </h1>
         {description && (
-          <p className="mt-2 text-base text-[color:var(--text-muted)]">
+          <p className="mt-4 max-w-[40rem] text-base leading-relaxed text-pretty text-[color:var(--v3-muted)]">
             {description}
           </p>
         )}
@@ -239,6 +239,7 @@ export function MarkdownArticle({
         <ReactMarkdown
           components={markdownComponents}
           remarkPlugins={markdownRemarkPlugins}
+          urlTransform={urlTransform}
         >
           {children}
         </ReactMarkdown>

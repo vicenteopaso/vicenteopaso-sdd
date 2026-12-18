@@ -5,6 +5,67 @@
    ═══════════════════════════════════════════════════════════ */
 
 @layer components {
+  /* ── Document behaviour ────────────────────────────────────────────────── */
+  /* The sticky nav is ~62px tall: anchors and focused fields land below it.
+     Smooth scrolling is a convenience, so only for visitors who have not
+     asked for less motion (WCAG 2.3.3). */
+  html {
+    scroll-padding-top: 80px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Motion here is hover and press feedback only. With reduced motion asked
+     for, the state still changes; it just does not animate. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  /* One focus ring for every interactive element. --v3-accent clears 3:1
+     (SC 1.4.11) on --v3-bg in all four palettes; on an inverted surface the
+     ring flips to the page colour. Controls with their own ring (the nav, the
+     form rows) keep it: their selectors are more specific. */
+  :where(a, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+  }
+
+  :where(.v3-tldr-sidebar, .c-inverse) :focus-visible {
+    outline-color: var(--v3-bg);
+  }
+
+  /* Hidden until focused, then the first thing on the page. */
+  .skip-link {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 8px 16px;
+    background: var(--v3-fg);
+    color: var(--v3-bg);
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+  }
+
   /* ── Page shell ────────────────────────────────────────────────────────── */
   .v3-page {
     min-height: 100vh;
@@ -91,10 +152,15 @@
   }
 
   /* ── Buttons ───────────────────────────────────────────────────────────── */
+  /* Every button inverts on hover (filled becomes ink, outline becomes
+     filled) and sits 1px lower while pressed. 120ms, colour only: the shape
+     never moves, so nothing shifts under the pointer. */
   .v3-btn {
     display: inline-block;
     padding: 12px 20px;
-    border: none;
+    /* Every variant has a 1px border (transparent when filled), so filled and
+       outline buttons side by side are the same height. */
+    border: 1px solid transparent;
     font-family: var(--f-mono);
     font-size: 12px;
     font-weight: 600;
@@ -102,6 +168,14 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      transform 120ms ease;
+  }
+
+  .v3-btn:active {
+    transform: translateY(1px);
   }
 
   .v3-btn-primary {
@@ -110,9 +184,15 @@
   }
 
   .v3-btn-outline {
-    border: 1px solid var(--v3-fg);
+    border-color: var(--v3-fg);
     background: transparent;
     color: var(--v3-fg);
+  }
+
+  .v3-btn-primary:hover,
+  .v3-btn-outline:hover {
+    background: var(--v3-fg);
+    color: var(--v3-bg);
   }
 
   /* On inverted surfaces (background: var(--v3-fg)). */
@@ -122,9 +202,20 @@
   }
 
   .v3-btn-inverse-outline {
-    border: 1px solid var(--v3-bg);
+    border-color: var(--v3-bg);
     background: transparent;
     color: var(--v3-bg);
+  }
+
+  .v3-btn-inverse:hover {
+    border-color: var(--v3-bg);
+    background: transparent;
+    color: var(--v3-bg);
+  }
+
+  .v3-btn-inverse-outline:hover {
+    background: var(--v3-bg);
+    color: var(--v3-fg);
   }
 
   /* ── Page hero (opa.so's home, consulting.opa.so's pages) ──────────────── */
@@ -159,6 +250,7 @@
 
   .v3-hero-sub {
     max-width: 440px;
+    text-wrap: pretty;
     margin-top: 24px;
     font-size: 15px;
     line-height: 1.65;
@@ -191,6 +283,16 @@
     padding: 14px 16px;
     color: var(--v3-fg);
     text-decoration: none;
+    transition: background-color 120ms ease;
+  }
+
+  .v3-cv-toc-row:hover {
+    background: var(--v3-elevated);
+  }
+
+  /* Inset, so the ring is not clipped by the list's border. */
+  .v3-cv-toc-row:focus-visible {
+    outline-offset: -2px;
   }
 
   .v3-cv-toc-row:not(:last-child) {
@@ -222,9 +324,19 @@
   }
 
   .v3-toc-arrow {
+    display: inline-block;
     font-family: var(--f-mono);
     font-size: 14px;
     color: var(--v3-muted);
+    transition:
+      color 120ms ease,
+      transform 120ms ease;
+  }
+
+  /* The arrow points where the row goes; on hover it moves one step there. */
+  .v3-cv-toc-row:hover .v3-toc-arrow {
+    color: var(--v3-accent-text);
+    transform: translateY(2px);
   }
 
   /* ── Impact strip (home and CV) ────────────────────────────────────────── */

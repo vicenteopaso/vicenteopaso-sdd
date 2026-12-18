@@ -37,22 +37,22 @@ describe("markdownComponents", () => {
 
     const h2 = screen.getByRole("heading", { level: 2, name: /Heading Two/i });
     expect(h2.tagName).toBe("H2");
-    expect(h2).toHaveClass("text-2xl");
+    expect(h2).toHaveClass("border-t-2", "font-extrabold");
 
     const h3 = screen.getByRole("heading", {
       level: 3,
       name: /Heading Three/i,
     });
     expect(h3.tagName).toBe("H3");
-    expect(h3).toHaveClass("text-xl");
+    expect(h3).toHaveClass("text-lg", "font-bold");
 
     const h4 = screen.getByRole("heading", { level: 4, name: /Heading Four/i });
     expect(h4.tagName).toBe("H4");
-    expect(h4).toHaveClass("text-lg");
+    expect(h4).toHaveClass("font-mono", "uppercase");
 
     const paragraph = screen.getByText(/Regular paragraph text\./i);
     expect(paragraph.tagName).toBe("P");
-    expect(paragraph).toHaveClass("text-sm");
+    expect(paragraph).toHaveClass("text-[15px]");
 
     const unordered = container.querySelector("ul");
     expect(unordered).not.toBeNull();
@@ -68,7 +68,7 @@ describe("markdownComponents", () => {
 
     const strong = screen.getByText(/bold text/i);
     expect(strong.tagName).toBe("STRONG");
-    expect(strong).toHaveClass("font-semibold");
+    expect(strong).toHaveClass("font-bold");
 
     const code = screen.getByText("inline-code");
     expect(code.tagName).toBe("CODE");
@@ -76,7 +76,7 @@ describe("markdownComponents", () => {
 
     const hr = container.querySelector("hr");
     expect(hr).not.toBeNull();
-    expect(hr).toHaveClass("border-[color:var(--border-subtle)]");
+    expect(hr).toHaveClass("border-t-2", "border-[color:var(--v3-fg)]");
   });
 
   it("renders fenced code blocks with the dedicated pre/code styling", () => {
@@ -96,7 +96,7 @@ describe("markdownComponents", () => {
     const code = pre?.querySelector("code");
     expect(code).not.toBeNull();
     expect(code).toHaveClass("bg-transparent");
-    expect(code).not.toHaveClass("rounded-sm");
+    expect(code).not.toHaveClass("bg-[color:var(--code-bg)]");
   });
 });
 
@@ -168,7 +168,7 @@ describe("headerText", () => {
 });
 
 describe("MarkdownArticle", () => {
-  it("renders the title only, with the policy spacing and inverted prose", () => {
+  it("renders the title only, with inverted prose", () => {
     const { container } = render(
       <MarkdownArticle title="Cookie Policy">
         {"## Section\n\nBody."}
@@ -181,12 +181,12 @@ describe("MarkdownArticle", () => {
       screen.getByRole("heading", { level: 2, name: "Section" }),
     ).toBeInTheDocument();
     const article = container.querySelector("article");
-    expect(article).toHaveClass("space-y-4", "p-4", "sm:p-6");
+    expect(article).toHaveClass("space-y-8");
     expect(container.querySelector(".prose")).toHaveClass("prose-invert");
     expect(container.querySelector("header p")).toBeNull();
   });
 
-  it("shows the description and uses the wider spacing", () => {
+  it("shows the description and uses the plain prose", () => {
     const { container } = render(
       <MarkdownArticle
         title="Accessibility"
@@ -196,7 +196,6 @@ describe("MarkdownArticle", () => {
       </MarkdownArticle>,
     );
     expect(screen.getByText("How the site meets WCAG.")).toBeInTheDocument();
-    expect(container.querySelector("article")).toHaveClass("space-y-6");
     expect(container.querySelector(".prose")).not.toHaveClass("prose-invert");
   });
 });

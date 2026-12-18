@@ -1,10 +1,6 @@
 import { LEGAL_SLUGS, loadLegalPage } from "@opaso/legal";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("next/font/local", () => ({
-  default: () => ({ variable: "font-dm-sans" }),
-}));
+import { describe, expect, it } from "vitest";
 
 import { LegalPage, legalPageMetadata } from "@/app/components/legal/LegalPage";
 
@@ -14,11 +10,11 @@ const cases = LEGAL_SLUGS.flatMap((slug) => [
 ]);
 
 describe("legal pages on consulting.opa.so (OPA-05)", () => {
-  it("sets the headings in opa.so's DM Sans", () => {
+  it("wraps the article in the page frame", () => {
     const { container } = render(
       <LegalPage slug="cookie-policy" locale="en" />,
     );
-    expect(container.firstElementChild).toHaveClass("c-legal", "font-dm-sans");
+    expect(container.firstElementChild).toHaveClass("c-legal");
   });
 
   it.each(cases)("%s/%s renders the shared text", (locale, slug) => {

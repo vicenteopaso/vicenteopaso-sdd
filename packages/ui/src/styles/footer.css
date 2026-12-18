@@ -59,6 +59,12 @@
     color: var(--v3-accent-text);
     text-decoration: underline;
     text-underline-offset: 3px;
+    transition: color 120ms ease;
+  }
+
+  .v3-footer-link:hover {
+    color: var(--v3-fg);
+    text-decoration-thickness: 2px;
   }
 
   .v3-footer-sep {

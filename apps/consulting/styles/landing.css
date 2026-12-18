@@ -58,6 +58,7 @@
 
   .c-h2 {
     margin: 8px 0 24px;
+    text-wrap: balance;
     font-size: var(--v3-display-md);
     font-weight: 800;
     line-height: 1.02;
@@ -94,6 +95,7 @@
 
   .c-lede {
     max-width: 560px;
+    text-wrap: pretty;
     margin: 24px 0 0;
     font-size: 18px;
     line-height: 1.55;
@@ -305,8 +307,18 @@
     text-underline-offset: 3px;
   }
 
+  .c-row-link {
+    transition: color 120ms ease;
+  }
+
   .c-row-link:hover {
     color: var(--v3-accent-text);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Rows are scanned across: a hover tint keeps the eye on one line. */
+  .c-engagements tbody tr:not(.c-group-row):hover {
+    background: var(--v3-bg-soft);
   }
 
   /* The due diligence page's price (DD-03). */
@@ -357,6 +369,10 @@
 
   .c-partner-terms summary {
     cursor: pointer;
+  }
+
+  .c-partner-terms summary:hover {
+    color: var(--v3-accent-text);
   }
 
   .c-partner-terms ul {
