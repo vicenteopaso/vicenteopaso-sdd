@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { describe, expect, it } from "vitest";
 
 import {
+  displayUrl,
   headerText,
   MarkdownArticle,
   markdownComponents,
@@ -213,5 +214,32 @@ describe("MarkdownArticle", () => {
       "href",
       "tel:+34600000000",
     );
+  });
+});
+
+describe("displayUrl", () => {
+  it("drops the scheme and a trailing slash from a bare URL", () => {
+    expect(displayUrl("https://sentry.io/privacy/")).toBe("sentry.io/privacy");
+    expect(displayUrl("http://opa.so/")).toBe("opa.so");
+  });
+
+  it("leaves descriptive text and non-text children alone", () => {
+    expect(displayUrl("Privacy Policy")).toBe("Privacy Policy");
+    expect(displayUrl("see https://opa.so/")).toBe("see https://opa.so/");
+    const node = <em>x</em>;
+    expect(displayUrl(node)).toBe(node);
+  });
+
+  it("renders autolinked URLs without the scheme but keeps the destination", () => {
+    render(
+      <ReactMarkdown
+        components={markdownComponents}
+        remarkPlugins={markdownRemarkPlugins}
+      >
+        {"Source: https://cal.com/privacy"}
+      </ReactMarkdown>,
+    );
+    const link = screen.getByRole("link", { name: "cal.com/privacy" });
+    expect(link).toHaveAttribute("href", "https://cal.com/privacy");
   });
 });

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Components, UrlTransform } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -8,6 +9,19 @@ import remarkGfm from "remark-gfm";
  * without it they render as literal "| Name | ..." paragraphs.
  */
 export const markdownRemarkPlugins = [remarkGfm];
+
+/**
+ * A link whose text is a bare URL, shown without the scheme and a trailing
+ * slash ("https://sentry.io/privacy/" reads "sentry.io/privacy"). Lighthouse
+ * 13.9's link-text audit fails any link whose text is a full URL, and the
+ * policies cite their sources that way; the destination is unchanged.
+ */
+export function displayUrl(children: ReactNode): ReactNode {
+  if (typeof children !== "string" || !/^https?:\/\/\S+$/i.test(children)) {
+    return children;
+  }
+  return children.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+}
 
 /** The part of a hast node that headerText reads. */
 interface HastNode {
@@ -117,7 +131,7 @@ export const markdownComponents: Components = {
       className="font-semibold text-[color:var(--v3-accent-text)] underline decoration-2 underline-offset-4 transition-colors duration-[120ms] hover:text-[color:var(--v3-fg)]"
       {...props}
     >
-      {children}
+      {displayUrl(children)}
     </a>
   ),
   strong: ({ node: _node, children, ...props }) => (
