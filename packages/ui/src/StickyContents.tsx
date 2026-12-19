@@ -88,10 +88,10 @@ export function SectionBar({ sections, label, show }: StickyContentsProps) {
 }
 
 /**
- * From lg up, on pages whose contents list sits in the text: a rail of ticks
- * at the right edge that appears once that list has scrolled away. The tick of
- * the section being read is longer; hovering or focusing the rail unfolds the
- * titles. The same "§NN" numbering as the sidebar and the lists.
+ * From lg up, on pages whose contents list sits in the text: the section
+ * index's own list, folded down to its rule and ticks at the right edge, that
+ * appears once the inline list has scrolled away. Hovering or focusing it
+ * unfolds the same rows as the sidebar beside the text pages.
  */
 export function SectionRail({
   sections,
@@ -104,19 +104,18 @@ export function SectionRail({
   const name = label ?? contentsLabels[locale];
   return (
     <nav aria-label={name} className="v3-rail">
+      {/* A given title (the list's own) already carries its dashes. */}
+      <div className="v3-toc-title">{label ?? `${name} ----`}</div>
       <ol className="v3-list-reset">
         {sections.map((section, i) => (
           <li key={section.id}>
             <a
               href={`#${section.id}`}
-              className="v3-rail-link"
+              className="v3-sec-index-link"
               aria-current={active === section.id ? "location" : undefined}
             >
-              <span className="v3-rail-text">
-                <span className="v3-toc-num">{number(i)}</span>
-                <span>{section.title}</span>
-              </span>
-              <span className="v3-rail-tick" aria-hidden="true" />
+              <span className="v3-toc-num">{number(i)}</span>
+              <span>{section.title}</span>
             </a>
           </li>
         ))}
