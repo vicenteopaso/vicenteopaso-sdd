@@ -395,8 +395,12 @@ function Contact({ locale }: { locale: Locale }) {
           {contact.bookCta}
         </BookingLink>
         <FallbackEmail />
-        <a href={site.linkedin}>→ {profile(site.linkedin)}</a>
-        <a href={site.github}>→ {profile(site.github)}</a>
+        <a href={site.linkedin} className="v3-hover-link">
+          → {profile(site.linkedin)}
+        </a>
+        <a href={site.github} className="v3-hover-link">
+          → {profile(site.github)}
+        </a>
       </div>
     </section>
   );

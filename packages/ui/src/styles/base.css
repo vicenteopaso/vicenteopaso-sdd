@@ -86,6 +86,16 @@
     color: var(--v3-accent-text);
   }
 
+  /* Shared hover for plain text links (contact rows, "Terms ↓"): ink turns
+     to the accent, as opa.so's contact links do. Opt in with this class. */
+  .v3-hover-link {
+    transition: color 120ms ease;
+  }
+
+  .v3-hover-link:hover {
+    color: var(--v3-accent-text);
+  }
+
   /* Red on inverted surfaces — see the token comment in globals.css. */
   .v3-accent-inverse {
     color: var(--v3-accent-inverse);

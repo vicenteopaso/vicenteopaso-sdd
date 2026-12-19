@@ -36,7 +36,7 @@ export function SectionHeading({
 /** The site's email beside a booking button (BOOK-06). */
 export function FallbackEmail() {
   return (
-    <a href={site.mailto} className="c-fallback-email">
+    <a href={site.mailto} className="c-fallback-email v3-hover-link">
       → {site.email}
     </a>
   );

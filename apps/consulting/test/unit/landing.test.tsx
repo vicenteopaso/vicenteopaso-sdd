@@ -11,6 +11,15 @@ afterEach(() => {
 });
 
 describe("LandingPage", () => {
+  it("gives every plain contact link the shared hover class", () => {
+    const { container } = render(<LandingPage locale="en" />);
+    const links = container.querySelectorAll(".c-contact-links a:not(.v3-btn)");
+    expect(links).toHaveLength(3); // email, LinkedIn, GitHub
+    for (const link of links) {
+      expect(link).toHaveClass("v3-hover-link");
+    }
+  });
+
   it("renders every section of the reference in order (PAGE-01)", () => {
     const { container } = render(<LandingPage locale="en" />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
