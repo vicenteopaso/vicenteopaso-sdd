@@ -65,3 +65,20 @@ export function useElementPassed(id: string): boolean {
     () => false,
   );
 }
+
+/**
+ * How many pixels of the page's footer are in view, from the bottom of the
+ * viewport up. 0 while the footer is below the fold, missing, or not laid out.
+ * Lets a floating control ride above the footer instead of covering it.
+ */
+export function useFooterOverlap(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const box = document.querySelector("footer")?.getBoundingClientRect();
+      if (!box || box.height === 0) return 0;
+      return Math.max(0, Math.round(window.innerHeight - box.top));
+    },
+    () => 0,
+  );
+}

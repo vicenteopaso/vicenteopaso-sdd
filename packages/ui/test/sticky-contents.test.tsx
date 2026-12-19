@@ -10,6 +10,7 @@ import { scrollToTop } from "../src/scrollToTop";
 import { SectionBar, SectionRail } from "../src/StickyContents";
 import {
   useElementPassed,
+  useFooterOverlap,
   useScrolledPast,
   useScrollProgress,
 } from "../src/useScroll";
@@ -140,6 +141,39 @@ describe("scroll hooks", () => {
   });
 });
 
+describe("useFooterOverlap", () => {
+  function footer(top: number, height = 200) {
+    const element = document.createElement("footer");
+    element.getBoundingClientRect = () => ({ top, height }) as DOMRect;
+    document.body.append(element);
+    return element;
+  }
+
+  afterEach(() => {
+    document.querySelectorAll("body > footer").forEach((e) => e.remove());
+  });
+
+  it("is 0 on the server, without a footer, or without layout", () => {
+    expect(renderToString(<Probe read={useFooterOverlap} />)).toContain("0");
+    render(<Probe read={useFooterOverlap} />);
+    expect(screen.getByRole("status")).toHaveTextContent("0");
+    footer(500, 0);
+    page(10_000, 100);
+    expect(screen.getByRole("status")).toHaveTextContent("0");
+  });
+
+  it("counts the pixels of footer in view, and none while it is below the fold", () => {
+    const element = footer(1_200);
+    render(<Probe read={useFooterOverlap} />);
+    page(10_000, 100);
+    expect(screen.getByRole("status")).toHaveTextContent("0");
+    element.getBoundingClientRect = () =>
+      ({ top: 800, height: 200 }) as DOMRect;
+    page(10_000, 9_000);
+    expect(screen.getByRole("status")).toHaveTextContent("200");
+  });
+});
+
 describe("scrollToTop", () => {
   it("scrolls smoothly and moves focus to the page heading", () => {
     const heading = document.createElement("h1");
@@ -180,6 +214,18 @@ describe("BackToTop", () => {
       top: 0,
       behavior: "smooth",
     });
+  });
+
+  it("rides above the footer instead of covering it", () => {
+    const footer = document.createElement("footer");
+    footer.getBoundingClientRect = () => ({ top: 850, height: 150 }) as DOMRect;
+    document.body.append(footer);
+    page(10_000, 9_000);
+    render(<BackToTop />);
+    expect(screen.getByRole("button", { name: "Back to top" })).toHaveStyle({
+      bottom: "166px",
+    });
+    footer.remove();
   });
 
   it("is named in the page's language", () => {
