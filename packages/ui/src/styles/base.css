@@ -528,17 +528,21 @@
   }
 
   /* The rail is the section index's list folded to its rule and ticks. Every
-     row is a sidebar row; only the width changes. */
+     row is a sidebar row; only the width changes. Folded it is lines only,
+     with no frame. Unfolded it is an opaque panel with room around the
+     title and the rows, and a hairline rather than a heavy border. It opens
+     after a short pause, so passing the mouse over the edge does not cover
+     the text. */
   .v3-rail {
     position: fixed;
     top: 50%;
-    right: 12px;
+    right: 14px;
     z-index: 60;
     box-sizing: border-box;
-    width: 20px;
+    /* Just the rule and its ticks: narrower than where the numbers start. */
+    width: 14px;
     overflow: hidden;
-    padding: 12px 0;
-    border: 1px solid transparent;
+    padding: 14px 0;
     background: var(--v3-bg);
     font-family: var(--f-sans);
     animation: v3-step-left 160ms steps(4) both;
@@ -555,9 +559,10 @@
 
   .v3-rail:hover,
   .v3-rail:focus-within {
-    width: 18rem;
-    padding: 16px 20px 16px 16px;
-    border-color: var(--v3-rule);
+    width: 17rem;
+    padding: 28px 32px 28px 28px;
+    box-shadow: 0 0 0 1px var(--v3-rule);
+    transition-delay: 200ms;
   }
 
   .v3-rail .v3-toc-title {
@@ -570,15 +575,17 @@
   .v3-rail:hover .v3-toc-title,
   .v3-rail:focus-within .v3-toc-title {
     height: auto;
-    margin-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .v3-rail .v3-sec-index-link {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    white-space: nowrap;
   }
 
   /* Folded, every row still shows a tick on the rule, longer for the one being
      read, so the rail reads as a ruler. */
-  .v3-rail .v3-sec-index-link {
-    white-space: nowrap;
-  }
-
   .v3-rail .v3-sec-index-link::before {
     width: 6px;
     background: var(--v3-rule);
