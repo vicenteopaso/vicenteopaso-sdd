@@ -560,7 +560,7 @@
 
   .v3-rail:hover,
   .v3-rail:focus-within {
-    width: 17rem;
+    width: 21rem;
     padding: 28px 32px 28px 28px;
     box-shadow: 0 0 0 1px var(--v3-rule);
     transition-delay: 160ms;
@@ -586,10 +586,19 @@
     transition-delay: 160ms, 160ms, 300ms;
   }
 
+  /* Rows never wrap: a title wrapping in a half-open panel would make the
+     rail taller mid-transition than when open. A title too long for the open
+     panel is cut with an ellipsis instead. */
   .v3-rail .v3-sec-index-link {
+    grid-template-columns: 40px minmax(0, 1fr);
     padding-top: 9px;
     padding-bottom: 9px;
     white-space: nowrap;
+  }
+
+  .v3-rail .v3-sec-index-link > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .v3-rail .v3-sec-index-link > * {
@@ -613,11 +622,6 @@
   .v3-rail .v3-sec-index-link[aria-current="location"]::before {
     width: 14px;
     background: var(--v3-accent);
-  }
-
-  .v3-rail:hover .v3-sec-index-link,
-  .v3-rail:focus-within .v3-sec-index-link {
-    white-space: normal;
   }
 
   /* ── Back to top ───────────────────────────────────────────────────────── */
