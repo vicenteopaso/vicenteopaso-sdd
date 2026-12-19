@@ -31,6 +31,15 @@ export function useScrollProgress(): number {
   );
 }
 
+/** Whether the page is at least `screens` windows tall. False on the server. */
+export function useLongPage(screens: number): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.scrollHeight >= screens * window.innerHeight,
+    () => false,
+  );
+}
+
 /**
  * Whether the page is long (three screens or more) and has been scrolled past
  * `screens` screens. False on the server, and on short pages, where a way back

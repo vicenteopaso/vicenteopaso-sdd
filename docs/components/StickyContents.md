@@ -1,18 +1,18 @@
 # Sticky contents and back to top
 
-How a reader keeps their place on a long page. One set of parts in `@opaso/ui`, used by both sites. All motion is stepped (`steps(4)`), like a gauge, and the global `prefers-reduced-motion` rule turns it off.
+How a reader keeps their place on a long page. One set of parts in `@opaso/ui`, used by both sites. Motion is one soft ease (`cubic-bezier(0.2, 0, 0, 1)`, 160 to 280ms), and the global `prefers-reduced-motion` rule turns it off. The rail opens after a 160ms pause, so brushing the edge does not cover text.
 
 **Files**: `packages/ui/src/{SectionIndex,StickyContents,ReadingProgress,BackToTop,ContentsIndex}.tsx`, `packages/ui/src/{useScroll,useActiveSection,scrollToTop}.ts`, styles in `packages/ui/src/styles/base.css`
 
 ## Parts
 
-| Part              | Where                                        | What it does                                                                                                                                                                          |
-| ----------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SectionIndex`    | Beside text pages with 3+ `##` sections, lg+ | Sticky list of `§NN` titles. The section being read has the accent rule and a ruler tick reaching out of it.                                                                          |
-| `ReadingProgress` | Top edge, same pages                         | 3px bar filling with the scroll. Decorative (`aria-hidden`).                                                                                                                          |
-| `SectionBar`      | Below lg, same pages and the contents pages  | Bar fixed to the bottom: current `§NN` and title, opens the full list upward. Carries its own back-to-top button.                                                                     |
-| `SectionRail`     | lg+, pages with an inline `ContentsIndex`    | The sidebar's own list folded down to its rule and ticks at the right edge; hover or focus unfolds the same rows (left-aligned `§NN`, title, accent rule and tick on the active one). |
-| `BackToTop`       | Every page, via `SiteFooter`                 | 44px square button, bottom right, after 1.5 screens of scroll on a page 3+ screens tall. Hidden below lg where the page has a `SectionBar`.                                           |
+| Part              | Where                                                    | What it does                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SectionIndex`    | Beside text pages with 3+ `##` sections, lg+             | Sticky list of `§NN` titles. The section being read has the accent rule and a ruler tick reaching out of it.                                                                          |
+| `ReadingProgress` | Top edge of every page 2+ screens tall, via `SiteHeader` | 3px bar filling with the scroll. Decorative (`aria-hidden`).                                                                                                                          |
+| `SectionBar`      | Below lg, same pages and the contents pages              | Bar fixed to the bottom: current `§NN` and title, opens the full list upward. Carries its own back-to-top button.                                                                     |
+| `SectionRail`     | lg+, pages with an inline `ContentsIndex`                | The sidebar's own list folded down to its rule and ticks at the right edge; hover or focus unfolds the same rows (left-aligned `§NN`, title, accent rule and tick on the active one). |
+| `BackToTop`       | Every page, via `SiteFooter`                             | 44px square button, bottom right, after 1.5 screens of scroll on a page 3+ screens tall. Hidden below lg where the page has a `SectionBar`.                                           |
 
 ## When each shows
 

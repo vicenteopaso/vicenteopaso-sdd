@@ -306,11 +306,10 @@ describe("MarkdownArticle section index", () => {
     );
   });
 
-  it("adds the reading progress bar and the mobile section bar", () => {
+  it("adds the mobile section bar", () => {
     const { container } = render(
       <MarkdownArticle title="Policy">{long}</MarkdownArticle>,
     );
-    expect(container.querySelector(".v3-progress")).toBeInTheDocument();
     expect(container.querySelector(".v3-sec-bar")).toBeInTheDocument();
   });
 

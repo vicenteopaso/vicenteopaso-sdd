@@ -3,7 +3,6 @@ import type { Components, UrlTransform } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { ReadingProgress } from "./ReadingProgress";
 import { SectionIndex, type SectionLink } from "./SectionIndex";
 import { SectionBar } from "./StickyContents";
 
@@ -348,7 +347,6 @@ export function MarkdownArticle({
         // The text keeps its 46rem measure; the index fills the space beside
         // it from lg up, and stays in view while the page scrolls.
         <>
-          <ReadingProgress />
           <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_15rem] lg:justify-between lg:gap-16">
             {body}
             <div className="hidden lg:block">

@@ -7,10 +7,12 @@ import { BackToTop } from "../src/BackToTop";
 import { LocaleProvider } from "../src/LocaleProvider";
 import { ReadingProgress } from "../src/ReadingProgress";
 import { scrollToTop } from "../src/scrollToTop";
+import { SiteHeader } from "../src/SiteHeader";
 import { SectionBar, SectionRail } from "../src/StickyContents";
 import {
   useElementPassed,
   useFooterOverlap,
+  useLongPage,
   useScrolledPast,
   useScrollProgress,
 } from "../src/useScroll";
@@ -84,6 +86,9 @@ function Probe({ read }: { read: () => unknown }) {
 describe("scroll hooks", () => {
   it("are inert in the server render", () => {
     expect(renderToString(<Probe read={useScrollProgress} />)).toContain("0");
+    expect(renderToString(<Probe read={() => useLongPage(2)} />)).toContain(
+      "false",
+    );
     expect(renderToString(<Probe read={() => useScrolledPast(1)} />)).toContain(
       "false",
     );
@@ -201,6 +206,19 @@ describe("ReadingProgress", () => {
     expect(bar).toHaveAttribute("aria-hidden", "true");
     page(10_000, 4_500);
     expect(bar?.querySelector("i")).toHaveStyle({ transform: "scaleX(0.5)" });
+  });
+
+  it("is left out of pages shorter than two screens", () => {
+    page(1_500, 0);
+    const { container } = render(<ReadingProgress />);
+    expect(container.querySelector(".v3-progress")).toBeNull();
+  });
+
+  it("is part of the shared header, so every long page has it", () => {
+    const { container } = render(
+      <SiteHeader brand={null} navLabel="Main" links={[]} controls={null} />,
+    );
+    expect(container.querySelector("header .v3-progress")).toBeInTheDocument();
   });
 });
 

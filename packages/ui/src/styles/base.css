@@ -340,7 +340,7 @@
   }
 
   /* ── Section index (long text pages, beside the article) ───────────────── */
-  /* Motion is stepped, like a gauge: four hard frames, never an ease. */
+  /* One easing for the contents parts: quick out of the gate, soft landing. */
   .v3-sec-index-link {
     position: relative;
     display: grid;
@@ -353,8 +353,8 @@
     line-height: 1.35;
     text-decoration: none;
     transition:
-      color 120ms steps(4),
-      border-color 120ms steps(4);
+      color 160ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 160ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   /* The ruler tick: it reaches out of the rule from the section being read. */
@@ -366,7 +366,7 @@
     width: 0;
     height: 2px;
     background: var(--v3-accent);
-    transition: width 120ms steps(4);
+    transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .v3-sec-index-link:hover {
@@ -401,11 +401,11 @@
     height: 100%;
     background: var(--v3-accent);
     transform-origin: left;
-    transition: transform 120ms steps(4);
+    transition: transform 100ms linear;
   }
 
   /* ── Sticky contents: bar (below lg) and rail (lg up) ──────────────────── */
-  @keyframes v3-step-up {
+  @keyframes v3-rise {
     from {
       opacity: 0;
       transform: translateY(12px);
@@ -416,7 +416,7 @@
     }
   }
 
-  @keyframes v3-step-left {
+  @keyframes v3-slide-in {
     from {
       opacity: 0;
       transform: translate(12px, -50%);
@@ -436,7 +436,7 @@
     border-top: 2px solid var(--v3-fg);
     background: var(--v3-bg);
     font-family: var(--f-mono);
-    animation: v3-step-up 160ms steps(4) both;
+    animation: v3-rise 240ms cubic-bezier(0.2, 0, 0, 1) both;
   }
 
   /* Room for the bar under the last line of the page. */
@@ -532,7 +532,7 @@
      with no frame. Unfolded it is an opaque panel with room around the
      title and the rows, and a hairline rather than a heavy border. It opens
      after a short pause, so passing the mouse over the edge does not cover
-     the text. */
+     the text, and the text fades in once the panel has room for it. */
   .v3-rail {
     position: fixed;
     top: 50%;
@@ -545,10 +545,11 @@
     padding: 14px 0;
     background: var(--v3-bg);
     font-family: var(--f-sans);
-    animation: v3-step-left 160ms steps(4) both;
+    animation: v3-slide-in 240ms cubic-bezier(0.2, 0, 0, 1) both;
     transition:
-      width 160ms steps(4),
-      padding 160ms steps(4);
+      width 280ms cubic-bezier(0.2, 0, 0, 1),
+      padding 280ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 280ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   @media (max-width: 1023px) {
@@ -562,26 +563,44 @@
     width: 17rem;
     padding: 28px 32px 28px 28px;
     box-shadow: 0 0 0 1px var(--v3-rule);
-    transition-delay: 200ms;
+    transition-delay: 160ms;
   }
 
   .v3-rail .v3-toc-title {
-    height: 0;
+    max-height: 0;
     margin: 0;
     overflow: hidden;
+    opacity: 0;
     white-space: nowrap;
+    transition:
+      max-height 280ms cubic-bezier(0.2, 0, 0, 1),
+      margin 280ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 120ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .v3-rail:hover .v3-toc-title,
   .v3-rail:focus-within .v3-toc-title {
-    height: auto;
+    max-height: 2rem;
     margin-bottom: 20px;
+    opacity: 1;
+    transition-delay: 160ms, 160ms, 300ms;
   }
 
   .v3-rail .v3-sec-index-link {
     padding-top: 9px;
     padding-bottom: 9px;
     white-space: nowrap;
+  }
+
+  .v3-rail .v3-sec-index-link > * {
+    opacity: 0;
+    transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .v3-rail:hover .v3-sec-index-link > *,
+  .v3-rail:focus-within .v3-sec-index-link > * {
+    opacity: 1;
+    transition-delay: 300ms;
   }
 
   /* Folded, every row still shows a tick on the rule, longer for the one being
@@ -612,7 +631,7 @@
     width: 44px;
     height: 44px;
     border: 2px solid var(--v3-fg);
-    animation: v3-step-up 160ms steps(4) both;
+    animation: v3-rise 240ms cubic-bezier(0.2, 0, 0, 1) both;
   }
 
   /* Pages with the section bar carry the way back to the top in the bar. */
