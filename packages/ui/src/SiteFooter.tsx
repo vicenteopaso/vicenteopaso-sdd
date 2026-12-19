@@ -2,6 +2,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { BackToTop } from "./BackToTop";
+
 export interface FooterLink {
   label: string;
   href: string;
@@ -33,6 +35,7 @@ export function SiteFooter({
   const year = new Date().getFullYear();
   return (
     <footer className="v3-footer">
+      <BackToTop />
       <div className="v3-footer-inner">
         <div className="v3-footer-copyright">
           <span>

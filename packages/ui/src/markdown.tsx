@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { SectionIndex, type SectionLink } from "./SectionIndex";
+import { SectionBar } from "./StickyContents";
 
 /**
  * remark plugins for markdown content pages. GitHub-flavoured markdown turns
@@ -345,14 +346,17 @@ export function MarkdownArticle({
       {sections.length >= minSectionsForIndex ? (
         // The text keeps its 46rem measure; the index fills the space beside
         // it from lg up, and stays in view while the page scrolls.
-        <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_15rem] lg:justify-between lg:gap-16">
-          {body}
-          <div className="hidden lg:block">
-            <div className="sticky top-24">
-              <SectionIndex sections={sections} />
+        <>
+          <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_15rem] lg:justify-between lg:gap-16">
+            {body}
+            <div className="hidden lg:block">
+              <div className="sticky top-24">
+                <SectionIndex sections={sections} />
+              </div>
             </div>
           </div>
-        </div>
+          <SectionBar sections={sections} />
+        </>
       ) : (
         body
       )}

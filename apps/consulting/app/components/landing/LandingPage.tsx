@@ -1,4 +1,5 @@
 import type { Locale } from "@opaso/i18n";
+import { PageContents } from "@opaso/ui";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -63,7 +64,7 @@ function Hero({ locale }: { locale: Locale }) {
           </div>
           <FallbackEmail />
         </div>
-        <nav aria-label={contents.navLabel}>
+        <nav aria-label={contents.navLabel} id="landing-contents">
           <p className="v3-toc-title">{contents.label}</p>
           <ol className="v3-list-reset v3-toc c-toc">
             {contents.items.map((item, i) => (
@@ -84,6 +85,14 @@ function Hero({ locale }: { locale: Locale }) {
             ))}
           </ol>
         </nav>
+        <PageContents
+          sections={contents.items.map((item, i) => ({
+            id: contentsOrder[i] as string,
+            title: item.title,
+          }))}
+          label={contents.label}
+          after="landing-contents"
+        />
       </div>
     </section>
   );

@@ -340,7 +340,9 @@
   }
 
   /* ── Section index (long text pages, beside the article) ───────────────── */
+  /* One easing for the contents parts: quick out of the gate, soft landing. */
   .v3-sec-index-link {
+    position: relative;
     display: grid;
     grid-template-columns: 40px 1fr;
     align-items: baseline;
@@ -351,8 +353,20 @@
     line-height: 1.35;
     text-decoration: none;
     transition:
-      color 120ms ease,
-      border-color 120ms ease;
+      color 160ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* The ruler tick: it reaches out of the rule from the section being read. */
+  .v3-sec-index-link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    width: 0;
+    height: 2px;
+    background: var(--v3-accent);
+    transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .v3-sec-index-link:hover {
@@ -365,6 +379,270 @@
     border-left-color: var(--v3-accent);
     color: var(--v3-fg);
     font-weight: 600;
+  }
+
+  .v3-sec-index-link[aria-current="location"]::before {
+    width: 10px;
+  }
+
+  /* ── Reading progress (top edge) ───────────────────────────────────────── */
+  .v3-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 100;
+    height: 3px;
+    pointer-events: none;
+  }
+
+  .v3-progress > i {
+    display: block;
+    height: 100%;
+    background: var(--v3-accent);
+    transform-origin: left;
+    transition: transform 100ms linear;
+  }
+
+  /* ── Sticky contents: bar (below lg) and rail (lg up) ──────────────────── */
+  @keyframes v3-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes v3-slide-in {
+    from {
+      opacity: 0;
+      transform: translate(12px, -50%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  .v3-sec-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    border-top: 2px solid var(--v3-fg);
+    background: var(--v3-bg);
+    font-family: var(--f-mono);
+    animation: v3-rise 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* Room for the bar under the last line of the page. */
+  body:has(.v3-sec-bar) {
+    padding-bottom: 48px;
+  }
+
+  .v3-sec-bar-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 48px;
+  }
+
+  .v3-sec-bar-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--v3-fg);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .v3-sec-bar-toggle > :nth-child(2) {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .v3-sec-bar-top,
+  .v3-top {
+    border: 0;
+    background: var(--v3-bg);
+    color: var(--v3-fg);
+    font-family: var(--f-mono);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .v3-sec-bar-top {
+    width: 48px;
+    border-left: 2px solid var(--v3-fg);
+  }
+
+  .v3-sec-bar-top:hover,
+  .v3-top:hover {
+    background: var(--v3-fg);
+    color: var(--v3-bg);
+  }
+
+  /* The open list, unfolded upward from the bar, with the sidebar's links. */
+  .v3-sec-bar-panel {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    border-top: 2px solid var(--v3-fg);
+    background: var(--v3-bg);
+    font-family: var(--f-sans);
+  }
+
+  .v3-sec-bar-panel .v3-sec-index-link {
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .v3-sec-bar {
+      display: none;
+    }
+
+    body:has(.v3-sec-bar) {
+      padding-bottom: 0;
+    }
+  }
+
+  /* The rail is the section index's list folded to its rule and ticks. Every
+     row is a sidebar row; only the width changes. Folded it is lines only,
+     with no frame. Unfolded it is an opaque panel with room around the
+     title and the rows, and a hairline rather than a heavy border. It opens
+     after a short pause, so passing the mouse over the edge does not cover
+     the text, and the text fades in once the panel has room for it. */
+  .v3-rail {
+    position: fixed;
+    top: 50%;
+    right: 14px;
+    z-index: 60;
+    box-sizing: border-box;
+    /* Just the rule and its ticks: narrower than where the numbers start. */
+    width: 14px;
+    overflow: hidden;
+    padding: 14px 0;
+    background: var(--v3-bg);
+    font-family: var(--f-sans);
+    animation: v3-slide-in 240ms cubic-bezier(0.2, 0, 0, 1) both;
+    transition:
+      width 280ms cubic-bezier(0.2, 0, 0, 1),
+      padding 280ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 280ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (max-width: 1023px) {
+    .v3-rail {
+      display: none;
+    }
+  }
+
+  .v3-rail:hover,
+  .v3-rail:focus-within {
+    width: 21rem;
+    padding: 28px 32px 28px 28px;
+    box-shadow: 0 0 0 1px var(--v3-rule);
+    transition-delay: 160ms;
+  }
+
+  .v3-rail .v3-toc-title {
+    max-height: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition:
+      max-height 280ms cubic-bezier(0.2, 0, 0, 1),
+      margin 280ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .v3-rail:hover .v3-toc-title,
+  .v3-rail:focus-within .v3-toc-title {
+    max-height: 2rem;
+    margin-bottom: 20px;
+    opacity: 1;
+    transition-delay: 160ms, 160ms, 300ms;
+  }
+
+  /* Rows never wrap: a title wrapping in a half-open panel would make the
+     rail taller mid-transition than when open. A title too long for the open
+     panel is cut with an ellipsis instead. */
+  .v3-rail .v3-sec-index-link {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding-top: 9px;
+    padding-bottom: 9px;
+    white-space: nowrap;
+  }
+
+  .v3-rail .v3-sec-index-link > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .v3-rail .v3-sec-index-link > * {
+    opacity: 0;
+    transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .v3-rail:hover .v3-sec-index-link > *,
+  .v3-rail:focus-within .v3-sec-index-link > * {
+    opacity: 1;
+    transition-delay: 300ms;
+  }
+
+  /* Folded, every row still shows a tick on the rule, longer for the one being
+     read, so the rail reads as a ruler. */
+  .v3-rail .v3-sec-index-link::before {
+    width: 6px;
+    background: var(--v3-rule);
+  }
+
+  .v3-rail .v3-sec-index-link[aria-current="location"]::before {
+    width: 14px;
+    background: var(--v3-accent);
+  }
+
+  /* ── Back to top ───────────────────────────────────────────────────────── */
+  .v3-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--v3-fg);
+    animation: v3-rise 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* Pages with the section bar carry the way back to the top in the bar. */
+  @media (max-width: 1023px) {
+    body:has(.v3-sec-bar) .v3-top {
+      display: none;
+    }
   }
 
   /* ── Impact strip (home and CV) ────────────────────────────────────────── */

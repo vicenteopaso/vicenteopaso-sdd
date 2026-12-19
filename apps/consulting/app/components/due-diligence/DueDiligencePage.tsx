@@ -1,4 +1,5 @@
 import { type Locale, localizedPath } from "@opaso/i18n";
+import { PageContents } from "@opaso/ui";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -32,6 +33,21 @@ export function DueDiligencePage({ locale }: { locale: Locale }) {
 
   return (
     <div className="c-landing">
+      <PageContents
+        after="hero-heading"
+        sections={[
+          { id: ids.covers, title: copy.covers.heading },
+          { id: ids.outOfScope, title: copy.outOfScope.heading },
+          { id: ids.process, title: copy.process.heading },
+          { id: ids.price, title: copy.price.heading },
+          { id: ids.faq, title: copy.faq.heading },
+          {
+            id: ids.contact,
+            title:
+              `${copy.contact.heading.lead} ${copy.contact.heading.accent}`.trim(),
+          },
+        ]}
+      />
       <section className="v3-hero-section" aria-labelledby="hero-heading">
         <p className="v3-hero-label">{copy.hero.eyebrow}</p>
         <h1 id="hero-heading" className="v3-hero-h1">

@@ -17,8 +17,8 @@ export default defineConfig({
       // guards for a detached button.
       thresholds: {
         lines: 100,
-        statements: 98,
-        branches: 97,
+        statements: 99,
+        branches: 98,
         functions: 100,
         autoUpdate: (newThreshold: number) => Math.floor(newThreshold),
       },
