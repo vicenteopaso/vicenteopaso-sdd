@@ -204,6 +204,18 @@
     letter-spacing: 0.1em;
     color: var(--v3-fg);
     text-decoration: none;
+    transition: color 120ms ease;
+  }
+
+  .v3-exp-read:hover {
+    color: var(--v3-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Only rows with a link to follow get the tint. */
+  .v3-exp-row:has(.v3-exp-read):hover {
+    background: var(--v3-bg-soft);
   }
 
   /* ── What I Build ──────────────────────────────────────────────────────── */
@@ -319,6 +331,13 @@
     color: var(--v3-fg);
     letter-spacing: 0.06em;
     text-decoration: none;
+    transition: color 120ms ease;
+  }
+
+  .v3-build-link:hover {
+    color: var(--v3-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* ── Tech & Tools ──────────────────────────────────────────────────────── */
@@ -377,6 +396,7 @@
 
   .v3-contact-h {
     margin: 16px 0;
+    text-wrap: balance;
     font-family: var(--f-sans);
     font-size: 64px;
     font-weight: 800;
@@ -386,6 +406,7 @@
 
   .v3-contact-desc {
     max-width: 380px;
+    text-wrap: pretty;
     margin: 0;
     font-size: 14px;
     line-height: 1.7;
@@ -404,6 +425,7 @@
     min-height: 44px;
     padding: 13px 0;
     border-bottom: 1px solid var(--v3-rule);
+    transition: color 120ms ease;
     font-family: var(--f-mono);
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -414,7 +436,7 @@
   .v3-contact-link-arrow {
     font-size: 14px;
     color: var(--v3-accent-text);
-    transition: transform 0.15s ease;
+    transition: transform 120ms ease;
   }
 
   .v3-contact-link:hover {

@@ -63,11 +63,22 @@
     color: var(--v3-muted);
   }
 
+  /* The underline slot is always there (transparent), so the current page's
+     underline and a hovered link's never move the text. */
   .v3-nav-link {
     padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
     color: inherit;
     font-weight: 400;
     text-decoration: none;
+    transition:
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .v3-nav-link:hover {
+    border-bottom-color: var(--v3-muted);
+    color: var(--v3-fg);
   }
 
   .v3-nav-link[aria-current="page"] {
@@ -105,6 +116,16 @@
     font-size: 11px;
     letter-spacing: 0.12em;
     cursor: pointer;
+    transition: color 120ms ease;
+  }
+
+  .v3-nav-btn:hover {
+    color: var(--v3-fg);
+  }
+
+  .v3-nav-btn:focus-visible {
+    outline: 2px solid var(--v3-fg);
+    outline-offset: 2px;
   }
 
   .v3-nav-theme-btn {
@@ -122,6 +143,7 @@
     min-height: 24px;
     color: var(--v3-muted);
     text-decoration: none;
+    transition: color 120ms ease;
   }
 
   .v3-nav-icon-link:hover {
@@ -161,6 +183,9 @@
     text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   .v3-contrast-toggle:hover {

@@ -5,8 +5,6 @@ import { type LegalSlug, loadLegalPage } from "@opaso/legal";
 import { MarkdownArticle } from "@opaso/ui/markdown";
 import type { Metadata } from "next";
 
-import { dmSans } from "@/app/fonts/dm-sans";
-
 /**
  * The legal pages on consulting.opa.so's own domain (OPA-05). The text is
  * @opaso/legal's and the renderer @opaso/ui's, the same opa.so uses. The canonical URL is opa.so's copy, so search engines
@@ -47,9 +45,8 @@ export function LegalPage({
   const { data, content } = loadLegalPage(locale, slug);
   return (
     // The renderer opa.so's legal pages use (@opaso/ui/markdown), so both
-    // sites show them alike; styles/legal.css adds what this site's base
-    // styles lack (the heading font).
-    <div className={`c-legal ${dmSans.variable}`}>
+    // sites show them alike; styles/legal.css sets only the page frame.
+    <div className="c-legal">
       <MarkdownArticle
         title={data.title}
         description={withDescription.has(slug) ? data.description : undefined}

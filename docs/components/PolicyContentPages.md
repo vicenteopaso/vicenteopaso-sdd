@@ -7,7 +7,7 @@ The Privacy Policy, Cookie Policy, Accessibility statement and Technical Governa
 - opa.so: `https://opa.so/{locale}/cookie-policy`.
 - consulting.opa.so: `https://consulting.opa.so/{locale}/cookie-policy`. Its pages name opa.so's copy as canonical, so search engines index one of the two.
 
-Both sites render the pages through one component, `MarkdownArticle` from `@opaso/ui/markdown`, so they share layout, spacing and type. consulting.opa.so adds what opa.so's globals give it for free: the typography plugin and an `@source` for the shared file (`apps/consulting/styles/globals.css`), opa.so's base element styles and its `p-8` page frame scoped to `.c-legal` (`apps/consulting/styles/legal.css`), and DM Sans for headings, loaded from the font files in `packages/ui/src/fonts` that opa.so also uses.
+Both sites render the pages through one component, `MarkdownArticle` from `@opaso/ui/markdown`, so they share layout, spacing and type. consulting.opa.so adds the typography plugin and an `@source` for the shared file (`apps/consulting/styles/globals.css`) and opa.so's `p-8` page frame scoped to `.c-legal` (`apps/consulting/styles/legal.css`). The type is the v3 system: Inter 800 headings with a 2px rule above each section, 15px body text on a 46rem measure, mono table headers. Pages with three or more `##` sections also get a sticky section index beside the text from the `lg` breakpoint up (`SectionIndex` in `@opaso/ui`; the active section is marked, as in the nav). Narrower screens show the text alone.
 
 A change to the markdown marks both apps affected, so both redeploy. Links inside the markdown are root-relative only between the four legal pages (both sites serve them); any other link is absolute. `packages/legal/test/legal.test.ts` enforces that.
 
