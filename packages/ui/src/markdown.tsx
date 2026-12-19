@@ -89,12 +89,17 @@ function headingText(line: string): string {
 }
 
 function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return (
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      // Runs of other characters become one hyphen, so at most one can be left
+      // at each end.
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-/, "")
+      .replace(/-$/, "")
+  );
 }
 
 /**
