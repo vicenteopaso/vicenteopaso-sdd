@@ -258,6 +258,8 @@ describe("markdownSections", () => {
           "## [Cookies](https://x.test) **used**",
           "## Información básica",
           "## ***",
+          "## Closed heading ##",
+          "## C#",
         ].join("\n"),
       ),
     ).toEqual([
@@ -265,6 +267,8 @@ describe("markdownSections", () => {
       { id: "cookies-used", title: "Cookies used" },
       { id: "informacion-basica-2", title: "Información básica" },
       { id: "section", title: "" },
+      { id: "closed-heading", title: "Closed heading" },
+      { id: "c", title: "C#" },
     ]);
   });
 });

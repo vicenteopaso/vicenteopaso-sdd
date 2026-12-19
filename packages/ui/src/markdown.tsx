@@ -67,9 +67,25 @@ export function headerText(node: HastNode | undefined): string {
 /** A heading's text without its inline markdown: `code`, **bold**, [links](url). */
 function plainText(markdown: string): string {
   return markdown
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^[\]]*)\]\([^()]*\)/g, "$1")
     .replace(/[`*_]/g, "")
     .trim();
+}
+
+/**
+ * The text of a "## Heading" line, without the marker and without an optional
+ * closing "##" (only when set off by a space, so "## C#" keeps its "#").
+ * Plain string scans rather than a trailing-whitespace regex, which backtracks
+ * quadratically on long runs of spaces.
+ */
+function headingText(line: string): string {
+  let text = line.replace(/^##\s+/, "").trimEnd();
+  let end = text.length;
+  while (text.charAt(end - 1) === "#") end -= 1;
+  if (end < text.length && /\s/.test(text.charAt(end - 1))) {
+    text = text.slice(0, end).trimEnd();
+  }
+  return text;
 }
 
 function slugify(text: string): string {
@@ -96,9 +112,7 @@ export function markdownSections(markdown: string): SectionLink[] {
       continue;
     }
     if (inFence || !/^##\s+\S/.test(line)) continue;
-    const title = plainText(
-      line.replace(/^##\s+/, "").replace(/\s*#*\s*$/, ""),
-    );
+    const title = plainText(headingText(line));
     const base = slugify(title) || "section";
     let id = base;
     for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
