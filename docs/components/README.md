@@ -11,6 +11,7 @@ consulting.opa.so's own components (`apps/consulting/app/components/`: `Consulti
 - **[BrutalistNav](./BrutalistNav.md)** - Primary site navigation: logo, nav links, High Contrast toggle, locale toggle, theme toggle
 - **[ContrastToggle](./ContrastToggle.md)** (`@opaso/ui`) - High Contrast switch in the nav; the WCAG G174 control for the deeper default reds
 - **[BrutalistFooter](./BrutalistFooter.md)** - Primary site footer with locale-prefixed policy links
+- **[Sticky contents and back to top](./StickyContents.md)** - Section index, reading progress, mobile bar, rail and back-to-top button
 
 ### UI Components
 

@@ -278,7 +278,9 @@ describe("MarkdownArticle section index", () => {
 
   it("lists three or more sections and gives each heading its id", () => {
     render(<MarkdownArticle title="Policy">{long}</MarkdownArticle>);
-    const nav = screen.getByRole("navigation", { name: "CONTENTS" });
+    // The sidebar (lg up) and the bottom bar (below lg) are both in the DOM;
+    // the stylesheet shows one. The sidebar is the first.
+    const [nav] = screen.getAllByRole("navigation", { name: "CONTENTS" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "#one",
@@ -302,6 +304,14 @@ describe("MarkdownArticle section index", () => {
     expect(screen.getByRole("link", { name: /One/ })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("adds the reading progress bar and the mobile section bar", () => {
+    const { container } = render(
+      <MarkdownArticle title="Policy">{long}</MarkdownArticle>,
+    );
+    expect(container.querySelector(".v3-progress")).toBeInTheDocument();
+    expect(container.querySelector(".v3-sec-bar")).toBeInTheDocument();
   });
 
   it("leaves short pages without an index", () => {

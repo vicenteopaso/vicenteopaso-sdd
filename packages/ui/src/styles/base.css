@@ -340,7 +340,9 @@
   }
 
   /* ── Section index (long text pages, beside the article) ───────────────── */
+  /* Motion is stepped, like a gauge: four hard frames, never an ease. */
   .v3-sec-index-link {
+    position: relative;
     display: grid;
     grid-template-columns: 40px 1fr;
     align-items: baseline;
@@ -351,8 +353,20 @@
     line-height: 1.35;
     text-decoration: none;
     transition:
-      color 120ms ease,
-      border-color 120ms ease;
+      color 120ms steps(4),
+      border-color 120ms steps(4);
+  }
+
+  /* The ruler tick: it reaches out of the rule from the section being read. */
+  .v3-sec-index-link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    width: 0;
+    height: 2px;
+    background: var(--v3-accent);
+    transition: width 120ms steps(4);
   }
 
   .v3-sec-index-link:hover {
@@ -365,6 +379,244 @@
     border-left-color: var(--v3-accent);
     color: var(--v3-fg);
     font-weight: 600;
+  }
+
+  .v3-sec-index-link[aria-current="location"]::before {
+    width: 10px;
+  }
+
+  /* ── Reading progress (top edge) ───────────────────────────────────────── */
+  .v3-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 100;
+    height: 3px;
+    pointer-events: none;
+  }
+
+  .v3-progress > i {
+    display: block;
+    height: 100%;
+    background: var(--v3-accent);
+    transform-origin: left;
+    transition: transform 120ms steps(4);
+  }
+
+  /* ── Sticky contents: bar (below lg) and rail (lg up) ──────────────────── */
+  @keyframes v3-step-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes v3-step-left {
+    from {
+      opacity: 0;
+      transform: translate(12px, -50%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  .v3-sec-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    border-top: 2px solid var(--v3-fg);
+    background: var(--v3-bg);
+    font-family: var(--f-mono);
+    animation: v3-step-up 160ms steps(4) both;
+  }
+
+  /* Room for the bar under the last line of the page. */
+  body:has(.v3-sec-bar) {
+    padding-bottom: 48px;
+  }
+
+  .v3-sec-bar-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 48px;
+  }
+
+  .v3-sec-bar-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--v3-fg);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .v3-sec-bar-toggle > :nth-child(2) {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .v3-sec-bar-top,
+  .v3-top {
+    border: 0;
+    background: var(--v3-bg);
+    color: var(--v3-fg);
+    font-family: var(--f-mono);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .v3-sec-bar-top {
+    width: 48px;
+    border-left: 2px solid var(--v3-fg);
+  }
+
+  .v3-sec-bar-top:hover,
+  .v3-top:hover {
+    background: var(--v3-fg);
+    color: var(--v3-bg);
+  }
+
+  /* The open list, unfolded upward from the bar, with the sidebar's links. */
+  .v3-sec-bar-panel {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    border-top: 2px solid var(--v3-fg);
+    background: var(--v3-bg);
+    font-family: var(--f-sans);
+  }
+
+  .v3-sec-bar-panel .v3-sec-index-link {
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .v3-sec-bar {
+      display: none;
+    }
+
+    body:has(.v3-sec-bar) {
+      padding-bottom: 0;
+    }
+  }
+
+  .v3-rail {
+    position: fixed;
+    top: 50%;
+    right: 12px;
+    z-index: 60;
+    padding: 6px 0;
+    border: 2px solid transparent;
+    background: var(--v3-bg);
+    font-family: var(--f-mono);
+    animation: v3-step-left 160ms steps(4) both;
+  }
+
+  @media (max-width: 1023px) {
+    .v3-rail {
+      display: none;
+    }
+  }
+
+  /* Hovering or focusing the rail unfolds the titles over the page. */
+  .v3-rail:hover,
+  .v3-rail:focus-within {
+    border-color: var(--v3-fg);
+  }
+
+  .v3-rail-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 28px;
+    padding: 0 6px;
+    color: var(--v3-muted);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .v3-rail-text {
+    display: flex;
+    gap: 10px;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition:
+      max-width 160ms steps(4),
+      opacity 160ms steps(4);
+  }
+
+  .v3-rail:hover .v3-rail-text,
+  .v3-rail:focus-within .v3-rail-text {
+    max-width: 18rem;
+    margin-right: 12px;
+    opacity: 1;
+  }
+
+  .v3-rail-tick {
+    width: 10px;
+    height: 2px;
+    background: currentColor;
+    transition: width 120ms steps(4);
+  }
+
+  .v3-rail-link:hover,
+  .v3-rail-link[aria-current="location"] {
+    color: var(--v3-fg);
+  }
+
+  .v3-rail-link[aria-current="location"] .v3-rail-tick {
+    width: 26px;
+    background: var(--v3-accent);
+  }
+
+  /* ── Back to top ───────────────────────────────────────────────────────── */
+  .v3-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--v3-fg);
+    animation: v3-step-up 160ms steps(4) both;
+  }
+
+  /* Pages with the section bar carry the way back to the top in the bar. */
+  @media (max-width: 1023px) {
+    body:has(.v3-sec-bar) .v3-top {
+      display: none;
+    }
   }
 
   /* ── Impact strip (home and CV) ────────────────────────────────────────── */

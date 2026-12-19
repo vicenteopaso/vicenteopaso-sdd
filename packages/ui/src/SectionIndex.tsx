@@ -8,7 +8,7 @@ export interface SectionLink {
   title: string;
 }
 
-const labels = { en: "CONTENTS", es: "CONTENIDO" } as const;
+export const contentsLabels = { en: "CONTENTS", es: "CONTENIDO" } as const;
 
 /**
  * The sections of a long page, as a sticky list beside it, with the one being
@@ -23,8 +23,8 @@ export function SectionIndex({
   const { locale } = useLocale();
   const active = useActiveSection(sections.map((section) => section.id));
   return (
-    <nav aria-label={labels[locale]} className="v3-sec-index">
-      <div className="v3-toc-title">{labels[locale]} ----</div>
+    <nav aria-label={contentsLabels[locale]} className="v3-sec-index">
+      <div className="v3-toc-title">{contentsLabels[locale]} ----</div>
       <ol className="v3-list-reset">
         {sections.map((section, index) => (
           <li key={section.id}>
