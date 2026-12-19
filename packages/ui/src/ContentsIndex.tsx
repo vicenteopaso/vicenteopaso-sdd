@@ -1,7 +1,6 @@
 "use client";
 
-import { SectionBar, SectionRail } from "./StickyContents";
-import { useElementPassed } from "./useScroll";
+import { PageContents } from "./PageContents";
 
 export interface ContentsEntry {
   /** Section number, shown as §NN. */
@@ -34,7 +33,6 @@ export function ContentsIndex({
   strongSubtitles = false,
   id = "contents",
 }: ContentsIndexProps) {
-  const passed = useElementPassed(id);
   const sections = entries.map((entry) => ({ id: entry.id, title: entry.t }));
   const subClassName = strongSubtitles
     ? "v3-cv-toc-sub v3-toc-sub-strong"
@@ -54,8 +52,7 @@ export function ContentsIndex({
           </a>
         ))}
       </div>
-      <SectionRail sections={sections} label={title} show={passed} />
-      <SectionBar sections={sections} label={title} show={passed} />
+      <PageContents sections={sections} label={title} after={id} />
     </>
   );
 }

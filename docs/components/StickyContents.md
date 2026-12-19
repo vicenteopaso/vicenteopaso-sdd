@@ -18,6 +18,7 @@ How a reader keeps their place on a long page. One set of parts in `@opaso/ui`, 
 
 - Text pages (privacy, cookies, accessibility, governance): the sidebar is the index. Below lg the bar appears once the first section is being read.
 - Pages with an inline contents list (home, CV, consulting landing): `ContentsIndex` watches its own list (`id`, default `contents`). Once it has scrolled up under the sticky header, the rail (lg+) or the bar (below lg) takes over. Never two indexes in view at once.
+- Pages with sections but no inline list render `PageContents` directly, naming the element to follow: consulting.opa.so's landing page (its own hand-built list, `landing-contents`) and due-diligence page (the hero heading). `ContentsIndex` uses the same component for its list.
 - `useElementPassed` ignores an element with no layout, so server renders and jsdom never count as "scrolled away".
 
 ## Accessibility

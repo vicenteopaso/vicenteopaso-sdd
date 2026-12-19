@@ -3,6 +3,7 @@ export { ContrastToggle } from "./ContrastToggle";
 export { ContrastIcon, type IconProps } from "./icons";
 export { LanguageSwitch } from "./LanguageSwitch";
 export { LocaleProvider, useLocale } from "./LocaleProvider";
+export { PageContents } from "./PageContents";
 export { SecHead } from "./SecHead";
 export { type FooterLink, SiteFooter } from "./SiteFooter";
 export { type HeaderLink, SiteHeader } from "./SiteHeader";

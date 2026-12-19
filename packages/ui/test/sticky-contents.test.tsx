@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContentsIndex, SiteFooter } from "../src";
 import { BackToTop } from "../src/BackToTop";
 import { LocaleProvider } from "../src/LocaleProvider";
+import { PageContents } from "../src/PageContents";
 import { ReadingProgress } from "../src/ReadingProgress";
 import { scrollToTop } from "../src/scrollToTop";
 import { SiteHeader } from "../src/SiteHeader";
@@ -451,5 +452,28 @@ describe("ContentsIndex sticky index", () => {
       <ContentsIndex title="Contents" entries={entries} id="toc" />,
     );
     expect(container.querySelector("#toc")).toHaveClass("v3-toc");
+  });
+});
+
+describe("PageContents", () => {
+  it("shows the rail and the bar once the element it follows has scrolled away", () => {
+    sections({ hero: 300, a: 700, b: 1700 });
+    page(10_000, 0);
+    const { container } = render(
+      <PageContents
+        after="hero"
+        sections={[
+          { id: "a", title: "Alpha" },
+          { id: "b", title: "Beta" },
+        ]}
+      />,
+    );
+    expect(container.querySelector(".v3-rail")).toBeNull();
+    expect(container.querySelector(".v3-sec-bar")).toBeNull();
+
+    tops.hero = -400;
+    page(10_000, 900);
+    expect(container.querySelector(".v3-rail")).toBeInTheDocument();
+    expect(container.querySelector(".v3-sec-bar")).toBeInTheDocument();
   });
 });
