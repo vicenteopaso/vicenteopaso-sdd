@@ -339,6 +339,34 @@
     transform: translateY(2px);
   }
 
+  /* ── Section index (long text pages, beside the article) ───────────────── */
+  .v3-sec-index-link {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: baseline;
+    padding: 7px 0 7px 12px;
+    border-left: 2px solid var(--v3-rule);
+    color: var(--v3-muted);
+    font-size: 13px;
+    line-height: 1.35;
+    text-decoration: none;
+    transition:
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .v3-sec-index-link:hover {
+    border-left-color: var(--v3-muted);
+    color: var(--v3-fg);
+  }
+
+  /* The section being read: the same marker as the nav's current link. */
+  .v3-sec-index-link[aria-current="location"] {
+    border-left-color: var(--v3-accent);
+    color: var(--v3-fg);
+    font-weight: 600;
+  }
+
   /* ── Impact strip (home and CV) ────────────────────────────────────────── */
   .v3-impact {
     border-bottom: 2px solid var(--v3-fg);

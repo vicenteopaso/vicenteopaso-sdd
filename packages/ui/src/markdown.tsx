@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { Components, UrlTransform } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+import { SectionIndex, type SectionLink } from "./SectionIndex";
 
 /**
  * remark plugins for markdown content pages. GitHub-flavoured markdown turns
@@ -62,18 +64,68 @@ export function headerText(node: HastNode | undefined): string {
  * - Strong/bold text
  * - Horizontal rules
  */
-// react-markdown passes its hast `node` to every component. It is pulled out
-// of the rest props below so it is never spread onto DOM elements (where it
-// rendered as node="[object Object]").
-export const markdownComponents: Components = {
-  h2: ({ node: _node, children, ...props }) => (
+/** A heading's text without its inline markdown: `code`, **bold**, [links](url). */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_]/g, "")
+    .trim();
+}
+
+function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The "##" headings of a markdown page, in order, each with a unique id
+ * (headings inside code fences do not count). The page's section index lists
+ * them and the renderer gives each h2 its id.
+ */
+export function markdownSections(markdown: string): SectionLink[] {
+  const sections: SectionLink[] = [];
+  const used = new Set<string>();
+  let inFence = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence || !/^##\s+\S/.test(line)) continue;
+    const title = plainText(
+      line.replace(/^##\s+/, "").replace(/\s*#*\s*$/, ""),
+    );
+    const base = slugify(title) || "section";
+    let id = base;
+    for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
+    used.add(id);
+    sections.push({ id, title });
+  }
+  return sections;
+}
+
+type HeadingProps = ComponentPropsWithoutRef<"h2"> & { node?: unknown };
+
+function SectionHeading({ node: _node, children, ...props }: HeadingProps) {
+  return (
     <h2
       className="mt-12 mb-4 border-t-2 border-[color:var(--v3-fg)] pt-4 font-[family-name:var(--f-sans)] text-[1.625rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance text-[color:var(--v3-fg)]"
       {...props}
     >
       {children}
     </h2>
-  ),
+  );
+}
+
+// react-markdown passes its hast `node` to every component. It is pulled out
+// of the rest props below so it is never spread onto DOM elements (where it
+// rendered as node="[object Object]").
+export const markdownComponents: Components = {
+  h2: SectionHeading,
   h3: ({ node: _node, children, ...props }) => (
     <h3
       className="mt-8 mb-2 font-[family-name:var(--f-sans)] text-lg font-bold leading-tight tracking-[-0.015em] text-[color:var(--v3-fg)]"
@@ -217,6 +269,8 @@ export const markdownComponents: Components = {
 // Whole class lists, never assembled from fragments: each app's Tailwind
 // finds them by scanning this file's text, and misses a class glued to a
 // template expression.
+/** Pages with fewer sections than this are short enough to go without an index. */
+const minSectionsForIndex = 3;
 const articleSpacing = "space-y-8";
 // The first section heading sits under the header's own rule: no second one.
 const policyProse =
@@ -237,6 +291,26 @@ export function MarkdownArticle({
   urlTransform?: UrlTransform;
   children: string;
 }) {
+  const sections = markdownSections(children);
+  // The renderer meets the h2s in the order markdownSections found them.
+  let nextHeading = 0;
+  const components: Components = {
+    ...markdownComponents,
+    h2: (props: HeadingProps) => (
+      <SectionHeading {...props} id={sections[nextHeading++]?.id} />
+    ),
+  };
+  const body = (
+    <div className={description ? statementProse : policyProse}>
+      <ReactMarkdown
+        components={components}
+        remarkPlugins={markdownRemarkPlugins}
+        urlTransform={urlTransform}
+      >
+        {children}
+      </ReactMarkdown>
+    </div>
+  );
   return (
     <article className={articleSpacing}>
       <header className="border-b-2 border-[color:var(--v3-fg)] pb-8">
@@ -249,15 +323,20 @@ export function MarkdownArticle({
           </p>
         )}
       </header>
-      <div className={description ? statementProse : policyProse}>
-        <ReactMarkdown
-          components={markdownComponents}
-          remarkPlugins={markdownRemarkPlugins}
-          urlTransform={urlTransform}
-        >
-          {children}
-        </ReactMarkdown>
-      </div>
+      {sections.length >= minSectionsForIndex ? (
+        // The text keeps its 46rem measure; the index fills the space beside
+        // it from lg up, and stays in view while the page scrolls.
+        <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_15rem] lg:justify-between lg:gap-16">
+          {body}
+          <div className="hidden lg:block">
+            <div className="sticky top-24">
+              <SectionIndex sections={sections} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        body
+      )}
     </article>
   );
 }

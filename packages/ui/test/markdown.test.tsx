@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import ReactMarkdown from "react-markdown";
 import { describe, expect, it } from "vitest";
 
@@ -8,6 +8,7 @@ import {
   MarkdownArticle,
   markdownComponents,
   markdownRemarkPlugins,
+  markdownSections,
 } from "../src/markdown";
 
 describe("markdownComponents", () => {
@@ -241,5 +242,70 @@ describe("displayUrl", () => {
     );
     const link = screen.getByRole("link", { name: "cal.com/privacy" });
     expect(link).toHaveAttribute("href", "https://cal.com/privacy");
+  });
+});
+
+describe("markdownSections", () => {
+  it("lists the ## headings with unique ids and plain titles", () => {
+    expect(
+      markdownSections(
+        [
+          "## Información `básica`",
+          "### Not a section",
+          "```",
+          "## inside a fence",
+          "```",
+          "## [Cookies](https://x.test) **used**",
+          "## Información básica",
+          "## ***",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      { id: "informacion-basica", title: "Información básica" },
+      { id: "cookies-used", title: "Cookies used" },
+      { id: "informacion-basica-2", title: "Información básica" },
+      { id: "section", title: "" },
+    ]);
+  });
+});
+
+describe("MarkdownArticle section index", () => {
+  const long = "## One\n\na\n\n## Two\n\nb\n\n## Three\n\nc";
+
+  it("lists three or more sections and gives each heading its id", () => {
+    render(<MarkdownArticle title="Policy">{long}</MarkdownArticle>);
+    const nav = screen.getByRole("navigation", { name: "CONTENTS" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "#one",
+      "#two",
+      "#three",
+    ]);
+    expect(within(nav).getByText("§02")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Two" }),
+    ).toHaveAttribute("id", "two");
+  });
+
+  it("marks the section being read", () => {
+    render(<MarkdownArticle title="Policy">{long}</MarkdownArticle>);
+    // jsdom has no layout, so the page counts as scrolled to the bottom:
+    // the last section is the one being read.
+    expect(screen.getByRole("link", { name: /Three/ })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(screen.getByRole("link", { name: /One/ })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("leaves short pages without an index", () => {
+    render(
+      <MarkdownArticle title="Short">
+        {"## One\n\na\n\n## Two\n\nb"}
+      </MarkdownArticle>,
+    );
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 });
