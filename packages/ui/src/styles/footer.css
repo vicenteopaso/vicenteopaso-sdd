@@ -29,14 +29,14 @@
     color: var(--v3-muted);
   }
 
-  /* Theme red, sized up from the 10px tagline so the glyph reads as a heart.
+  /* Theme red, sized up from the 10px tagline (2.4x) so the heart is not lost in the copy.
      --v3-accent meets 3:1 (SC 1.4.11) on --v3-bg in every theme. Stays
      inline (not inline-block) so the non-breaking space before it holds and
      it never wraps away from the last word. */
   .v3-footer-heart {
-    font-size: 14px;
-    line-height: 1;
-    vertical-align: -1px;
+    font-size: 24px;
+    line-height: 0; /* the larger glyph must not grow the footer row */
+    vertical-align: -3px;
     color: var(--v3-accent);
   }
 

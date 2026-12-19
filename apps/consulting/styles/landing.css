@@ -511,6 +511,10 @@
     text-underline-offset: 2px;
   }
 
+  .c-partner-note a:hover {
+    text-decoration-thickness: 2px;
+  }
+
   .c-partner-note {
     max-width: 520px;
     margin: 20px 0 0;
@@ -528,7 +532,7 @@
     font-size: 13px;
   }
 
-  .c-contact-links a:not(.v3-btn) {
+  .c-contact-links :where(a:not(.v3-btn)) {
     color: var(--v3-fg);
   }
 
