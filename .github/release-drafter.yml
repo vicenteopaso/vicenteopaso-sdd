@@ -11,7 +11,7 @@ categories:
   - title: "Maintenance"
     labels: ["chore", "refactor", "dependencies"]
 
-change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) by @$CHANGE_AUTHOR"
 exclude-labels: ["skip-changelog"]
 
 version-resolver:
