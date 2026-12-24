@@ -51,6 +51,7 @@ This document captures the engineering intent for this repository. It is a **nor
 - Prettier formatting enforced.
 - TypeScript end-to-end (TS/TSX only).
 - Strict TypeScript mode.
+- TypeScript 7 type-checks (`tsc`, from the `@typescript/native` alias). The `typescript` package name is aliased to `@typescript/typescript6`, because `typescript-eslint` and `next build` need the TypeScript 6 API. Remove both aliases once those tools support TypeScript 7.
 - Absolute imports and path aliases for core modules.
 - Modular architecture directories:
   - `app/`

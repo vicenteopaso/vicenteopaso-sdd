@@ -41,11 +41,11 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "husky": "^9.1.7",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
-    "turbo": "^2.11.14",
-    "typescript": "^7.1.2"
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
