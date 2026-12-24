@@ -45,7 +45,7 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
-    "typescript": "^6.0.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
