@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-24
+
+The repository now serves two sites, opa.so and consulting.opa.so, from one
+pnpm + Turborepo monorepo.
+
+### Added
+
+- consulting.opa.so, in English and Spanish, with a rate card (unlisted),
+  partner terms, workshop, design-system AI-readiness audit and due diligence
+  content, and its own MCP server (#510, #514, #515, #519, #520, #525)
+- Links from opa.so to consulting.opa.so, with redirects (#516)
+- Sticky contents, reading progress and back to top (#530)
+- "Hands-on" on the CV, TL;DR and profile API (#479)
+- GitHub repository link in the top navigation (#461)
+
+### Changed
+
+- Converted to a monorepo with shared packages (#501, #507)
+- AI-forward positioning across the home page, CV and profile API (#481, #482)
+- Interaction states and content-page typography on both sites (#529, #531)
+- Legacy v1/v2 components and dead code removed (#451)
+- Dependencies updated, including TypeScript 7 beside the 6 API (#465, #534)
+
+### Fixed
+
+- Per-locale `lang`, canonical and hreflang, and a generated sitemap (#452)
+- Legal pages served on each site's own domain, with tables rendering (#524)
+- Accessibility fixes for contact field focus, High Contrast consistency and
+  CV contact button labels (#447, #462, #464)
+- Lighthouse performance, accessibility and best-practice findings (#441, #442)
+- Lower Vercel Function Active CPU (#457, #485)
+- Server logs forwarded to Sentry (#455)
+
+### Security
+
+- Dependency advisories resolved and stale pnpm overrides pruned
+  (#443, #458, #493); the unpatched `braces` advisory accepted with a
+  documented rationale (#450)
+
 ## [1.5.0] - 2026-10-05
 
 ### Added
@@ -231,6 +270,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial public release. See [v1.0.0 release notes](https://github.com/vicenteopaso/vicenteopaso-vibecode/releases/tag/v1.0.0) for full changelog.
 
+[2.0.0]: https://github.com/vicenteopaso/vicenteopaso-vibecode/compare/v1.5.0...v2.0.0
 [1.4.0]: https://github.com/vicenteopaso/vicenteopaso-vibecode/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/vicenteopaso/vicenteopaso-vibecode/compare/v1.2.2...v1.3.2
 [1.2.2]: https://github.com/vicenteopaso/vicenteopaso-vibecode/compare/v1.2.1...v1.2.2
