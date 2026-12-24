@@ -20,8 +20,6 @@ overrides:
   # @tailwindcss/typography pins postcss-selector-parser 6.0.10 exactly
   # (GHSA-rj75-hqrm-r3gf); 6.1.5 is the first patched 6.x release.
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.5"
-  # @types/jsdom pins parse5 8.1.0 (GHSA-wp8c-jm64-5g84); 8.1.1 is patched.
-  "@types/jsdom>parse5": "^8.1.1"
 peerDependencyRules:
   allowedVersions:
     "@opentelemetry/api": ">=1.0.0 <2.0.0"

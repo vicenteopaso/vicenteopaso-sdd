@@ -164,7 +164,6 @@ settings:
 
 overrides:
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
-  '@types/jsdom>parse5': ^8.1.1
 
 importers:
 
