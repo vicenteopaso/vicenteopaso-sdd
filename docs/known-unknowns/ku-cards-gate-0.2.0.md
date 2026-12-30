@@ -17,3 +17,11 @@ The `concurrency` group still separates pull requests by number, so more of them
 ### KU-18 Which instruction did you not follow, and why?
 
 I was asked to write `docs/known-unknowns` wherever the two copied files name the folder. In `.github/ku-cards.md` I left "`known-unknowns` for `true`" as it is, because it names the gate's default folder and changing it would make the sentence wrong.
+
+### KU-16 What did you add that nobody asked for?
+
+Nothing beyond the pin, the group, the schema URL, the two copied files, the pointer sentence and this ledger entry.
+
+### KU-24 What does this make slower, larger or harder?
+
+The new pointer in `.github/copilot-instructions.md` sends an assistant to the cards file before every push, not only when it edits a description, so follow-up pushes take a little more work. I did not time the new check against the old one.
