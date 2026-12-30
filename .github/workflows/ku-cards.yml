@@ -1,0 +1,24 @@
+name: Known unknowns
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read # settings, and files too large for a diff
+  pull-requests: write # the comment
+
+concurrency:
+  group: ku-cards-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ku-cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No checkout: the gate reads the diff through the API and never runs code from the pull request.
+      # Pin this to the commit of the release you reviewed.
+      - uses: vicenteopaso/ku-cards-gate@516b7a6e78f8dc0e9b6a1c805f393cfbeff1cc7b # v0.2.0
+        with:
+          mode: block # or "advise"

@@ -98,3 +98,7 @@ For any uncertainty, consult the docs below or escalate for human review. If you
 - [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) – System architecture and flows
 - [docs/ENGINEERING_STANDARDS.md](../docs/ENGINEERING_STANDARDS.md) – Quality and code standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) – Workflow and commands
+
+## Pull requests
+
+Before you open a pull request or push to one, open `.github/ku-cards.md` and follow it.
