@@ -12,4 +12,4 @@ The lockfile. Git merged the two Dependabot versions of `pnpm-lock.yaml` without
 
 ### KU-21 What did you try that did not work?
 
-Adding the minimatch update to the Dependabot branch of 541 was stopped by my local git hook, because that branch was behind the base branch, so this went into a new branch. `pnpm audit` also did not come back clean: it flags js-yaml 3.15.2, which this change leaves as it was.
+Adding the minimatch update to the Dependabot branch of 541 was stopped by my local git hook, because that branch was behind the base branch, so this went into a new branch. `pnpm audit` also did not come back clean at first: it flagged js-yaml 3.15.2, so the lockfile now takes 3.15.3 and `glob` 14.0.9. One moderate `glob` finding remains, patched only in a new major version.
