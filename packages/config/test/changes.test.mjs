@@ -22,6 +22,12 @@ describe("hasCodeChanges", () => {
     ).toBe(false);
   });
 
+  it("counts the answers in the KU Cards ledger as documentation", () => {
+    expect(
+      hasCodeChanges(["docs/ARCHITECTURE.md", "known-unknowns/1-x.md"]),
+    ).toBe(false);
+  });
+
   it("is true when site content changed, even though it is markdown", () => {
     expect(hasCodeChanges(["apps/opa-so/content/en/about.md"])).toBe(true);
   });
@@ -34,6 +40,7 @@ describe("hasCodeChanges", () => {
       "pnpm-lock.yaml",
       "turbo.json",
       "docs-site/index.ts",
+      "known-unknowns/report.mjs",
     ]) {
       expect(hasCodeChanges(["docs/README.md", file]), file).toBe(true);
     }

@@ -18,6 +18,7 @@ export const DOCS_ONLY_PATTERNS = [
   /^(apps|packages)\/[^/]+\/(README|CHANGELOG)\.md$/,
   /^\.github\/[^/]+\.md$/, // PR template, Copilot instructions
   /^\.github\/ISSUE_TEMPLATE\//,
+  /^known-unknowns\/.+\.md$/, // KU Cards ledger: a PR's answers about itself
   /^LICENSE$/,
   /^LICENSE\.[a-z]+$/,
 ];
