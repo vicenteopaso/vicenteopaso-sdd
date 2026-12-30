@@ -9,7 +9,7 @@ permissions:
   pull-requests: write # the comment
 
 concurrency:
-  group: ku-cards-${{ github.event.pull_request.number }}
+  group: ku-cards-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,6 +19,6 @@ jobs:
     steps:
       # No checkout: the gate reads the diff through the API and never runs code from the pull request.
       # Pin this to the commit of the release you reviewed.
-      - uses: vicenteopaso/ku-cards-gate@ac73818982ed6aee696e8933f79d98d711161051 # v0.1.0
+      - uses: vicenteopaso/ku-cards-gate@516b7a6e78f8dc0e9b6a1c805f393cfbeff1cc7b # v0.2.0
         with:
           mode: block # or "advise"
