@@ -36,8 +36,8 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-security": "^4.2.1",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "globals": "^17.15.0",
-    "typescript-eslint": "^8.76.0"
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.77.0"
   },
   "peerDependencies": {
     "@playwright/test": "^1.66.1",
