@@ -11,7 +11,7 @@
     so this template is always applied.
 -->
 
-Known unknowns: in the file that this pull request adds to `known-unknowns/`.
+Known unknowns: in the file that this pull request adds to `docs/known-unknowns/`.
 
 ## Related Issue
 

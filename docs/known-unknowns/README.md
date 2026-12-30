@@ -21,4 +21,4 @@ I assumed the export is always UTF-8. Every sample file was, but I found nothing
 Added `date-fns` for time zone maths. One maintainer team, last release two months ago. I did not check its licence.
 ```
 
-To read every answer to one card: `git grep -A 6 -E "^#+ KU-14" -- known-unknowns`
+To read every answer to one card: `git grep -A 6 -E "^#+ KU-14" -- docs/known-unknowns`
