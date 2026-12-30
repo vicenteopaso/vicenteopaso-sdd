@@ -1,0 +1,7 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicenteopaso/ku-cards-gate/v0.1.0/schema/ku-cards.schema.json",
+  "ledger": true,
+  "shuffle": { "fixed": "KU-14" },
+  "skip": { "authors": [] },
+  "ignore": ["**/*-snapshots/**"]
+}

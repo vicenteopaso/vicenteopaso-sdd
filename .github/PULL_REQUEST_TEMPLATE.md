@@ -11,6 +11,8 @@
     so this template is always applied.
 -->
 
+Known unknowns: in the file that this pull request adds to `known-unknowns/`.
+
 ## Related Issue
 
 <!-- Link to the related issue if applicable: Fixes #123, Closes #456 -->
