@@ -20,7 +20,13 @@ jobs:
   pr-template-check:
     name: AI Guardrails - PR Template
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    # ku-cards/entries: the pull request in which ku-cards-save.yml brings the
+    # answers of merged pull requests. Its description is written by the gate.
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !(github.event.pull_request.head.ref == 'ku-cards/entries' &&
+      github.event.pull_request.head.repo.full_name == github.repository) }}
 
     steps:
       - name: Check PR title and body for governance compliance

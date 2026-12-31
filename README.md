@@ -665,6 +665,11 @@ GitHub Actions workflows in `.github/workflows/` include:
   - Cross-site suite (`tests/cross-site`) when either app, or a package they share, changed
 - `pr-template.yml`:
   - `pr-template-check`: Validates PR template compliance and ADR links for architecture changes. Runs on PR edits too, in its own workflow so it never cancels `ci.yml`.
+- `ku-cards.yml`:
+  - [KU Cards gate](https://github.com/vicenteopaso/ku-cards-gate): asks each PR what its author does not know, and fails while a question is open. The answers go into the PR description; `.github/ku-cards.md` says how. Settings: `.github/ku-cards.json`.
+- `ku-cards-save.yml`:
+  - After a merge, saves those answers as a file in `docs/known-unknowns/`. `main` takes no direct commits, so they arrive in one open PR from the branch `ku-cards/entries`, which somebody has to merge now and then.
+  - Can be started by hand with the number of a merged PR whose answers are missing.
 - `update-visual-snapshots.yml`:
   - Manual workflow to update Playwright visual baselines by running `pnpm test:visual:update` and committing/pushing the updated snapshots.
   - Has an optional checkbox that controls whether CI runs on the snapshot update commit. When enabled, requires `PAT_WORKFLOW_TRIGGER` secret (PAT with `repo` and `workflow` scopes) to trigger CI; falls back to `GITHUB_TOKEN` which cannot trigger CI on PRs.

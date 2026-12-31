@@ -19,6 +19,6 @@ jobs:
     steps:
       # No checkout: the gate reads the diff through the API and never runs code from the pull request.
       # Pin this to the commit of the release you reviewed.
-      - uses: vicenteopaso/ku-cards-gate@516b7a6e78f8dc0e9b6a1c805f393cfbeff1cc7b # v0.2.0
+      - uses: vicenteopaso/ku-cards-gate@5098894e2378a82415bb538c6fcd15658efc1aea # v0.3.0
         with:
           mode: block # or "advise"

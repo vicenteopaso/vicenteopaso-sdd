@@ -1,9 +1,9 @@
 # What we did not know
 
-Each file here belongs to one change. It holds the answers that its author gave to [KU Cards](https://github.com/vicenteopaso/ku-cards), a few questions about what they did not know, assumed or did not check. The files are merged with the change and stay.
+Each file here belongs to one change. It holds the answers that its author gave to [KU Cards](https://github.com/vicenteopaso/ku-cards), a few questions about what they did not know, assumed or did not check. They are saved when the change is merged, and they stay.
 
-- **Looking into a problem?** Find the change with `git blame`, then read its file here. The cause may be written down already.
-- **Adding a change?** Add one file, named after the pull request or the change. Write what you did not check, not that everything is fine. Leave out keys, passwords and personal data.
+- **Looking into a problem?** Find the change with `git blame` and the number of its pull request, then read the file with that number here. The cause may be written down already.
+- **Adding a change?** Answer in the description of the pull request, and the file comes by itself after the merge. Only where the check cannot read the description, add one file with your answers. Write what you did not check, not that everything is fine. Leave out keys, passwords and personal data.
 - **Same answer as last time?** Write it anew, for this change. A check refuses a sentence of more than eight words that is already here.
 - **Found a mistake in an old entry?** Leave it as it is and say so in a new one. A check refuses changes to older entries.
 
