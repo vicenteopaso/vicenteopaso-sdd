@@ -1,0 +1,29 @@
+# Only for repositories with "ledger" in .github/ku-cards.json. After a merge, this saves the
+# answers from the description of the pull request as a file in the repository.
+name: Keep the answers
+
+on:
+  push:
+    branches: [main] # your default branch
+  # for a pull request whose answers are missing, for example after "[skip ci]"
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the merged pull request
+        required: true
+
+permissions:
+  contents: write # the file with the answers
+  pull-requests: write # to bring that file along if your default branch takes no direct commit
+
+# No concurrency group: a waiting run would be dropped, and its answers with it.
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # No checkout: this reads what is merged through the API and runs nothing from it.
+      # Pin this to the commit of the release you reviewed.
+      - uses: vicenteopaso/ku-cards-gate/save@5098894e2378a82415bb538c6fcd15658efc1aea # v0.3.0
+        with:
+          number: ${{ inputs.number }}
