@@ -10,6 +10,9 @@ categories:
     labels: ["documentation", "docs"]
   - title: "Maintenance"
     labels: ["chore", "refactor", "dependencies"]
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when: { conventional: { type: "feat" } }
 
 change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) by @$CHANGE_AUTHOR"
 exclude-labels: ["skip-changelog"]
