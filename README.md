@@ -743,7 +743,7 @@ Labels are managed via `.github/labels.yml` and synced automatically by the `syn
 ### Version labels (Release Drafter)
 
 - `major` – Triggers a major version bump.
-- `minor` – Triggers a minor version bump (also triggered by `enhancement`, `feature`).
+- `minor` – Triggers a minor version bump (also triggered by `enhancement`, `feature`, and by a PR title that starts with `feat:`).
 - `patch` – Triggers a patch version bump (also triggered by `bug`, `fix`, `chore`, `docs`, `dependencies`).
 
 ---
